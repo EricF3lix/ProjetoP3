@@ -77,13 +77,24 @@ public class JPAGenericDAO {
 		}
 	}
 
-	public <T, V> boolean atualizar(Class<T> tipo, String atributo, V valor, int id) {
-		EntityManager em = JPAUtil.getEntityManager();
+	private <T> boolean executarAtualizacao(EntityManager em, CriteriaUpdate<T> cu) {
 		EntityTransaction et = em.getTransaction();
-		boolean resultado;
-		
 		try {
 			et.begin();
+			int linhasAfetadas = em.createQuery(cu).executeUpdate();
+			et.commit();
+			return linhasAfetadas > 0;
+		} catch (RuntimeException e) {
+			if (et.isActive()) {
+				et.rollback();
+			}
+			throw e;
+		}
+	}
+
+	public <T, V> boolean atualizar(Class<T> tipo, String atributo, V valor, int id) {
+		EntityManager em = JPAUtil.getEntityManager();
+		try {
 			CriteriaBuilder cb = em.getCriteriaBuilder();
 			CriteriaUpdate<T> cu = cb.createCriteriaUpdate(tipo);
 			Root<T> root = cu.from(tipo);
@@ -91,50 +102,14 @@ public class JPAGenericDAO {
 			cu.set(atributo, valor)
 			  .where(cb.equal(root.get(CAMPO_ID), id));
 
-			int linhasAfetadas = em.createQuery(cu).executeUpdate();
-			et.commit();
-			resultado = linhasAfetadas > 0;
-			
-		} catch (RuntimeException e) {
-			if (et.isActive()) {
-				et.rollback();
-			}
-			resultado = false;
-			throw e;
-			
+			return executarAtualizacao(em, cu);
 		} finally {
 			em.close();
 		}
-		return resultado;
 	}
 
 	public <T> boolean desativar(Class<T> tipo, int id) {
-		EntityManager em = JPAUtil.getEntityManager();
-		EntityTransaction et = em.getTransaction();
-		boolean resultado;
-		
-		try {
-			et.begin();
-			CriteriaBuilder cb = em.getCriteriaBuilder();
-			CriteriaUpdate<T> cu = cb.createCriteriaUpdate(tipo);
-			Root<T> root = cu.from(tipo);
-
-			cu.set("ativo", false)
-			  .where(cb.equal(root.get(CAMPO_ID), id));
-
-			int linhasAfetadas = em.createQuery(cu).executeUpdate();
-			et.commit();
-			resultado = linhasAfetadas > 0;
-		} catch (RuntimeException e) {
-			if (et.isActive()) {
-				et.rollback();
-			}
-			resultado = false;
-			throw e;
-		} finally {
-			em.close();
-		}
-		return resultado;
+		return atualizar(tipo, "ativo", false, id);
 	}
 
 	public <T> boolean escrever(T tipo) {
