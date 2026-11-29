@@ -48,13 +48,22 @@ public class JPAFornecedorRepositorioDAO implements IFornecedorRepositorioDAO {
 
         }
 
-    public List<Fornecedor> removeDuplicado(List<Fornecedor> lista){
-    	for (int i = lista.size() - 1; i > 0; i--) {
-    	    if (lista.get(i).getId() == lista.get(i - 1).getId()) {
-    	        lista.remove(i);
-    	    }
-    	}
-    	return lista;
+    public List<Fornecedor> removeDuplicado(List<Fornecedor> lista) {
+        ArrayList<Fornecedor> unicos = new ArrayList<>();
+        for (Fornecedor fornecedor : lista) {
+            boolean repetido = false;
+            for (Fornecedor unico : unicos) {
+                if (unico.getId() == fornecedor.getId()) {
+                    repetido = true;
+                    break;
+                }
+            }
+
+            if (!repetido) {
+                unicos.add(fornecedor);
+            }
+        }
+        return unicos;
     }
     
     @Override
