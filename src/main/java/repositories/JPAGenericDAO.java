@@ -77,7 +77,8 @@ public class JPAGenericDAO {
 	public <T, V> boolean atualizar(Class<T> tipo, String atributo, V valor, int id) {
 		EntityManager em = JPAUtil.getEntityManager();
 		EntityTransaction et = em.getTransaction();
-
+		boolean resultado;
+		
 		try {
 			et.begin();
 			CriteriaBuilder cb = em.getCriteriaBuilder();
@@ -89,21 +90,26 @@ public class JPAGenericDAO {
 
 			int linhasAfetadas = em.createQuery(cu).executeUpdate();
 			et.commit();
-			return linhasAfetadas > 0;
+			resultado = linhasAfetadas > 0;
+			
 		} catch (RuntimeException e) {
 			if (et.isActive()) {
 				et.rollback();
 			}
+			resultado = false;
 			throw e;
+			
 		} finally {
 			em.close();
 		}
+		return resultado;
 	}
 
 	public <T> boolean desativar(Class<T> tipo, int id) {
 		EntityManager em = JPAUtil.getEntityManager();
 		EntityTransaction et = em.getTransaction();
-
+		boolean resultado;
+		
 		try {
 			et.begin();
 			CriteriaBuilder cb = em.getCriteriaBuilder();
@@ -115,34 +121,39 @@ public class JPAGenericDAO {
 
 			int linhasAfetadas = em.createQuery(cu).executeUpdate();
 			et.commit();
-			return linhasAfetadas > 0;
+			resultado = linhasAfetadas > 0;
 		} catch (RuntimeException e) {
 			if (et.isActive()) {
 				et.rollback();
 			}
+			resultado = false;
 			throw e;
 		} finally {
 			em.close();
 		}
+		return resultado;
 	}
 
 	public <T> boolean escrever(T tipo) {
 		EntityManager em = JPAUtil.getEntityManager();
 		EntityTransaction et = em.getTransaction();
-
+		boolean resultado;
+		
 		try {
 			et.begin();
 			em.persist(tipo);
 			et.commit();
-			return true;
+			resultado = true;
 		} catch (RuntimeException e) {
 			if (et.isActive()) {
 				et.rollback();
 			}
+			resultado = false;
 			throw e;
 		} finally {
 			em.close();
 		}
+		return resultado;
 	}
 
 	public <T> List<T> carregarTudo(Class<T> tipo) {
