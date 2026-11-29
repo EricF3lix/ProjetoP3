@@ -6,13 +6,13 @@ import entidades.ContratoAluguel;
 
 public class JPAContratoRepositorioDAO implements IContratoRepositorioDAO {
 
-    private final ManipulaArquivo manipulaArquivo;
+    private final JPAGenericDAO manipulaArquivo;
 
     public JPAContratoRepositorioDAO() {
-        this(new ManipulaArquivo());
+        this(new JPAGenericDAO());
     }
 
-    public JPAContratoRepositorioDAO(ManipulaArquivo manipulaArquivo) {
+    public JPAContratoRepositorioDAO(JPAGenericDAO manipulaArquivo) {
         this.manipulaArquivo = manipulaArquivo;
     }
 

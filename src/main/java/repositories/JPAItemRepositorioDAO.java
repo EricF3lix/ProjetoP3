@@ -8,10 +8,10 @@ import entidades.Item;
 
 public class JPAItemRepositorioDAO implements IItemRepositorioDAO {
 
-    private final ManipulaArquivo manipulaArquivo;
+    private final JPAGenericDAO manipulaArquivo;
 
     public JPAItemRepositorioDAO() {
-        manipulaArquivo = new ManipulaArquivo();
+        manipulaArquivo = new JPAGenericDAO();
     }
 
     @Override

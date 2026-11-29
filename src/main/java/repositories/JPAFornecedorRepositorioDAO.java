@@ -9,11 +9,11 @@ public class JPAFornecedorRepositorioDAO implements IFornecedorRepositorioDAO {
 
     private static final String CAMPO_RAZAO_SOCIAL = "razaoSocial";
 
-    private final ManipulaArquivo manipulaArquivo;
+    private final JPAGenericDAO manipulaArquivo;
 
     public JPAFornecedorRepositorioDAO() {
 
-        manipulaArquivo = new ManipulaArquivo();
+        manipulaArquivo = new JPAGenericDAO();
 
     }
 

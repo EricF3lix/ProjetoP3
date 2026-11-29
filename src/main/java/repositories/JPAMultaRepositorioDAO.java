@@ -6,13 +6,13 @@ import entidades.Multa;
 
 public class JPAMultaRepositorioDAO implements IMultaRepositorioDAO {
 
-    private final ManipulaArquivo manipulaArquivo;
+    private final JPAGenericDAO manipulaArquivo;
 
     public JPAMultaRepositorioDAO() {
-        this(new ManipulaArquivo());
+        this(new JPAGenericDAO());
     }
 
-    public JPAMultaRepositorioDAO(ManipulaArquivo manipulaArquivo) {
+    public JPAMultaRepositorioDAO(JPAGenericDAO manipulaArquivo) {
         this.manipulaArquivo = manipulaArquivo;
     }
 

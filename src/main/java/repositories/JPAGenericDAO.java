@@ -11,7 +11,7 @@ import jakarta.persistence.criteria.CriteriaUpdate;
 import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Root;
 
-public class ManipulaArquivo {
+public class JPAGenericDAO {
 
 	private static final String CAMPO_ID = "id";
 
