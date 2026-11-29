@@ -7,11 +7,11 @@ import java.util.List;
 
 public class JPACategoriaRepositorioDAO implements ICategoriaRepositorioDAO {
 
-    private final ManipulaArquivo manipulaArquivo;
+    private final JPAGenericDAO manipulaArquivo;
 
     public JPACategoriaRepositorioDAO() {
 
-        manipulaArquivo = new ManipulaArquivo();
+        manipulaArquivo = new JPAGenericDAO();
     }
 
     @Override

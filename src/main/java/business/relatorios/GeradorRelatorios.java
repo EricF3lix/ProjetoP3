@@ -5,7 +5,7 @@ import business.interfaces.IGerenciamentoUsuarios;
 import entidades.ContratoAluguel;
 import entidades.Item;
 import entidades.Usuario;
-import repositories.ManipulaArquivo;
+import repositories.JPAGenericDAO;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -15,12 +15,12 @@ public class GeradorRelatorios implements IRelatorios {
 
     private final IGerenciamentoContratos gerenciamentoContratos;
     private final IGerenciamentoUsuarios gerenciamentoUsuarios;
-    private final ManipulaArquivo manipulaArquivo;
+    private final JPAGenericDAO manipulaArquivo;
 
     public GeradorRelatorios(IGerenciamentoContratos gerenciamentoContratos, IGerenciamentoUsuarios gerenciamentoUsuarios) {
         this.gerenciamentoContratos = gerenciamentoContratos;
         this.gerenciamentoUsuarios = gerenciamentoUsuarios;
-        this.manipulaArquivo = new ManipulaArquivo();
+        this.manipulaArquivo = new JPAGenericDAO();
     }
 
     @Override
