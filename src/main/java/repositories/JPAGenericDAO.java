@@ -3,11 +3,14 @@ package repositories;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.hibernate.query.criteria.JpaExpression;
+
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.CriteriaUpdate;
+import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Root;
 
@@ -34,11 +37,11 @@ public class JPAGenericDAO {
 			CriteriaQuery<T> cq = cb.createQuery(tipo);
 			Root<T> root = cq.from(tipo);
 			Path<?> caminho = resolverCaminho(root, atributo);
-
 			String padrao = (valor + "%").toLowerCase();
+			Expression<String> texto = ((JpaExpression<?>) caminho).cast(String.class);
 
 			cq.select(root)
-			  .where(cb.like(cb.lower(caminho.as(String.class)), padrao))
+			  .where(cb.like(cb.lower(texto), padrao))
 			  .orderBy(cb.asc(root.get(CAMPO_ID)));
 
 			return executarConsulta(em, cq);
