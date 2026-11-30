@@ -104,9 +104,6 @@ public abstract class Usuario {
         if (senha == null || senha.isBlank()) {
             throw new IllegalArgumentException("Senha não pode ser vazia.");
         }
-        if (senha.length() < 6) {
-            throw new IllegalArgumentException("Senha deve ter pelo menos 6 caracteres.");
-        }
         this.senha = senha;
     }
 }
