@@ -60,8 +60,10 @@ public abstract class Usuario {
             throw new IllegalArgumentException("Nome não pode ser vazio.");
         }
         String limpo = nome.trim();
-        if (limpo.matches(".*\\d.*")) {
-            throw new IllegalArgumentException("Nome não pode conter números.");
+        for (int i = 0; i < limpo.length(); i++) {
+            if (Character.isDigit(limpo.charAt(i))) {
+                throw new IllegalArgumentException("Nome não pode conter números.");
+            }
         }
         this.nome = limpo;
     }
@@ -75,7 +77,13 @@ public abstract class Usuario {
             throw new IllegalArgumentException("E-mail não pode ser vazio.");
         }
         String limpo = email.trim();
-        if (!limpo.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+        int arroba = limpo.indexOf('@');
+        int ultimoPonto = limpo.lastIndexOf('.');
+        if (arroba <= 0
+                || arroba != limpo.lastIndexOf('@')
+                || ultimoPonto <= arroba + 1
+                || ultimoPonto >= limpo.length() - 1
+                || limpo.indexOf(' ') >= 0) {
             throw new IllegalArgumentException("Formato de e-mail inválido.");
         }
         this.email = limpo;
@@ -89,7 +97,14 @@ public abstract class Usuario {
         if (cpf == null || cpf.isBlank()) {
             throw new IllegalArgumentException("CPF não pode ser vazio.");
         }
-        String digitos = cpf.replaceAll("\\D", "");
+        StringBuilder sb = new StringBuilder(cpf.length());
+        for (int i = 0; i < cpf.length(); i++) {
+            char c = cpf.charAt(i);
+            if (c >= '0' && c <= '9') {
+                sb.append(c);
+            }
+        }
+        String digitos = sb.toString();
         if (digitos.length() != 11) {
             throw new IllegalArgumentException("CPF deve conter exatamente 11 dígitos numéricos.");
         }

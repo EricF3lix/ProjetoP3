@@ -44,7 +44,7 @@ public class Fornecedor {
             throw new IllegalArgumentException("Razão social não pode ser vazia.");
         }
         String limpa = razaoSocial.trim();
-        if (limpa.matches(".*\\d.*")) {
+        if (contemDigito(limpa)) {
             throw new IllegalArgumentException("Razão social não pode conter números.");
         }
         this.razaoSocial = limpa;
@@ -55,10 +55,7 @@ public class Fornecedor {
     }
 
     public void setCnpj(String cnpj) {
-        if (cnpj == null || cnpj.isBlank()) {
-            throw new IllegalArgumentException("CNPJ não pode ser vazio.");
-        }
-        String digitos = cnpj.replaceAll("\\D", "");
+        String digitos = extrairDigitos(cnpj, "CNPJ não pode ser vazio.");
         if (digitos.length() != 14) {
             throw new IllegalArgumentException("CNPJ deve conter exatamente 14 dígitos numéricos.");
         }
@@ -70,14 +67,7 @@ public class Fornecedor {
     }
 
     public void setEmail(String email) {
-        if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("E-mail não pode ser vazio.");
-        }
-        String limpo = email.trim();
-        if (!limpo.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
-            throw new IllegalArgumentException("Formato de e-mail inválido.");
-        }
-        this.email = limpo;
+        this.email = validarEmail(email);
     }
 
     public String getTelefone() {
@@ -85,14 +75,51 @@ public class Fornecedor {
     }
 
     public void setTelefone(String telefone) {
-        if (telefone == null || telefone.isBlank()) {
-            throw new IllegalArgumentException("Telefone não pode ser vazio.");
-        }
-        String digitos = telefone.replaceAll("\\D", "");
+        String digitos = extrairDigitos(telefone, "Telefone não pode ser vazio.");
         if (digitos.length() < 10 || digitos.length() > 11) {
             throw new IllegalArgumentException("Telefone deve conter 10 ou 11 dígitos numéricos.");
         }
         this.telefone = digitos;
+    }
+
+    private static boolean contemDigito(String texto) {
+        for (int i = 0; i < texto.length(); i++) {
+            if (Character.isDigit(texto.charAt(i))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String extrairDigitos(String valor, String msgVazio) {
+        if (valor == null || valor.isBlank()) {
+            throw new IllegalArgumentException(msgVazio);
+        }
+        StringBuilder sb = new StringBuilder(valor.length());
+        for (int i = 0; i < valor.length(); i++) {
+            char c = valor.charAt(i);
+            if (c >= '0' && c <= '9') {
+                sb.append(c);
+            }
+        }
+        return sb.toString();
+    }
+
+    private static String validarEmail(String email) {
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("E-mail não pode ser vazio.");
+        }
+        String limpo = email.trim();
+        int arroba = limpo.indexOf('@');
+        int ultimoPonto = limpo.lastIndexOf('.');
+        if (arroba <= 0
+                || arroba != limpo.lastIndexOf('@')
+                || ultimoPonto <= arroba + 1
+                || ultimoPonto >= limpo.length() - 1
+                || limpo.indexOf(' ') >= 0) {
+            throw new IllegalArgumentException("Formato de e-mail inválido.");
+        }
+        return limpo;
     }
 
     public boolean isAtivo() {
