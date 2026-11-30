@@ -16,15 +16,15 @@ public class Fornecedor {
     private String email;
     private String telefone;
     private boolean ativo;
-    
+
     public Fornecedor(String razaoSocial, String cnpj, String email, String telefone) {
-        this.razaoSocial = razaoSocial;
-        this.cnpj = cnpj;
-        this.email = email;
-        this.telefone = telefone;
+        setRazaoSocial(razaoSocial);
+        setCnpj(cnpj);
+        setEmail(email);
+        setTelefone(telefone);
         this.ativo = true;
     }
-    
+
     protected Fornecedor() {}
 
     public int getId() {
@@ -40,20 +40,44 @@ public class Fornecedor {
     }
 
     public void setRazaoSocial(String razaoSocial) {
-        this.razaoSocial = razaoSocial;
+        if (razaoSocial == null || razaoSocial.isBlank()) {
+            throw new IllegalArgumentException("Razão social não pode ser vazia.");
+        }
+        String limpa = razaoSocial.trim();
+        if (limpa.matches(".*\\d.*")) {
+            throw new IllegalArgumentException("Razão social não pode conter números.");
+        }
+        this.razaoSocial = limpa;
     }
 
     public String getCnpj() {
         return cnpj;
     }
 
+    public void setCnpj(String cnpj) {
+        if (cnpj == null || cnpj.isBlank()) {
+            throw new IllegalArgumentException("CNPJ não pode ser vazio.");
+        }
+        String digitos = cnpj.replaceAll("\\D", "");
+        if (digitos.length() != 14) {
+            throw new IllegalArgumentException("CNPJ deve conter exatamente 14 dígitos numéricos.");
+        }
+        this.cnpj = digitos;
+    }
 
     public String getEmail() {
         return email;
     }
 
     public void setEmail(String email) {
-        this.email = email;
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("E-mail não pode ser vazio.");
+        }
+        String limpo = email.trim();
+        if (!limpo.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+            throw new IllegalArgumentException("Formato de e-mail inválido.");
+        }
+        this.email = limpo;
     }
 
     public String getTelefone() {
@@ -61,20 +85,28 @@ public class Fornecedor {
     }
 
     public void setTelefone(String telefone) {
-        this.telefone = telefone;
+        if (telefone == null || telefone.isBlank()) {
+            throw new IllegalArgumentException("Telefone não pode ser vazio.");
+        }
+        String digitos = telefone.replaceAll("\\D", "");
+        if (digitos.length() < 10 || digitos.length() > 11) {
+            throw new IllegalArgumentException("Telefone deve conter 10 ou 11 dígitos numéricos.");
+        }
+        this.telefone = digitos;
     }
 
     public boolean isAtivo() {
         return ativo;
     }
-    
+
     public String getStatus() {
-    	return (ativo ? "ATIVO" : "INATIVO");
+        return (ativo ? "ATIVO" : "INATIVO");
     }
 
     public void setAtivo(boolean ativo) {
         this.ativo = ativo;
     }
+
     public void desativar() {
         this.ativo = false;
     }
