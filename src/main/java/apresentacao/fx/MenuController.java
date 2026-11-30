@@ -6,6 +6,7 @@ import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
 import javafx.stage.Popup;
 import javafx.stage.Stage;
@@ -340,7 +341,11 @@ public abstract class MenuController {
         }
 
         if (pesquisa != null && !listenerConfigurado && metodoPesquisa != null) {
-            pesquisa.textProperty().addListener((obs, antigo, novo) -> metodoPesquisa.accept(novo));
+            pesquisa.setOnKeyPressed(event -> {
+                if (event.getCode() == KeyCode.ENTER) {
+                    metodoPesquisa.accept(pesquisa.getText());
+                }
+            });
             this.listenerConfigurado = true;
         }
     }

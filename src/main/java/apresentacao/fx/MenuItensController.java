@@ -12,6 +12,7 @@ import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.control.Alert.AlertType;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
@@ -151,7 +152,11 @@ public class MenuItensController extends MenuController {
         listaFiltrada = new FilteredList<>(listaItens, p -> true);
 
         if (pesquisa != null) {
-            pesquisa.textProperty().addListener((obs, antigo, novo) -> aplicarFiltro(novo));
+            pesquisa.setOnKeyPressed(event -> {
+                if (event.getCode() == KeyCode.ENTER) {
+                    aplicarFiltro(pesquisa.getText());
+                }
+            });
         }
 
         SortedList<Item> listaOrdenada = new SortedList<>(listaFiltrada);
@@ -389,7 +394,7 @@ public class MenuItensController extends MenuController {
 
         Item item = sistema.buscarItem(id.get());
         if (item == null) {
-        	notificarPopUpErro("Item não encontrado.");
+            notificarPopUpErro("Item não encontrado.");
         }
         return item;
     }

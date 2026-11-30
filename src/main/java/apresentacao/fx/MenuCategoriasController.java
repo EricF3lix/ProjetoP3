@@ -14,6 +14,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.VBox;
 
 public class MenuCategoriasController extends MenuController {
@@ -58,7 +59,11 @@ public class MenuCategoriasController extends MenuController {
     protected void aoExibir() {
         tabela.setPlaceholder(new Label("Nenhuma categoria cadastrada"));
         if (!listener) {
-            pesquisa.textProperty().addListener((obj, antigo, novo) -> fazPesquisa(novo));
+            pesquisa.setOnKeyPressed(event -> {
+                if (event.getCode() == KeyCode.ENTER) {
+                    fazPesquisa(pesquisa.getText());
+                }
+            });
             this.listener = true;
 
             configurarColunas();
@@ -148,19 +153,19 @@ public class MenuCategoriasController extends MenuController {
         String descricao = txtDescricao.getText().trim();
 
         if (nome.isEmpty() || descricao.isEmpty()) {
-        	notificarPopUpErro("Preencha todos os campos!");
+            notificarPopUpErro("Preencha todos os campos!");
             return;
         }
 
         Categoria categoria = new Categoria(nome, descricao);
 
         if (sistema.cadastrarCategoria(categoria)) {
-        	notificarPopUp("Categoria cadastrada com sucesso!");
+            notificarPopUp("Categoria cadastrada com sucesso!");
             txtNome.clear();
             txtDescricao.clear();
             listarCategorias();
         } else {
-        	notificarPopUpErro("Já existe uma categoria com esse nome");
+            notificarPopUpErro("Já existe uma categoria com esse nome");
         }
     }
 
@@ -172,17 +177,20 @@ public class MenuCategoriasController extends MenuController {
         String descricao = txtDescricao.getText().trim();
 
         if (nome.isEmpty() || descricao.isEmpty()) {
-        	notificarPopUpErro("Preencha todos os campos!");
+            notificarPopUpErro("Preencha todos os campos!");
             return;
         }
 
         boolean atualizou = false;
 
-        atualizou |= sistema.atualizarCategoria("nome",      nome,      atual.getId());
+        atualizou |= sistema.atualizarCategoria("nome", nome, atual.getId());
         atualizou |= sistema.atualizarCategoria("descricao", descricao, atual.getId());
 
-        if (atualizou){notificarPopUp("Categoria atualizada com sucesso!");}
-        else{notificarPopUp("Categoria não atualizada!");}
+        if (atualizou) {
+            notificarPopUp("Categoria atualizada com sucesso!");
+        } else {
+            notificarPopUp("Categoria não atualizada!");
+        }
         btnAtualizar.setUserData(null);
         txtNome.clear();
         txtDescricao.clear();
@@ -198,10 +206,10 @@ public class MenuCategoriasController extends MenuController {
         }
 
         if (sistema.desativarCategoria(categoria.getId())) {
-        	notificarPopUp("Categoria desativada com sucesso.");
+            notificarPopUp("Categoria desativada com sucesso.");
             listarCategorias();
         } else {
-        	notificarPopUpErro("Erro ao desativar categoria.");
+            notificarPopUpErro("Erro ao desativar categoria.");
         }
     }
 
@@ -242,7 +250,7 @@ public class MenuCategoriasController extends MenuController {
             if (id.isEmpty()) return null;
             atual = sistema.buscarCategoria(id.get());
             if (atual == null) {
-            	notificarPopUpErro(NAO_ENCONTRADA);
+                notificarPopUpErro(NAO_ENCONTRADA);
             }
         }
         return atual;

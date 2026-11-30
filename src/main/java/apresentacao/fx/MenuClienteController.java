@@ -10,6 +10,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
+import javafx.scene.input.KeyCode;
 
 import java.util.List;
 import java.util.Set;
@@ -55,8 +56,14 @@ public class MenuClienteController extends MenuController {
 			trocaPesquisa(!Set.of(DATA_DEVOLUCAO, DATA_RETIRADA).contains(novo));
 		});
 		
-		pesquisa.textProperty().addListener((obs, old, novo) -> {if (filtroTipo.getValue().equals(ITENS) ) {pesquisaItens();} 
-		else if (filtroTipo.getValue().equals("Aluguéis")) pesquisaContratos();
+		pesquisa.setOnKeyPressed(event -> {
+			if (event.getCode() == KeyCode.ENTER) {
+				if (filtroTipo.getValue().equals(ITENS)) {
+					pesquisaItens();
+				} else if (filtroTipo.getValue().equals("Aluguéis")) {
+					pesquisaContratos();
+				}
+			}
 		});
 		
 		dtPesquisa.valueProperty().addListener((obs, old, novo) -> pesquisaContratos());

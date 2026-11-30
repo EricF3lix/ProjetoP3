@@ -25,6 +25,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
@@ -189,7 +190,11 @@ public class MenuMultasController extends MenuController {
         listaFiltrada = new FilteredList<>(listaMultas, p -> true);
 
         if (pesquisa != null) {
-            pesquisa.textProperty().addListener((obs, antigo, novo) -> aplicarFiltro(novo));
+            pesquisa.setOnKeyPressed(event -> {
+                if (event.getCode() == KeyCode.ENTER) {
+                    aplicarFiltro(pesquisa.getText());
+                }
+            });
         }
 
         SortedList<Multa> listaOrdenada = new SortedList<>(listaFiltrada);

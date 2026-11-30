@@ -27,27 +27,27 @@ public class Item {
     private static final String DISPONIVEL = "DISPONIVEL";
     private static final String INDISPONIVEL = "INDISPONIVEL";
 
-    public Item(){}
+    public Item() {}
 
     public Item(String nome, String descricao, double taxaDiaria,
                 String estadoConservacao, double valorReposicao,
                 Categoria categoria, Fornecedor fornecedor) {
 
-        this.nome = nome;
-        this.descricao = descricao;
-        this.taxaDiaria = taxaDiaria;
-        this.estadoConservacao = estadoConservacao;
-        this.valorReposicao = valorReposicao;
+        setNome(nome);
+        setDescricao(descricao);
+        setTaxaDiaria(taxaDiaria);
+        setEstadoConservacao(estadoConservacao);
+        setValorReposicao(valorReposicao);
         this.categoria = categoria;
         this.fornecedor = fornecedor;
         this.status = DISPONIVEL;
         this.ativo = true;
     }
 
-
     public int getId() {
         return id;
     }
+
     public void setId(int id) {
         this.id = id;
     }
@@ -56,13 +56,13 @@ public class Item {
     public String toString() {
         return this.getNome() != null ? this.getNome() : "-";
     }
-    
+
     public String getNome() {
         return nome;
     }
 
     public void setNome(String nome) {
-        this.nome = nome;
+        this.nome = validarTextoObrigatorio(nome, "Nome do item não pode ser vazio.");
     }
 
     public String getDescricao() {
@@ -70,7 +70,7 @@ public class Item {
     }
 
     public void setDescricao(String descricao) {
-        this.descricao = descricao;
+        this.descricao = validarTextoObrigatorio(descricao, "Descrição do item não pode ser vazia.");
     }
 
     public double getTaxaDiaria() {
@@ -78,7 +78,7 @@ public class Item {
     }
 
     public void setTaxaDiaria(double taxaDiaria) {
-        this.taxaDiaria = taxaDiaria;
+        this.taxaDiaria = validarValorNaoNegativo(taxaDiaria, "Taxa diária deve ser um valor não negativo.");
     }
 
     public String getEstadoConservacao() {
@@ -86,7 +86,7 @@ public class Item {
     }
 
     public void setEstadoConservacao(String estadoConservacao) {
-        this.estadoConservacao = estadoConservacao;
+        this.estadoConservacao = validarTextoObrigatorio(estadoConservacao, "Estado de conservação não pode ser vazio.");
     }
 
     public double getValorReposicao() {
@@ -94,13 +94,27 @@ public class Item {
     }
 
     public void setValorReposicao(double valorReposicao) {
-        this.valorReposicao = valorReposicao;
+        this.valorReposicao = validarValorNaoNegativo(valorReposicao, "Valor de reposição deve ser um valor não negativo.");
+    }
+
+    private String validarTextoObrigatorio(String valor, String mensagemErro) {
+        if (valor == null || valor.isBlank()) {
+            throw new IllegalArgumentException(mensagemErro);
+        }
+        return valor.trim();
+    }
+
+    private double validarValorNaoNegativo(double valor, String mensagemErro) {
+        if (Double.isNaN(valor) || Double.isInfinite(valor) || valor < 0) {
+            throw new IllegalArgumentException(mensagemErro);
+        }
+        return valor;
     }
 
     public Categoria getCategoria() {
         return categoria;
     }
-    
+
     public String getCategoriaNome() {
         return categoria != null ? categoria.getNome() : "-";
     }
@@ -174,7 +188,7 @@ public class Item {
             this.status = "MANUTENCAO";
         }
     }
-    
+
     public String getTaxaDiariaFormatada() {
         return ("R$ " + String.format("%.2f", taxaDiaria).replace('.', ','));
     }
