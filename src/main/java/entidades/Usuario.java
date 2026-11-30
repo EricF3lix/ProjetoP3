@@ -26,10 +26,10 @@ public abstract class Usuario {
     }
 
     protected Usuario(String nome, String email, String cpf, String senha) {
-        this.nome = nome;
-        this.email = email;
-        this.cpf = cpf;
-        this.senha = senha;
+        setNome(nome);
+        setEmail(email);
+        setCpf(cpf);
+        setSenha(senha);
         this.ativo = true;
     }
 
@@ -56,7 +56,14 @@ public abstract class Usuario {
     }
 
     public void setNome(String nome) {
-        this.nome = nome;
+        if (nome == null || nome.isBlank()) {
+            throw new IllegalArgumentException("Nome não pode ser vazio.");
+        }
+        String limpo = nome.trim();
+        if (limpo.matches(".*\\d.*")) {
+            throw new IllegalArgumentException("Nome não pode conter números.");
+        }
+        this.nome = limpo;
     }
 
     public String getEmail() {
@@ -64,11 +71,29 @@ public abstract class Usuario {
     }
 
     public void setEmail(String email) {
-        this.email = email;
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("E-mail não pode ser vazio.");
+        }
+        String limpo = email.trim();
+        if (!limpo.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+            throw new IllegalArgumentException("Formato de e-mail inválido.");
+        }
+        this.email = limpo;
     }
 
     public String getCpf() {
         return cpf;
+    }
+
+    protected void setCpf(String cpf) {
+        if (cpf == null || cpf.isBlank()) {
+            throw new IllegalArgumentException("CPF não pode ser vazio.");
+        }
+        String digitos = cpf.replaceAll("\\D", "");
+        if (digitos.length() != 11) {
+            throw new IllegalArgumentException("CPF deve conter exatamente 11 dígitos numéricos.");
+        }
+        this.cpf = digitos;
     }
 
     public String getSenha() {
@@ -76,6 +101,12 @@ public abstract class Usuario {
     }
 
     public void setSenha(String senha) {
+        if (senha == null || senha.isBlank()) {
+            throw new IllegalArgumentException("Senha não pode ser vazia.");
+        }
+        if (senha.length() < 6) {
+            throw new IllegalArgumentException("Senha deve ter pelo menos 6 caracteres.");
+        }
         this.senha = senha;
     }
 }
