@@ -4,6 +4,7 @@ import entidades.Fornecedor;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.VBox;
 
 import java.util.Optional;
@@ -41,7 +42,11 @@ public class MenuFornecedoresController extends MenuController{
 	protected void aoExibir() {
 		tabela.setPlaceholder(new Label("Nenhum fornecedor cadastrado"));
 		if (!listener) {
-			pesquisa.textProperty().addListener((obj, antigo, novo) -> fazPesquisa(novo));
+			pesquisa.setOnKeyPressed(event -> {
+				if (event.getCode() == KeyCode.ENTER) {
+					fazPesquisa(pesquisa.getText());
+				}
+			});
 			this.listener = true;
 			
 			colunaStatus.setCellFactory(c -> new TableCell<Fornecedor, String>() {
