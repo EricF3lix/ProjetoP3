@@ -62,10 +62,7 @@ public class Item {
     }
 
     public void setNome(String nome) {
-        if (nome == null || nome.isBlank()) {
-            throw new IllegalArgumentException("Nome do item não pode ser vazio.");
-        }
-        this.nome = nome.trim();
+        this.nome = validarTextoObrigatorio(nome, "Nome do item não pode ser vazio.");
     }
 
     public String getDescricao() {
@@ -73,10 +70,7 @@ public class Item {
     }
 
     public void setDescricao(String descricao) {
-        if (descricao == null || descricao.isBlank()) {
-            throw new IllegalArgumentException("Descrição do item não pode ser vazia.");
-        }
-        this.descricao = descricao.trim();
+        this.descricao = validarTextoObrigatorio(descricao, "Descrição do item não pode ser vazia.");
     }
 
     public double getTaxaDiaria() {
@@ -84,10 +78,7 @@ public class Item {
     }
 
     public void setTaxaDiaria(double taxaDiaria) {
-        if (Double.isNaN(taxaDiaria) || Double.isInfinite(taxaDiaria) || taxaDiaria < 0) {
-            throw new IllegalArgumentException("Taxa diária deve ser um valor não negativo.");
-        }
-        this.taxaDiaria = taxaDiaria;
+        this.taxaDiaria = validarValorNaoNegativo(taxaDiaria, "Taxa diária deve ser um valor não negativo.");
     }
 
     public String getEstadoConservacao() {
@@ -95,10 +86,7 @@ public class Item {
     }
 
     public void setEstadoConservacao(String estadoConservacao) {
-        if (estadoConservacao == null || estadoConservacao.isBlank()) {
-            throw new IllegalArgumentException("Estado de conservação não pode ser vazio.");
-        }
-        this.estadoConservacao = estadoConservacao.trim();
+        this.estadoConservacao = validarTextoObrigatorio(estadoConservacao, "Estado de conservação não pode ser vazio.");
     }
 
     public double getValorReposicao() {
@@ -106,10 +94,21 @@ public class Item {
     }
 
     public void setValorReposicao(double valorReposicao) {
-        if (Double.isNaN(valorReposicao) || Double.isInfinite(valorReposicao) || valorReposicao < 0) {
-            throw new IllegalArgumentException("Valor de reposição deve ser um valor não negativo.");
+        this.valorReposicao = validarValorNaoNegativo(valorReposicao, "Valor de reposição deve ser um valor não negativo.");
+    }
+
+    private String validarTextoObrigatorio(String valor, String mensagemErro) {
+        if (valor == null || valor.isBlank()) {
+            throw new IllegalArgumentException(mensagemErro);
         }
-        this.valorReposicao = valorReposicao;
+        return valor.trim();
+    }
+
+    private double validarValorNaoNegativo(double valor, String mensagemErro) {
+        if (Double.isNaN(valor) || Double.isInfinite(valor) || valor < 0) {
+            throw new IllegalArgumentException(mensagemErro);
+        }
+        return valor;
     }
 
     public Categoria getCategoria() {

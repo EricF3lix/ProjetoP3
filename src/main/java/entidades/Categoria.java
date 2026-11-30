@@ -36,10 +36,7 @@ public class Categoria {
     }
 
     public void setNome(String nome) {
-        if (nome == null || nome.isBlank()) {
-            throw new IllegalArgumentException("Nome da categoria não pode ser vazio.");
-        }
-        this.nome = nome.trim();
+        this.nome = validarTextoObrigatorio(nome, "Nome da categoria não pode ser vazio.");
     }
 
     public String getDescricao() {
@@ -47,10 +44,14 @@ public class Categoria {
     }
 
     public void setDescricao(String descricao) {
-        if (descricao == null || descricao.isBlank()) {
-            throw new IllegalArgumentException("Descrição da categoria não pode ser vazia.");
+        this.descricao = validarTextoObrigatorio(descricao, "Descrição da categoria não pode ser vazia.");
+    }
+
+    private String validarTextoObrigatorio(String valor, String mensagemErro) {
+        if (valor == null || valor.isBlank()) {
+            throw new IllegalArgumentException(mensagemErro);
         }
-        this.descricao = descricao.trim();
+        return valor.trim();
     }
 
     public boolean isAtiva() {
