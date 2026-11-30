@@ -18,6 +18,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.VBox;
 
 public class MenuUsuariosAdminController extends MenuController {
@@ -65,7 +66,11 @@ public class MenuUsuariosAdminController extends MenuController {
 		if (!listener) {
 			configurarColunas();
 			configurarCombos();
-			pesquisa.textProperty().addListener((obj, antigo, novo) -> fazPesquisa(novo));
+			pesquisa.setOnKeyPressed(event -> {
+				if (event.getCode() == KeyCode.ENTER) {
+					fazPesquisa(pesquisa.getText());
+				}
+			});
 			this.listener = true;
 		}
 		filtro.setValue(FILTRO_TODOS);
