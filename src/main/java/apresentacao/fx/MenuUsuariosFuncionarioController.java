@@ -26,6 +26,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -277,7 +278,11 @@ public class MenuUsuariosFuncionarioController extends MenuController {
         listaFiltrada = new FilteredList<>(listaUsuarios, p -> true);
 
         if (txtPesquisa != null) {
-            txtPesquisa.textProperty().addListener((obs, valorAntigo, novoValor) -> aplicarFiltro(novoValor));
+            txtPesquisa.setOnKeyPressed(event -> {
+                if (event.getCode() == KeyCode.ENTER) {
+                    aplicarFiltro(txtPesquisa.getText());
+                }
+            });
         }
 
         SortedList<Usuario> listaOrdenada = new SortedList<>(listaFiltrada);
@@ -338,6 +343,7 @@ public class MenuUsuariosFuncionarioController extends MenuController {
     public void aoLimparPesquisa(ActionEvent event) {
         if (txtPesquisa != null) txtPesquisa.clear();
         if (cbFiltro != null) cbFiltro.setValue(OPCAO_TODOS);
+        aplicarFiltro("");
     }
 
     public void setSistema(SistemaFacade sistema) {
@@ -347,7 +353,7 @@ public class MenuUsuariosFuncionarioController extends MenuController {
 
     protected void carregarTabela() {
         if (sistema != null) {
-                List<Usuario> usuarios = sistema.listarUsuarios();
+            List<Usuario> usuarios = sistema.listarUsuarios();
             if (usuarios != null) {
                 listaUsuarios.setAll(usuarios);
             }
