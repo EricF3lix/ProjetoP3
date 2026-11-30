@@ -15,11 +15,11 @@ public class Categoria {
     private String descricao;
     private boolean ativo;
 
-    public Categoria(){}
+    public Categoria() {}
 
     public Categoria(String nome, String descricao) {
-        this.nome = nome;
-        this.descricao = descricao;
+        setNome(nome);
+        setDescricao(descricao);
         this.ativo = true;
     }
 
@@ -36,7 +36,10 @@ public class Categoria {
     }
 
     public void setNome(String nome) {
-        this.nome = nome;
+        if (nome == null || nome.isBlank()) {
+            throw new IllegalArgumentException("Nome da categoria não pode ser vazio.");
+        }
+        this.nome = nome.trim();
     }
 
     public String getDescricao() {
@@ -44,7 +47,10 @@ public class Categoria {
     }
 
     public void setDescricao(String descricao) {
-        this.descricao = descricao;
+        if (descricao == null || descricao.isBlank()) {
+            throw new IllegalArgumentException("Descrição da categoria não pode ser vazia.");
+        }
+        this.descricao = descricao.trim();
     }
 
     public boolean isAtiva() {
@@ -58,9 +64,9 @@ public class Categoria {
     public void desativar() {
         this.ativo = false;
     }
-    @Override 
+
+    @Override
     public String toString() {
         return this.getNome() != null ? this.getNome() : "-";
     }
-
 }
