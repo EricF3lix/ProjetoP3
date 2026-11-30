@@ -28,6 +28,7 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -174,7 +175,11 @@ public class MenuContratosController extends MenuController {
         listaFiltrada = new FilteredList<>(listaContratos, p -> true);
 
         if (pesquisa != null) {
-            pesquisa.textProperty().addListener((obs, antigo, novo) -> aplicarFiltro(novo));
+            pesquisa.setOnKeyPressed(event -> {
+                if (event.getCode() == KeyCode.ENTER) {
+                    aplicarFiltro(pesquisa.getText());
+                }
+            });
         }
 
         SortedList<ContratoAluguel> listaOrdenada = new SortedList<>(listaFiltrada);
