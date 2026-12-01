@@ -38,11 +38,11 @@ public class Item {
                 String estadoConservacao, double valorReposicao,
                 Categoria categoria, Fornecedor fornecedor) {
 
-        this.nome = nome;
-        this.descricao = descricao;
-        this.taxaDiaria = taxaDiaria;
-        this.estadoConservacao = estadoConservacao;
-        this.valorReposicao = valorReposicao;
+        setNome(nome);
+        setDescricao(descricao);
+        setTaxaDiaria(taxaDiaria);
+        setEstadoConservacao(estadoConservacao);
+        setValorReposicao(valorReposicao);
         this.categoria = categoria;
         this.fornecedor = fornecedor;
         this.status = DISPONIVEL;
@@ -67,7 +67,11 @@ public class Item {
     }
 
     public void setNome(String nome) {
-        this.nome = validarTextoObrigatorio(nome, "Nome do item não pode ser vazio.");
+        String validado = validarTextoObrigatorio(nome, "Nome do item não pode ser vazio.");
+        if (apenasDigitos(validado)) {
+            throw new IllegalArgumentException("Nome do item não pode conter apenas números.");
+        }
+        this.nome = validado;
     }
 
     public String getDescricao() {
@@ -107,6 +111,16 @@ public class Item {
             throw new IllegalArgumentException(mensagemErro);
         }
         return valor.trim();
+    }
+
+    private boolean apenasDigitos(String texto) {
+        for (int i = 0; i < texto.length(); i++) {
+            char c = texto.charAt(i);
+            if (c < '0' || c > '9') {
+                return false;
+            }
+        }
+        return !texto.isEmpty();
     }
 
     private double validarValorNaoNegativo(double valor, String mensagemErro) {
