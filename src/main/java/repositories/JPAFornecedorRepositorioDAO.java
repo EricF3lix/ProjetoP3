@@ -1,7 +1,9 @@
 package repositories;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import entidades.Fornecedor;
 
@@ -42,14 +44,15 @@ public class JPAFornecedorRepositorioDAO implements IFornecedorRepositorioDAO {
             return false;
         }
 
-        ArrayList<Boolean> sucesso = new ArrayList<>();
-        sucesso.add(manipulaArquivo.atualizar(Fornecedor.class, CAMPO_RAZAO_SOCIAL, fornecedor.getRazaoSocial(), id));
-        sucesso.add(manipulaArquivo.atualizar(Fornecedor.class, "cnpj", fornecedor.getCnpj(), id));
-        sucesso.add(manipulaArquivo.atualizar(Fornecedor.class, "email", fornecedor.getEmail(), id));
-        sucesso.add(manipulaArquivo.atualizar(Fornecedor.class, "telefone", fornecedor.getTelefone(), id));
-        sucesso.add(manipulaArquivo.atualizar(Fornecedor.class, "ativo", true, id));
+        List<Boolean> resultados = List.of(
+                manipulaArquivo.atualizar(Fornecedor.class, CAMPO_RAZAO_SOCIAL, fornecedor.getRazaoSocial(), id),
+                manipulaArquivo.atualizar(Fornecedor.class, "cnpj", fornecedor.getCnpj(), id),
+                manipulaArquivo.atualizar(Fornecedor.class, "email", fornecedor.getEmail(), id),
+                manipulaArquivo.atualizar(Fornecedor.class, "telefone", fornecedor.getTelefone(), id),
+                manipulaArquivo.atualizar(Fornecedor.class, "ativo", true, id)
+        );
 
-        return !sucesso.contains(false);
+        return !resultados.contains(false);
     }
 
     @Override
@@ -58,21 +61,11 @@ public class JPAFornecedorRepositorioDAO implements IFornecedorRepositorioDAO {
     }
 
     public List<Fornecedor> removeDuplicado(List<Fornecedor> lista) {
-        ArrayList<Fornecedor> unicos = new ArrayList<>();
+        Map<Integer, Fornecedor> unicos = new LinkedHashMap<>();
         for (Fornecedor fornecedor : lista) {
-            boolean repetido = false;
-            for (Fornecedor unico : unicos) {
-                if (unico.getId() == fornecedor.getId()) {
-                    repetido = true;
-                    break;
-                }
-            }
-
-            if (!repetido) {
-                unicos.add(fornecedor);
-            }
+            unicos.putIfAbsent(fornecedor.getId(), fornecedor);
         }
-        return unicos;
+        return new ArrayList<>(unicos.values());
     }
 
     @Override
