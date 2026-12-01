@@ -1,6 +1,11 @@
 package entidades;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 
 @SuppressWarnings("java:S107")
 @Entity
@@ -33,11 +38,11 @@ public class Item {
                 String estadoConservacao, double valorReposicao,
                 Categoria categoria, Fornecedor fornecedor) {
 
-        setNome(nome);
-        setDescricao(descricao);
-        setTaxaDiaria(taxaDiaria);
-        setEstadoConservacao(estadoConservacao);
-        setValorReposicao(valorReposicao);
+        this.nome = nome;
+        this.descricao = descricao;
+        this.taxaDiaria = taxaDiaria;
+        this.estadoConservacao = estadoConservacao;
+        this.valorReposicao = valorReposicao;
         this.categoria = categoria;
         this.fornecedor = fornecedor;
         this.status = DISPONIVEL;
