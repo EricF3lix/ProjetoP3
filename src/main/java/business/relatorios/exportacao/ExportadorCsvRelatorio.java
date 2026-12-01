@@ -12,18 +12,18 @@ public class ExportadorCsvRelatorio extends ExportadorRelatorioTemplate {
     private BufferedWriter writer;
 
     @Override
-    protected void abrirDocumento(File arquivoDestino) throws Exception {
+    protected void abrirDocumento(File arquivoDestino) throws IOException {
         this.writer = new BufferedWriter(new FileWriter(arquivoDestino, StandardCharsets.UTF_8));
     }
 
     @Override
-    protected void escreverCabecalho(String titulo, String dataEmissao, int totalRegistros) throws Exception {
+    protected void escreverCabecalho(String titulo, String dataEmissao, int totalRegistros) throws IOException {
         writer.write("# " + titulo + " | Gerado em: " + dataEmissao);
         writer.newLine();
     }
 
     @Override
-    protected void escreverCorpo(String[] cabecalhos, List<List<String>> linhas) throws Exception {
+    protected void escreverCorpo(String[] cabecalhos, List<List<String>> linhas) throws IOException {
         writer.write(String.join(";", cabecalhos));
         writer.newLine();
 
@@ -37,7 +37,7 @@ public class ExportadorCsvRelatorio extends ExportadorRelatorioTemplate {
     }
 
     @Override
-    protected void escreverRodape(int totalRegistros) throws Exception {
+    protected void escreverRodape(int totalRegistros) throws IOException {
         writer.write("# Total de registros: " + totalRegistros);
         writer.newLine();
     }
