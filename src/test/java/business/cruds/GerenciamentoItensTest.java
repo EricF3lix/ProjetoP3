@@ -8,7 +8,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import support.FakeItemRepositorio;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("GerenciamentoItens")
 class GerenciamentoItensTest {
@@ -48,7 +52,7 @@ class GerenciamentoItensTest {
     void deveEncontrarItemExistente() {
         gerenciamentoItens.cadastrarItem(novoItem());
 
-        assertNotNull(repositorio.buscarPorId(1));
+        assertNotNull(gerenciamentoItens.buscarItem(1));
     }
 
     @Test
@@ -66,7 +70,7 @@ class GerenciamentoItensTest {
     }
 
     @Test
-    @DisplayName("atualizarItem deve atualizar todos os campos do item existente")
+    @DisplayName("atualizarItem deve atualizar os campos do item existente")
     void deveAtualizarCamposDoItem() {
         gerenciamentoItens.cadastrarItem(novoItem());
 
@@ -76,8 +80,9 @@ class GerenciamentoItensTest {
         assertTrue(gerenciamentoItens.atualizarItem("estadoConservacao", "OTIMO", 1));
         assertTrue(gerenciamentoItens.atualizarItem("valorReposicao", "800.0", 1));
 
-        Item atualizado = repositorio.buscarPorId(1);
+        Item atualizado = gerenciamentoItens.buscarItem(1);
 
+        assertNotNull(atualizado);
         assertEquals("Serra Elétrica", atualizado.getNome());
         assertEquals("Serra circular", atualizado.getDescricao());
         assertEquals(35.0, atualizado.getTaxaDiaria(), 0.0001);
@@ -86,14 +91,22 @@ class GerenciamentoItensTest {
     }
 
     @Test
-    @DisplayName("excluirItem deve desativar o item, tornando-o indisponível")
+    @DisplayName("desativarItem deve desativar o item, tornando-o indisponível")
     void deveDesativarItem() {
         gerenciamentoItens.cadastrarItem(novoItem());
 
-        gerenciamentoItens.desativarItem(1);
-        Item item = repositorio.buscarPorId(1);
+        boolean resultado = gerenciamentoItens.desativarItem(1);
+        Item item = gerenciamentoItens.buscarItem(1);
 
+        assertTrue(resultado);
         assertFalse(repositorio.estaAtivo(1));
+        assertNotNull(item);
         assertFalse(item.estaDisponivel(), "Item desativado não pode estar disponível para aluguel");
+    }
+
+    @Test
+    @DisplayName("desativarItem deve retornar false quando o item não existe")
+    void deveRetornarFalseAoDesativarItemInexistente() {
+        assertFalse(gerenciamentoItens.desativarItem(999));
     }
 }
