@@ -188,28 +188,30 @@ public class MenuUsuariosAdminController extends MenuController {
 	@FXML
 	private void cadastrarUsuario() {
 		String perfil = cbPerfil.getValue();
-		String nome = txtNome.getText().trim();
-		String email = txtEmail.getText().trim();
-		String cpf = txtCpf.getText().trim();
-		String senha = txtSenha.getText().trim();
-
-		if (perfil == null || nome.isEmpty() || email.isEmpty() || cpf.isEmpty() || senha.isEmpty()) {
-			notificarPopUpErro("Preencha todos os campos!");
-			return;
-		}
+		String nome = txtNome.getText() != null ? txtNome.getText().trim() : "";
+		String email = txtEmail.getText() != null ? txtEmail.getText().trim() : "";
+		String cpf = txtCpf.getText() != null ? txtCpf.getText().trim() : "";
+		String senha = txtSenha.getText() != null ? txtSenha.getText().trim() : "";
 
 		Usuario usuario = criarUsuarioPorPerfil(perfil, nome, email, cpf, senha);
 
-		if (sistema.cadastrarUsuario(usuario)) {
-			notificarPopUp("Usuário cadastrado com sucesso!");
-			limparFormulario();
-			listarUsuarios();
-		} else {
-			notificarPopUpErro("Usuário já cadastrado (CPF ou e-mail já em uso)!");
+		try {
+			if (sistema.cadastrarUsuario(usuario)) {
+				notificarPopUp("Usuário cadastrado com sucesso!");
+				limparFormulario();
+				listarUsuarios();
+			} else {
+				notificarPopUpErro("Não foi possível cadastrar o usuário.");
+			}
+		} catch (RuntimeException e) {
+			notificarPopUpErro("Erro ao cadastrar usuário: " + e.getMessage());
 		}
 	}
 
 	private Usuario criarUsuarioPorPerfil(String perfil, String nome, String email, String cpf, String senha) {
+		if (perfil == null) {
+			return new Cliente(nome, email, cpf, senha);
+		}
 		return switch (perfil) {
 			case PERFIL_FUNCIONARIO -> new Funcionario(nome, email, cpf, senha);
 			case PERFIL_ADMIN -> new Administrador(nome, email, cpf, senha);
@@ -278,25 +280,24 @@ public class MenuUsuariosAdminController extends MenuController {
 		Usuario atual = (Usuario) btnAtualizar.getUserData();
 		if (atual == null) return;
 
-		String nome = txtNome.getText().trim();
-		String email = txtEmail.getText().trim();
-		String senhaDigitada = txtSenha.getText().trim();
+		String nome = txtNome.getText() != null ? txtNome.getText().trim() : "";
+		String email = txtEmail.getText() != null ? txtEmail.getText().trim() : "";
+		String senhaDigitada = txtSenha.getText() != null ? txtSenha.getText().trim() : "";
 		String senha = senhaDigitada.isEmpty() ? atual.getSenha() : senhaDigitada;
-
-		if (nome.isEmpty() || email.isEmpty()) {
-			notificarPopUpErro("Preencha nome e e-mail!");
-			return;
-		}
 
 		int id = atual.getId();
 
-		if (sistema.atualizarUsuario(id, nome, email, senha)) {
-			notificarPopUp("Usuário atualizado com sucesso.");
-			btnAtualizar.setUserData(null);
-			limparFormulario();
-			mostraUsuario(id);
-		} else {
-			notificarPopUpErro("Erro ao atualizar usuário.");
+		try {
+			if (sistema.atualizarUsuario(id, nome, email, senha)) {
+				notificarPopUp("Usuário atualizado com sucesso.");
+				btnAtualizar.setUserData(null);
+				limparFormulario();
+				mostraUsuario(id);
+			} else {
+				notificarPopUpErro("Erro ao atualizar usuário.");
+			}
+		} catch (RuntimeException e) {
+			notificarPopUpErro("Erro ao atualizar usuário: " + e.getMessage());
 		}
 	}
 
@@ -305,22 +306,21 @@ public class MenuUsuariosAdminController extends MenuController {
 		Usuario usuario = obterUsuarioAlvo();
 		if (usuario == null) return;
 
-		if (!usuario.isAtivo()) {
-			notificarPopUpErro("Este usuário já está desativado.");
-			return;
-		}
-
 		int id = usuario.getId();
 
 		if (!confirmar("Tem certeza que deseja desativar \"" + usuario.getNome() + "\"?")) {
 			return;
 		}
 
-		if (sistema.desativaUsuario(id)) {
-			notificarPopUp("Usuário desativado com sucesso");
-			mostraUsuario(id);
-		} else {
-			notificarPopUpErro("Erro ao desativar usuário (verifique pendências/multas).");
+		try {
+			if (sistema.desativaUsuario(id)) {
+				notificarPopUp("Usuário desativado com sucesso");
+				mostraUsuario(id);
+			} else {
+				notificarPopUpErro("Erro ao desativar usuário.");
+			}
+		} catch (RuntimeException e) {
+			notificarPopUpErro("Erro ao desativar usuário: " + e.getMessage());
 		}
 	}
 
