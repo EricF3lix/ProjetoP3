@@ -349,7 +349,7 @@ public class MenuItensController extends MenuController {
         taxaDiaria1.setText(String.format("%.2f", item.getTaxaDiaria()).replace('.', ','));
         valorReposicao1.setText(String.format("%.2f", item.getValorReposicao()).replace('.', ','));
         estadoItem1.setValue(item.getEstadoConservacao());
-        fornecedoresItem1.setValue(item.getFornecedor() != null ? String.valueOf(item.getFornecedor().getRazaoSocial()) : "");
+        fornecedoresItem1.setValue(item.getFornecedor() != null ? item.getFornecedor().getRazaoSocial() : "");
         categoriaItem1.setValue(item.getCategoria() != null ? item.getCategoria().getNome() : null);
     }
 
@@ -367,7 +367,7 @@ public class MenuItensController extends MenuController {
         String estado = estadoItem1.getValue();
         String categoriaNome = categoriaItem1.getValue();
         String fornecedorTxt = fornecedoresItem1.getValue() != null
-                ? fornecedoresItem1.getValue().toString().trim() : "";
+                ? fornecedoresItem1.getValue().trim() : "";
 
         if (nome.isEmpty() || descricao.isEmpty() || taxaTxt.isEmpty() || valorTxt.isEmpty()
                 || estado == null || categoriaNome == null || fornecedorTxt.isEmpty()) {
