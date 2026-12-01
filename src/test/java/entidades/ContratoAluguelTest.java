@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -29,6 +30,24 @@ class ContratoAluguelTest {
         assertFalse(contrato.estaFinalizado());
         assertFalse(contrato.estaCancelado());
         assertFalse(contrato.possuiMulta());
+        assertTrue(contrato.isMultaPaga());
+    }
+
+    @Test
+    @DisplayName("registrarDevolucao deve atualizar data real e status de pagamento da multa")
+    void deveRegistrarDevolucaoComEMultaZero() {
+        contrato.registrarDevolucao("2026-01-10", 0.0);
+        assertEquals("2026-01-10", contrato.getDataDevolucaoReal());
+        assertFalse(contrato.possuiMulta());
+        assertTrue(contrato.isMultaPaga());
+
+        contrato.registrarDevolucao("2026-01-12", 25.0);
+        assertEquals(25.0, contrato.getValorMulta(), 0.0001);
+        assertTrue(contrato.possuiMulta());
+        assertFalse(contrato.isMultaPaga());
+
+        contrato.quitarMulta();
+        assertTrue(contrato.isMultaPaga());
     }
 
     @Test
