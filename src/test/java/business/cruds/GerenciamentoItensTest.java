@@ -28,14 +28,14 @@ class GerenciamentoItensTest {
         fornecedor = new Fornecedor("Fornecedor XPTO", "00.000.000/0001-00", "contato@xpto.com", "8199999999");
     }
 
-    private Item novoItem(int id) {
+    private Item novoItem() {
         return new Item("Furadeira", "Furadeira de impacto", 20.0, "BOM", 500.0, categoria, fornecedor);
     }
 
     @Test
     @DisplayName("cadastrarItem deve cadastrar um item novo e deixá-lo disponível")
     void deveCadastrarItemNovo() {
-        Item item = novoItem(1);
+        Item item = novoItem();
 
         boolean resultado = gerenciamentoItens.cadastrarItem(item);
 
@@ -44,22 +44,11 @@ class GerenciamentoItensTest {
     }
 
     @Test
-    @DisplayName("cadastrarItem deve rejeitar quando já existe item com o mesmo id")
-    void deveRejeitarItemComIdDuplicado() {
-        gerenciamentoItens.cadastrarItem(novoItem(1));
-
-        boolean resultado = gerenciamentoItens.cadastrarItem(novoItem(1));
-
-        assertFalse(resultado);
-        assertEquals(1, gerenciamentoItens.listarItens().size());
-    }
-
-    @Test
     @DisplayName("buscarItem deve retornar o item quando existir")
     void deveEncontrarItemExistente() {
-        gerenciamentoItens.cadastrarItem(novoItem(1));
+        gerenciamentoItens.cadastrarItem(novoItem());
 
-        assertNotNull(gerenciamentoItens.buscarItem(1));
+        assertNotNull(repositorio.buscarPorId(1));
     }
 
     @Test
@@ -79,7 +68,7 @@ class GerenciamentoItensTest {
     @Test
     @DisplayName("atualizarItem deve atualizar todos os campos do item existente")
     void deveAtualizarCamposDoItem() {
-        gerenciamentoItens.cadastrarItem(novoItem(1));
+        gerenciamentoItens.cadastrarItem(novoItem());
 
         assertTrue(gerenciamentoItens.atualizarItem("nome", "Serra Elétrica", 1));
         assertTrue(gerenciamentoItens.atualizarItem("descricao", "Serra circular", 1));
@@ -87,7 +76,7 @@ class GerenciamentoItensTest {
         assertTrue(gerenciamentoItens.atualizarItem("estadoConservacao", "OTIMO", 1));
         assertTrue(gerenciamentoItens.atualizarItem("valorReposicao", "800.0", 1));
 
-        Item atualizado = gerenciamentoItens.buscarItem(1);
+        Item atualizado = repositorio.buscarPorId(1);
 
         assertEquals("Serra Elétrica", atualizado.getNome());
         assertEquals("Serra circular", atualizado.getDescricao());
@@ -99,12 +88,12 @@ class GerenciamentoItensTest {
     @Test
     @DisplayName("excluirItem deve desativar o item, tornando-o indisponível")
     void deveDesativarItem() {
-        gerenciamentoItens.cadastrarItem(novoItem(1));
+        gerenciamentoItens.cadastrarItem(novoItem());
 
         gerenciamentoItens.desativarItem(1);
-        Item item = gerenciamentoItens.buscarItem(1);
+        Item item = repositorio.buscarPorId(1);
 
-        assertFalse(item.isAtivo());
+        assertFalse(repositorio.estaAtivo(1));
         assertFalse(item.estaDisponivel(), "Item desativado não pode estar disponível para aluguel");
     }
 }

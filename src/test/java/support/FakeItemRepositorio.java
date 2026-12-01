@@ -10,20 +10,43 @@ import java.util.Map;
 
 public class FakeItemRepositorio implements IItemRepositorioDAO {
 
-    private final Map<Integer, Item> itens = new LinkedHashMap<>();
+    private static final class RegistroItem {
+        final int id;
+        Item item;
+        boolean ativo;
+
+        RegistroItem(int id, Item item) {
+            this.id = id;
+            this.item = item;
+            this.ativo = item != null && item.isAtivo();
+        }
+    }
+
+    private final Map<Integer, RegistroItem> itens = new LinkedHashMap<>();
+    private int proximoId = 1;
 
     @Override
     public boolean adicionar(Item item) {
-        if (item == null || itens.containsKey(item.getId())) {
+        if (item == null) {
             return false;
         }
-        itens.put(item.getId(), item);
+        int id = item.getId() != 0 ? item.getId() : proximoId++;
+        if (itens.containsKey(id)) {
+            return false;
+        }
+        itens.put(id, new RegistroItem(id, item));
         return true;
     }
 
     @Override
     public List<Item> listarTodos() {
-        return new ArrayList<>(itens.values());
+        List<Item> lista = new ArrayList<>();
+        for (RegistroItem reg : itens.values()) {
+            if (reg.ativo) {
+                lista.add(reg.item);
+            }
+        }
+        return lista;
     }
 
     @Override
@@ -33,9 +56,11 @@ public class FakeItemRepositorio implements IItemRepositorioDAO {
             return resultado;
         }
         String alvo = filtro.toLowerCase();
-        for (Item item : itens.values()) {
+        for (Map.Entry<Integer, RegistroItem> entry : itens.entrySet()) {
+            Item item = entry.getValue().item;
+            int id = entry.getKey();
             boolean combina = switch (tipofiltro) {
-                case "id" -> String.valueOf(item.getId()).equals(filtro);
+                case "id" -> String.valueOf(id).equals(filtro);
                 case "nome" -> contem(item.getNome(), alvo);
                 case "descricao" -> contem(item.getDescricao(), alvo);
                 case "status" -> contem(item.getStatus(), alvo);
@@ -48,25 +73,63 @@ public class FakeItemRepositorio implements IItemRepositorioDAO {
         return resultado;
     }
 
+    public Item buscarPorId(int id) {
+        RegistroItem reg = itens.get(id);
+        return reg != null ? reg.item : null;
+    }
+
+    public boolean estaAtivo(int id) {
+        RegistroItem reg = itens.get(id);
+        return reg != null && reg.ativo;
+    }
+
     @Override
     public boolean atualizar(String coluna, String valor, int id) {
-        Item item = itens.get(id);
-        if (item == null || coluna == null) {
+        RegistroItem reg = itens.get(id);
+        if (reg == null || coluna == null) {
             return false;
         }
-        return switch (coluna) {
-            case "nome", "descricao", "taxaDiaria", "estadoConservacao", "valorReposicao" -> true;
-            default -> false;
-        };
+        Item atual = reg.item;
+        try {
+            Item novo = switch (coluna) {
+                case "nome" -> new Item(valor, atual.getDescricao(), atual.getTaxaDiaria(),
+                        atual.getEstadoConservacao(), atual.getValorReposicao(),
+                        atual.getCategoria(), atual.getFornecedor());
+                case "descricao" -> new Item(atual.getNome(), valor, atual.getTaxaDiaria(),
+                        atual.getEstadoConservacao(), atual.getValorReposicao(),
+                        atual.getCategoria(), atual.getFornecedor());
+                case "taxaDiaria" -> new Item(atual.getNome(), atual.getDescricao(), Double.parseDouble(valor),
+                        atual.getEstadoConservacao(), atual.getValorReposicao(),
+                        atual.getCategoria(), atual.getFornecedor());
+                case "estadoConservacao" -> new Item(atual.getNome(), atual.getDescricao(), atual.getTaxaDiaria(),
+                        valor, atual.getValorReposicao(),
+                        atual.getCategoria(), atual.getFornecedor());
+                case "valorReposicao" -> new Item(atual.getNome(), atual.getDescricao(), atual.getTaxaDiaria(),
+                        atual.getEstadoConservacao(), Double.parseDouble(valor),
+                        atual.getCategoria(), atual.getFornecedor());
+                default -> null;
+            };
+            if (novo == null) {
+                return false;
+            }
+            if (!reg.ativo) {
+                novo.desativar();
+            }
+            reg.item = novo;
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     @Override
     public boolean desativarItem(int id) {
-        Item item = itens.get(id);
-        if (item == null) {
+        RegistroItem reg = itens.get(id);
+        if (reg == null) {
             return false;
         }
-        item.desativar();
+        reg.ativo = false;
+        reg.item.desativar();
         return true;
     }
 

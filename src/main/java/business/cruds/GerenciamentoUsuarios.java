@@ -90,5 +90,4 @@ public class GerenciamentoUsuarios implements IGerenciamentoUsuarios {
 
         return usuario;
     }
-
 }

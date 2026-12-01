@@ -120,6 +120,16 @@ public class ContratoAluguel {
         return (valorMulta > 0);
     }
 
+    public void registrarDevolucao(String dataDevolucaoReal, double valorMulta) {
+        this.dataDevolucaoReal = dataDevolucaoReal;
+        this.valorMulta = valorMulta;
+        this.multaPaga = valorMulta <= 0;
+    }
+
+    public void quitarMulta() {
+        this.multaPaga = true;
+    }
+
     public void finalizarContrato() {
         this.status = "FINALIZADO";
         this.ativo = false;
