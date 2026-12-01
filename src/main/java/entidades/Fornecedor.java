@@ -1,20 +1,32 @@
 package entidades;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 @Entity
+@Table(name = "fornecedor")
 public class Fornecedor {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @Column(nullable = false)
     private String razaoSocial;
+
+    @Column(nullable = false, unique = true)
     private String cnpj;
+
+    @Column(nullable = false, unique = true)
     private String email;
+
     private String telefone;
+
+    @Column(nullable = false)
     private boolean ativo;
 
     public Fornecedor(String razaoSocial, String cnpj, String email, String telefone) {

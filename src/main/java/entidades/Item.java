@@ -1,23 +1,34 @@
 package entidades;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 
 @SuppressWarnings("java:S107")
 @Entity
+@Table(name = "item")
 public class Item {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @Column(nullable = false)
     private String nome;
+
     private String descricao;
+
+    @Column(nullable = false)
     private double taxaDiaria;
+
     private String estadoConservacao;
+
+    @Column(nullable = false)
     private double valorReposicao;
 
     @ManyToOne
@@ -27,8 +38,13 @@ public class Item {
     @ManyToOne
     @JoinColumn
     private Fornecedor fornecedor;
+
+    @Column(nullable = false)
     private String status;
+
+    @Column(nullable = false)
     private boolean ativo;
+
     private static final String DISPONIVEL = "DISPONIVEL";
     private static final String INDISPONIVEL = "INDISPONIVEL";
 
