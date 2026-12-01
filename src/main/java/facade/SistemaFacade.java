@@ -59,8 +59,13 @@ public class SistemaFacade {
     }
 
     public Usuario buscarUsuarioPorEmail(String email) {
+        if (email == null) {
+            return null;
+        }
         for (Usuario u : gerenciamentoUsuarios.listarUsuarios()) {
-            if (u.getEmail().equalsIgnoreCase(email)) return u;
+            if (u != null && u.getEmail() != null && u.getEmail().equalsIgnoreCase(email)) {
+                return u;
+            }
         }
         return null;
     }
