@@ -20,30 +20,30 @@ public class SistemaFacade {
 
     private Usuario usuarioLogado;
 
-    private final IGerenciamentoUsuarios   gerenciamentoUsuarios;
-    private final IGerenciamentoContratos  gerenciamentoContratos;
-    private final IGerenciamentoItens      gerenciamentoItens;
-    private final IGerenciamentoCategoria  gerenciamentoCategoria;
+    private final IGerenciamentoUsuarios gerenciamentoUsuarios;
+    private final IGerenciamentoContratos gerenciamentoContratos;
+    private final IGerenciamentoItens gerenciamentoItens;
+    private final IGerenciamentoCategoria gerenciamentoCategoria;
     private final IGerenciamentoFornecedor gerenciamentoFornecedor;
-    private final IGerenciamentoMultas     gerenciamentoMultas;
-    private final IRelatorios              geradorRelatorios;
+    private final IGerenciamentoMultas gerenciamentoMultas;
+    private final IRelatorios geradorRelatorios;
 
     public SistemaFacade(
-            IGerenciamentoUsuarios   gerenciamentoUsuarios,
-            IGerenciamentoContratos  gerenciamentoContratos,
-            IGerenciamentoItens      gerenciamentoItens,
-            IGerenciamentoCategoria  gerenciamentoCategoria,
+            IGerenciamentoUsuarios gerenciamentoUsuarios,
+            IGerenciamentoContratos gerenciamentoContratos,
+            IGerenciamentoItens gerenciamentoItens,
+            IGerenciamentoCategoria gerenciamentoCategoria,
             IGerenciamentoFornecedor gerenciamentoFornecedor,
-            IGerenciamentoMultas     gerenciamentoMultas,
-            IRelatorios              geradorRelatorios) {
+            IGerenciamentoMultas gerenciamentoMultas,
+            IRelatorios geradorRelatorios) {
 
-        this.gerenciamentoUsuarios   = gerenciamentoUsuarios;
-        this.gerenciamentoContratos  = gerenciamentoContratos;
-        this.gerenciamentoItens      = gerenciamentoItens;
-        this.gerenciamentoCategoria  = gerenciamentoCategoria;
+        this.gerenciamentoUsuarios = gerenciamentoUsuarios;
+        this.gerenciamentoContratos = gerenciamentoContratos;
+        this.gerenciamentoItens = gerenciamentoItens;
+        this.gerenciamentoCategoria = gerenciamentoCategoria;
         this.gerenciamentoFornecedor = gerenciamentoFornecedor;
-        this.gerenciamentoMultas     = gerenciamentoMultas;
-        this.geradorRelatorios       = geradorRelatorios;
+        this.gerenciamentoMultas = gerenciamentoMultas;
+        this.geradorRelatorios = geradorRelatorios;
     }
 
     // =========================================================================
@@ -129,11 +129,11 @@ public class SistemaFacade {
     public boolean quitarMultaContrato(int idContrato) {
         return gerenciamentoContratos.quitarMultaContrato(idContrato);
     }
-    public double calcularMulta(long diasAtraso, double taxaDiaria){
-        return gerenciamentoContratos.calcularMulta(diasAtraso, taxaDiaria);
 
+    public double calcularMulta(long diasAtraso, double taxaDiaria) {
+        return gerenciamentoContratos.calcularMulta(diasAtraso, taxaDiaria);
     }
-    
+
     public List<ContratoAluguel> filtraIDContrato(String pesquisado) {
         return gerenciamentoContratos.filtrarPorId(pesquisado);
     }
@@ -178,10 +178,10 @@ public class SistemaFacade {
         return gerenciamentoItens.listarItens();
     }
 
-    public List<Item> filtrarItem(String tipofiltro,String filtro) {
-        return gerenciamentoItens.filtrarItem(tipofiltro,filtro);
+    public List<Item> filtrarItem(String tipofiltro, String filtro) {
+        return gerenciamentoItens.filtrarItem(tipofiltro, filtro);
     }
-    
+
     public Item filtraID(String pesquisado) {
         return gerenciamentoItens.filtrarPorId(pesquisado);
     }
@@ -197,12 +197,12 @@ public class SistemaFacade {
     public List<Item> filtraTaxa(String pesquisado) {
         return gerenciamentoItens.filtrarPorTaxa(pesquisado);
     }
-    
-    public boolean atualizarItem(String coluna,String valor,int id) {
-        return gerenciamentoItens.atualizarItem(coluna,valor,id);
+
+    public boolean atualizarItem(String coluna, String valor, int id) {
+        return gerenciamentoItens.atualizarItem(coluna, valor, id);
     }
 
-    public boolean desativarItem(int id){
+    public boolean desativarItem(int id) {
         return gerenciamentoItens.desativarItem(id);
     }
 
@@ -223,13 +223,13 @@ public class SistemaFacade {
     }
 
     public boolean atualizarCategoria(String coluna, String valor, int id) {
-        return gerenciamentoCategoria.atualizarCategoria(coluna,valor,id);
+        return gerenciamentoCategoria.atualizarCategoria(coluna, valor, id);
     }
 
     public boolean desativarCategoria(int id) {
         return gerenciamentoCategoria.desativarCategoria(id);
     }
-    
+
     public List<Categoria> buscarCategoriaPorId(String id) {
         return gerenciamentoCategoria.buscarPorId(id);
     }
@@ -257,12 +257,11 @@ public class SistemaFacade {
     public Fornecedor buscarFornecedor(int id) {
         return gerenciamentoFornecedor.buscarFornecedor(id);
     }
-    
+
     public List<Fornecedor> buscarPesquisa(String valor, String campo) {
         return gerenciamentoFornecedor.buscarPesquisa(valor, campo);
     }
 
-    
     public List<Fornecedor> listarFornecedores() {
         return gerenciamentoFornecedor.listarFornecedores();
     }
@@ -274,7 +273,6 @@ public class SistemaFacade {
     public boolean desativarFornecedor(int id) {
         return gerenciamentoFornecedor.desativarFornecedor(id);
     }
-
 
     // =========================================================================
     // MULTAS
@@ -318,7 +316,6 @@ public class SistemaFacade {
 
     public List<ContratoAluguel> gerarRelatorioItensAlugados() {
         return geradorRelatorios.gerarRelatorioItensAlugados();
-
     }
 
     public List<ContratoAluguel> gerarRelatorioFaturamento(String dataInicial, String dataFinal) {

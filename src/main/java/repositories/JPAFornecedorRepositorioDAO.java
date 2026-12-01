@@ -12,41 +12,50 @@ public class JPAFornecedorRepositorioDAO implements IFornecedorRepositorioDAO {
     private final JPAGenericDAO manipulaArquivo;
 
     public JPAFornecedorRepositorioDAO() {
-
         manipulaArquivo = new JPAGenericDAO();
-
     }
 
     @Override
     public boolean adicionar(Fornecedor fornecedor) {
         return manipulaArquivo.escrever(fornecedor);
-
     }
 
     @Override
     public List<Fornecedor> listarTodos() {
         return manipulaArquivo.carregarTudo(Fornecedor.class);
-
     }
 
     @Override
-    public boolean atualizar(Fornecedor fornecedor) { 
-    	ArrayList<Boolean> sucesso = new ArrayList<>();
-    	
-    	sucesso.add(manipulaArquivo.atualizar(Fornecedor.class, CAMPO_RAZAO_SOCIAL, fornecedor.getRazaoSocial(), fornecedor.getId()));
-    	sucesso.add(manipulaArquivo.atualizar(Fornecedor.class, "cnpj", fornecedor.getCnpj(), fornecedor.getId()));
-    	sucesso.add(manipulaArquivo.atualizar(Fornecedor.class, "email", fornecedor.getEmail(), fornecedor.getId()));
-    	sucesso.add(manipulaArquivo.atualizar(Fornecedor.class, "telefone", fornecedor.getTelefone(), fornecedor.getId()));
-    	sucesso.add(manipulaArquivo.atualizar(Fornecedor.class, "ativo", true, fornecedor.getId()));
-    	
-    	return !sucesso.contains(false);
+    public boolean atualizar(Fornecedor fornecedor) {
+        if (fornecedor == null) {
+            return false;
+        }
+
+        int id = fornecedor.getId();
+        if (id == 0 && fornecedor.getCnpj() != null && !fornecedor.getCnpj().isBlank()) {
+            List<Fornecedor> encontrados = manipulaArquivo.buscaExata(Fornecedor.class, "cnpj", fornecedor.getCnpj());
+            if (!encontrados.isEmpty()) {
+                id = encontrados.getFirst().getId();
+            }
+        }
+        if (id == 0) {
+            return false;
+        }
+
+        ArrayList<Boolean> sucesso = new ArrayList<>();
+        sucesso.add(manipulaArquivo.atualizar(Fornecedor.class, CAMPO_RAZAO_SOCIAL, fornecedor.getRazaoSocial(), id));
+        sucesso.add(manipulaArquivo.atualizar(Fornecedor.class, "cnpj", fornecedor.getCnpj(), id));
+        sucesso.add(manipulaArquivo.atualizar(Fornecedor.class, "email", fornecedor.getEmail(), id));
+        sucesso.add(manipulaArquivo.atualizar(Fornecedor.class, "telefone", fornecedor.getTelefone(), id));
+        sucesso.add(manipulaArquivo.atualizar(Fornecedor.class, "ativo", true, id));
+
+        return !sucesso.contains(false);
     }
-    
+
     @Override
     public boolean desativar(int id) {
-    	return manipulaArquivo.desativar(Fornecedor.class, id);
-
-        }
+        return manipulaArquivo.desativar(Fornecedor.class, id);
+    }
 
     public List<Fornecedor> removeDuplicado(List<Fornecedor> lista) {
         ArrayList<Fornecedor> unicos = new ArrayList<>();
@@ -65,7 +74,7 @@ public class JPAFornecedorRepositorioDAO implements IFornecedorRepositorioDAO {
         }
         return unicos;
     }
-    
+
     @Override
     public List<Fornecedor> buscarPesquisa(String valor, String campo) {
         ArrayList<Fornecedor> fornecedores = new ArrayList<>();
@@ -86,11 +95,8 @@ public class JPAFornecedorRepositorioDAO implements IFornecedorRepositorioDAO {
         return fornecedores;
     }
 
-
     @Override
     public Fornecedor buscarFornecedor(int id) {
         return manipulaArquivo.buscaUnica(Fornecedor.class, id);
-
     }
-
 }

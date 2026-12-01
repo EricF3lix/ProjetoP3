@@ -1,22 +1,20 @@
 package repositories;
 
-import entidades.Fornecedor;
-
 import java.util.List;
+
+import entidades.Fornecedor;
 
 public interface IFornecedorRepositorioDAO {
 
-    public abstract boolean adicionar(Fornecedor fornecedor);
+    boolean adicionar(Fornecedor fornecedor);
 
-    public abstract List<Fornecedor> listarTodos();
-    
-    public abstract boolean atualizar(Fornecedor fornecedor);
+    List<Fornecedor> listarTodos();
 
-    public abstract boolean desativar(int id);
-    
-    public abstract List<Fornecedor> buscarPesquisa(String valor, String campo);
+    boolean atualizar(Fornecedor fornecedor);
 
-    public abstract Fornecedor buscarFornecedor(int id);
+    boolean desativar(int id);
 
+    List<Fornecedor> buscarPesquisa(String valor, String campo);
 
+    Fornecedor buscarFornecedor(int id);
 }
