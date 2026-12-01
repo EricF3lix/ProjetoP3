@@ -48,11 +48,13 @@ public class MenuFornecedoresController extends MenuController {
     protected void aoExibir() {
         tabela.setPlaceholder(new Label("Nenhum fornecedor cadastrado"));
         if (!listener) {
-            pesquisa.setOnKeyPressed(event -> {
-                if (event.getCode() == KeyCode.ENTER) {
-                    fazPesquisa(pesquisa.getText());
-                }
-            });
+            if (pesquisa != null) {
+                pesquisa.setOnKeyPressed(event -> {
+                    if (event.getCode() == KeyCode.ENTER) {
+                        fazPesquisa(pesquisa.getText());
+                    }
+                });
+            }
             this.listener = true;
 
             colunaStatus.setCellFactory(c -> new TableCell<Fornecedor, String>() {
@@ -268,7 +270,9 @@ public class MenuFornecedoresController extends MenuController {
     @FXML
     private void aoLimparPesquisa() {
         colocaTabela();
-        pesquisa.clear();
+        if (pesquisa != null) {
+            pesquisa.clear();
+        }
         filtro.getSelectionModel().clearSelection();
     }
 }

@@ -224,14 +224,20 @@ public class MenuItensController extends MenuController {
         dadosItens1.setVisible(false);
 
         ObservableList<String> nomes = FXCollections.observableArrayList();
-        for (Categoria c : sistema.listarCategorias()) {
-            nomes.add(c.getNome());
+        List<Categoria> categorias = sistema.listarCategorias();
+        if (categorias != null) {
+            for (Categoria c : categorias) {
+                nomes.add(c.getNome());
+            }
         }
         categoriaItem.setItems(nomes);
 
         ObservableList<String> listanomes = FXCollections.observableArrayList();
-        for (Fornecedor f : sistema.listarFornecedores()) {
-            listanomes.add(f.getRazaoSocial());
+        List<Fornecedor> fornecedores = sistema.listarFornecedores();
+        if (fornecedores != null) {
+            for (Fornecedor f : fornecedores) {
+                listanomes.add(f.getRazaoSocial());
+            }
         }
         fornecedoresItem.setItems(listanomes);
 
@@ -246,14 +252,20 @@ public class MenuItensController extends MenuController {
         dadosItens.setVisible(false);
 
         ObservableList<String> nomes = FXCollections.observableArrayList();
-        for (Categoria c : sistema.listarCategorias()) {
-            nomes.add(c.getNome());
+        List<Categoria> categorias = sistema.listarCategorias();
+        if (categorias != null) {
+            for (Categoria c : categorias) {
+                nomes.add(c.getNome());
+            }
         }
         categoriaItem1.setItems(nomes);
 
         ObservableList<String> listanomes1 = FXCollections.observableArrayList();
-        for (Fornecedor f : sistema.listarFornecedores()) {
-            listanomes1.add(f.getRazaoSocial());
+        List<Fornecedor> fornecedores = sistema.listarFornecedores();
+        if (fornecedores != null) {
+            for (Fornecedor f : fornecedores) {
+                listanomes1.add(f.getRazaoSocial());
+            }
         }
         fornecedoresItem1.setItems(listanomes1);
 

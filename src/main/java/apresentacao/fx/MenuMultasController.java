@@ -282,6 +282,11 @@ public class MenuMultasController extends MenuController {
     @FXML
     private void registrarMulta() {
         int posContrato = cbContrato != null ? cbContrato.getSelectionModel().getSelectedIndex() : -1;
+        if (posContrato < 0 || posContrato >= listaContratosOpcoes.size()) {
+            notificarPopUpErro("Selecione um contrato válido.");
+            return;
+        }
+
         String descricaomulta = descricaoMulta != null ? descricaoMulta.getText().trim() : "";
         String txtvalor = valorMulta != null ? valorMulta.getText().trim() : "";
         String tipo = tipoMulta != null ? tipoMulta.getValue() : null;
@@ -294,7 +299,7 @@ public class MenuMultasController extends MenuController {
             return;
         }
 
-        int idcontrato = posContrato >= 0 ? listaContratosOpcoes.get(posContrato).getId() : 0;
+        int idcontrato = listaContratosOpcoes.get(posContrato).getId();
         String data = LocalDate.now(ZoneId.of("America/Recife")).toString();
 
         Multa multa = new Multa(idcontrato, tipo, descricaomulta, valor, data);
