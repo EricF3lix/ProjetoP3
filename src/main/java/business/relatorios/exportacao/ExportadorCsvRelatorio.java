@@ -1,0 +1,42 @@
+package business.relatorios.exportacao;
+
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+
+public class ExportadorCsvRelatorio extends ExportadorRelatorioTemplate {
+
+    private BufferedWriter writer;
+
+    @Override
+    protected void abrirDocumento(File arquivoDestino) throws Exception {
+        this.writer = new BufferedWriter(new FileWriter(arquivoDestino, StandardCharsets.UTF_8));
+    }
+
+    @Override
+    protected void escreverCabecalho(String titulo, String dataEmissao, int totalRegistros) throws Exception {
+        writer.write("# " + titulo + " - Emitido em: " + dataEmissao);
+        writer.newLine();
+    }
+
+    @Override
+    protected void escreverCorpo(String[] cabecalhos, List<List<String>> linhas) throws Exception {
+        writer.write(String.join(";", cabecalhos));
+        writer.newLine();
+
+        for (List<String> linha : linhas) {
+            writer.write(String.join(";", linha));
+            writer.newLine();
+        }
+    }
+
+    @Override
+    protected void fecharDocumento() throws IOException {
+        if (writer != null) {
+            writer.close();
+        }
+    }
+}
