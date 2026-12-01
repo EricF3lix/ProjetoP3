@@ -7,7 +7,6 @@ import business.interfaces.IGerenciamentoUsuarios;
 import entidades.Usuario;
 import repositories.IUsuarioRepositorioDAO;
 
-@SuppressWarnings("java:S106")
 public class GerenciamentoUsuarios implements IGerenciamentoUsuarios {
 
     private final IUsuarioRepositorioDAO repositorio;
@@ -15,23 +14,22 @@ public class GerenciamentoUsuarios implements IGerenciamentoUsuarios {
 
     public GerenciamentoUsuarios(IUsuarioRepositorioDAO repositorio,
                                   IGerenciamentoContratos gerenciamentoContratos) {
-        this.repositorio            = repositorio;
+        this.repositorio = repositorio;
         this.gerenciamentoContratos = gerenciamentoContratos;
     }
 
     @Override
     public boolean cadastrarUsuario(Usuario usuario) {
-
+        if (usuario == null) {
+            return false;
+        }
         if (repositorio.buscarPorCpf(usuario.getCpf()) != null) {
             return false;
         }
-
         if (repositorio.buscarPorEmail(usuario.getEmail()) != null) {
             return false;
         }
-
         repositorio.adicionar(usuario);
-
         return true;
     }
 
@@ -47,7 +45,6 @@ public class GerenciamentoUsuarios implements IGerenciamentoUsuarios {
 
     @Override
     public boolean atualizarUsuario(int id, String nome, String email, String senha) {
-
         Usuario usuario = repositorio.buscarPorId(id);
         if (usuario == null) {
             return false;
@@ -60,15 +57,12 @@ public class GerenciamentoUsuarios implements IGerenciamentoUsuarios {
 
     @Override
     public boolean desativaUsuario(int id) {
-
         Usuario usuario = repositorio.buscarPorId(id);
-
         if (usuario == null) {
             return false;
         }
 
         if (gerenciamentoContratos.clientePossuiMultaPendente(id)) {
-            System.out.println("Usuário possui multas pendentes e não pode ser desativado.");
             return false;
         }
 
@@ -77,9 +71,7 @@ public class GerenciamentoUsuarios implements IGerenciamentoUsuarios {
 
     @Override
     public Usuario realizarLogin(String email, String senha) {
-
         Usuario usuario = repositorio.buscarPorEmail(email);
-
         if (usuario == null || !usuario.isAtivo()) {
             return null;
         }
