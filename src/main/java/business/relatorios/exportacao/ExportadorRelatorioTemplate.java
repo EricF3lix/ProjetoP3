@@ -12,7 +12,8 @@ public abstract class ExportadorRelatorioTemplate {
     private static final ZoneId FUSO_HORARIO = ZoneId.of("America/Recife");
     private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-    public final void exportar(File arquivoDestino, String titulo, String[] cabecalhos, List<List<String>> linhas) throws Exception {
+    public final void exportar(File arquivoDestino, String titulo, String[] cabecalhos, List<List<String>> linhas)
+            throws IOException {
         validarDados(arquivoDestino, cabecalhos, linhas);
         String dataEmissao = LocalDate.now(FUSO_HORARIO).format(FORMATO_DATA);
 
@@ -35,11 +36,14 @@ public abstract class ExportadorRelatorioTemplate {
         }
     }
 
-    protected abstract void abrirDocumento(File arquivoDestino) throws Exception;
-    protected abstract void escreverCabecalho(String titulo, String dataEmissao, int totalRegistros) throws Exception;
-    protected abstract void escreverCorpo(String[] cabecalhos, List<List<String>> linhas) throws Exception;
+    protected abstract void abrirDocumento(File arquivoDestino) throws IOException;
+
+    protected abstract void escreverCabecalho(String titulo, String dataEmissao, int totalRegistros) throws IOException;
+
+    protected abstract void escreverCorpo(String[] cabecalhos, List<List<String>> linhas) throws IOException;
+
     protected abstract void fecharDocumento() throws IOException;
 
-    protected void escreverRodape(int totalRegistros) throws Exception {
+    protected void escreverRodape(int totalRegistros) throws IOException {
     }
 }
