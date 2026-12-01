@@ -8,6 +8,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import business.relatorios.exportacao.ExportadorCsvRelatorio;
+import business.relatorios.exportacao.ExportadorPdfRelatorio;
+import business.relatorios.exportacao.ExportadorRelatorioTemplate;
 import entidades.Administrador;
 import entidades.Cliente;
 import entidades.ContratoAluguel;
@@ -38,7 +41,6 @@ import javafx.stage.Popup;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 import javafx.util.Duration;
-import repositories.GeradorPdfRelatorio;
 
 public class MenuRelatoriosController extends MenuController {
 
@@ -106,7 +108,6 @@ public class MenuRelatoriosController extends MenuController {
 
     private String[] ultimosCabecalhos = new String[0];
     private String nomeRelatorioAtual = "Relatório do Sistema";
-    private final GeradorPdfRelatorio geradorPdfRelatorio = new GeradorPdfRelatorio();
 
     @Override
     protected String getTitulo() {
@@ -405,14 +406,21 @@ public class MenuRelatoriosController extends MenuController {
         btnCancelar.setStyle("-fx-background-color: #E5E5EA; -fx-background-radius: 8px; -fx-font-weight: bold; -fx-cursor: hand; -fx-padding: 8 16;");
         btnCancelar.setOnAction(e -> modalStage.close());
 
-        Button btnSalvar = new Button("Salvar como PDF...");
-        btnSalvar.setStyle("-fx-background-color: #007AFF; -fx-background-radius: 8px; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand; -fx-padding: 8 16;");
-        btnSalvar.setOnAction(e -> {
+        Button btnSalvarCsv = new Button("Salvar como CSV...");
+        btnSalvarCsv.setStyle("-fx-background-color: #34C759; -fx-background-radius: 8px; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand; -fx-padding: 8 16;");
+        btnSalvarCsv.setOnAction(e -> {
             modalStage.close();
-            solicitarDestinoESalvarPDF();
+            solicitarDestinoEExportar(new ExportadorCsvRelatorio(), "Planilha CSV (*.csv)", "*.csv", ".csv");
         });
 
-        botoes.getChildren().addAll(btnCancelar, btnSalvar);
+        Button btnSalvarPdf = new Button("Salvar como PDF...");
+        btnSalvarPdf.setStyle("-fx-background-color: #007AFF; -fx-background-radius: 8px; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand; -fx-padding: 8 16;");
+        btnSalvarPdf.setOnAction(e -> {
+            modalStage.close();
+            solicitarDestinoEExportar(new ExportadorPdfRelatorio(), "Documento PDF (*.pdf)", "*.pdf", ".pdf");
+        });
+
+        botoes.getChildren().addAll(btnCancelar, btnSalvarCsv, btnSalvarPdf);
         raiz.getChildren().addAll(folha, botoes);
 
         Scene scene = new Scene(raiz, 700, 480);
@@ -420,38 +428,38 @@ public class MenuRelatoriosController extends MenuController {
         modalStage.showAndWait();
     }
 
-    private void solicitarDestinoESalvarPDF() {
+    private void solicitarDestinoEExportar(ExportadorRelatorioTemplate exportador, String descricaoFiltro, String padraoFiltro, String extensao) {
         FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Salvar Relatório em PDF");
+        fileChooser.setTitle("Salvar Relatório");
 
         String nomeArquivoSugerido = nomeRelatorioAtual.toLowerCase()
-                .replaceAll("[^a-zA-Z0-9]", "_") + ".pdf";
+                .replaceAll("[^a-zA-Z0-9]", "_") + extensao;
         fileChooser.setInitialFileName(nomeArquivoSugerido);
 
-        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Documento PDF (*.pdf)", "*.pdf"));
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(descricaoFiltro, padraoFiltro));
 
         Stage janelaPrincipal = (Stage) tabela.getScene().getWindow();
         File destino = fileChooser.showSaveDialog(janelaPrincipal);
 
         if (destino != null) {
-            gerarArquivoPDF(destino);
+            executarExportacaoTemplate(exportador, destino, extensao.toUpperCase().replace(".", ""));
         }
     }
 
-    private void gerarArquivoPDF(File arquivoDestino) {
+    private void executarExportacaoTemplate(ExportadorRelatorioTemplate exportador, File arquivoDestino, String nomeFormato) {
         try {
-            String dataHoje = LocalDate.now(FUSO_HORARIO).format(FORMATO_DATA);
             List<List<String>> linhas = new ArrayList<>(tabela.getItems());
 
-            geradorPdfRelatorio.gerarPdf(arquivoDestino, nomeRelatorioAtual, dataHoje, ultimosCabecalhos, linhas);
+            // Chamada única ao Template Method (exportar)
+            exportador.exportar(arquivoDestino, nomeRelatorioAtual, ultimosCabecalhos, linhas);
 
-            exibirSucessoExportacao(arquivoDestino);
+            exibirSucessoExportacao(arquivoDestino, nomeFormato);
         } catch (Exception e) {
-            erro("Falha ao gerar o arquivo PDF: " + e.getMessage());
+            erro("Falha ao gerar o arquivo " + nomeFormato + ": " + e.getMessage());
         }
     }
 
-    private void exibirSucessoExportacao(File arquivoSalvo) {
+    private void exibirSucessoExportacao(File arquivoSalvo, String nomeFormato) {
         if (arquivoSalvo == null || tabela == null || tabela.getScene() == null) return;
 
         Window janela = tabela.getScene().getWindow();
@@ -459,7 +467,7 @@ public class MenuRelatoriosController extends MenuController {
 
         Popup toast = new Popup();
 
-        Label lblMensagem = new Label("✓ PDF gerado com sucesso!");
+        Label lblMensagem = new Label("✓ " + nomeFormato + " gerado com sucesso!");
         lblMensagem.setStyle(
                 "-fx-background-color: #34C759; " +
                 "-fx-text-fill: white; " +
