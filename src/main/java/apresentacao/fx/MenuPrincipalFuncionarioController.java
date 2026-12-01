@@ -10,7 +10,7 @@ public class MenuPrincipalFuncionarioController extends MenuController {
 
     @FXML
     private Label lblBemVindo;
-    
+
     @FXML
     private Label lblPerfil;
 
@@ -18,7 +18,7 @@ public class MenuPrincipalFuncionarioController extends MenuController {
 
     public void setFuncionario(Funcionario funcionario) {
         this.funcionario = funcionario;
-        if (funcionario != null && lblBemVindo != null) {
+        if (funcionario != null && lblBemVindo != null && funcionario.getNome() != null) {
             lblBemVindo.setText(PREFIXO_BEM_VINDO + funcionario.getNome());
         }
     }
@@ -30,14 +30,18 @@ public class MenuPrincipalFuncionarioController extends MenuController {
 
     @Override
     protected void aoExibir() {
-        String nome = (funcionario != null && funcionario.getNome() != null)
+        String nome = (funcionario != null && funcionario.getNome() != null && !funcionario.getNome().isBlank())
                 ? funcionario.getNome()
                 : "Funcionário";
 
         if (lblBemVindo != null) {
             lblBemVindo.setText(PREFIXO_BEM_VINDO + nome);
         }
-        lblPerfil.setText(funcionario.getNome().substring(0,2).toUpperCase());
+
+        if (lblPerfil != null) {
+            lblPerfil.setText(formatarIniciais(nome, "FU"));
+        }
+
         configurarIcones();
     }
 
