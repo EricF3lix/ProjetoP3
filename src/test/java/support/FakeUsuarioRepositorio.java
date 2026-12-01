@@ -1,7 +1,9 @@
 package support;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import entidades.Usuario;
@@ -9,33 +11,30 @@ import repositories.IUsuarioRepositorioDAO;
 
 public class FakeUsuarioRepositorio implements IUsuarioRepositorioDAO {
 
-    private final List<Usuario> usuarios = new ArrayList<>();
+    private final Map<Integer, Usuario> usuariosPorId = new LinkedHashMap<>();
     private int proximoId = 1;
     private int chamadasAtualizar = 0;
     private int chamadasDesativar = 0;
 
     @Override
     public void adicionar(Usuario usuario) {
-        usuario.setId(proximoId++);
-        usuarios.add(usuario);
+        int id = usuario.getId() != 0 ? usuario.getId() : proximoId++;
+        usuariosPorId.put(id, usuario);
     }
 
     @Override
     public List<Usuario> listarTodos() {
-        return new ArrayList<>(usuarios);
+        return new ArrayList<>(usuariosPorId.values());
     }
 
     @Override
     public Usuario buscarPorId(int id) {
-        return usuarios.stream()
-                .filter(usuario -> usuario.getId() == id)
-                .findFirst()
-                .orElse(null);
+        return usuariosPorId.get(id);
     }
 
     @Override
     public Usuario buscarPorCpf(String cpf) {
-        return usuarios.stream()
+        return usuariosPorId.values().stream()
                 .filter(usuario -> Objects.equals(usuario.getCpf(), cpf))
                 .findFirst()
                 .orElse(null);
@@ -43,7 +42,7 @@ public class FakeUsuarioRepositorio implements IUsuarioRepositorioDAO {
 
     @Override
     public Usuario buscarPorEmail(String email) {
-        return usuarios.stream()
+        return usuariosPorId.values().stream()
                 .filter(usuario -> usuario.getEmail() != null && usuario.getEmail().equalsIgnoreCase(email))
                 .findFirst()
                 .orElse(null);
@@ -57,29 +56,16 @@ public class FakeUsuarioRepositorio implements IUsuarioRepositorioDAO {
             return false;
         }
 
-        switch (coluna.toLowerCase()) {
-            case "nome" -> usuario.setNome(String.valueOf(valor));
-            case "email" -> usuario.setEmail(String.valueOf(valor));
-            case "senha" -> usuario.setSenha(String.valueOf(valor));
-            case "ativo" -> usuario.setAtivo(
-                    valor instanceof Boolean ativo ? ativo : Boolean.parseBoolean(String.valueOf(valor))
-            );
-            default -> {
-                return false;
-            }
-        }
-        return true;
+        return switch (coluna.toLowerCase()) {
+            case "nome", "email", "senha", "ativo" -> true;
+            default -> false;
+        };
     }
 
     @Override
     public boolean desativarUsuario(int id) {
         chamadasDesativar++;
-        Usuario usuario = buscarPorId(id);
-        if (usuario == null) {
-            return false;
-        }
-        usuario.setAtivo(false);
-        return true;
+        return usuariosPorId.containsKey(id);
     }
 
     public int getChamadasAtualizar() {

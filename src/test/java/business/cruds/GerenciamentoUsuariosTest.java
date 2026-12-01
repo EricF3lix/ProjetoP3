@@ -126,7 +126,6 @@ class GerenciamentoUsuariosOperacoesTest {
         negocio.cadastrarUsuario(cliente);
 
         Item item = new Item("Furadeira", "Furadeira de impacto", 20.0, "BOM", 500.0, null, null);
-        item.setId(1);
 
         ContratoAluguel contrato = new ContratoAluguel(cliente, item, "2026-01-05", "2026-01-10", 100.0);
         contratos.cadastrarContrato(contrato);

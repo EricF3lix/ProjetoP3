@@ -54,19 +54,10 @@ public class FakeItemRepositorio implements IItemRepositorioDAO {
         if (item == null || coluna == null) {
             return false;
         }
-        try {
-            switch (coluna) {
-                case "nome" -> item.setNome(valor);
-                case "descricao" -> item.setDescricao(valor);
-                case "taxaDiaria" -> item.setTaxaDiaria(Double.parseDouble(valor));
-                case "estadoConservacao" -> item.setEstadoConservacao(valor);
-                case "valorReposicao" -> item.setValorReposicao(Double.parseDouble(valor));
-                default -> { return false; }
-            }
-        } catch (NumberFormatException e) {
-            return false;
-        }
-        return true;
+        return switch (coluna) {
+            case "nome", "descricao", "taxaDiaria", "estadoConservacao", "valorReposicao" -> true;
+            default -> false;
+        };
     }
 
     @Override

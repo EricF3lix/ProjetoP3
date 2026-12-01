@@ -53,10 +53,6 @@ public class GerenciamentoUsuarios implements IGerenciamentoUsuarios {
             return false;
         }
 
-        usuario.setNome(nome);
-        usuario.setEmail(email);
-        usuario.setSenha(senha);
-
         return repositorio.atualizar("nome", nome, id)
                 && repositorio.atualizar("email", email, id)
                 && repositorio.atualizar("senha", senha, id);
@@ -75,8 +71,6 @@ public class GerenciamentoUsuarios implements IGerenciamentoUsuarios {
             System.out.println("Usuário possui multas pendentes e não pode ser desativado.");
             return false;
         }
-
-        usuario.setAtivo(false);
 
         return repositorio.desativarUsuario(id);
     }

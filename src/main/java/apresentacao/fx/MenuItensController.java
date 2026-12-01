@@ -195,7 +195,6 @@ public class MenuItensController extends MenuController {
         if (cbFiltro != null) {
             cbFiltro.setValue(FILTRO_TODOS);
         }
-        aplicarFiltro("");
     }
 
     @FXML
@@ -259,20 +258,6 @@ public class MenuItensController extends MenuController {
         estadoItem1.setItems(estados);
     }
 
-    private Double parseDecimal(String texto, String nomeCampo) {
-        try {
-            double valor = Double.parseDouble(texto.replace(',', '.'));
-            if (Double.isNaN(valor) || Double.isInfinite(valor)) {
-                notificarPopUpErro(nomeCampo + " deve ser um número válido.");
-                return null;
-            }
-            return valor;
-        } catch (NumberFormatException e) {
-            notificarPopUpErro(nomeCampo + " deve ser um número válido.");
-            return null;
-        }
-    }
-
     @FXML
     public void cadastrarItem(ActionEvent event) {
         String nomeitem = nomeItem.getText().trim();
@@ -284,43 +269,26 @@ public class MenuItensController extends MenuController {
         String fornecedortxt = fornecedoresItem.getValue();
 
         if (nomeitem.isEmpty() || descricaoitem.isEmpty() || taxadiaria.isEmpty() || valorreposicao.isEmpty()
-                || estado == null || estado.isEmpty()
-                || categoria == null || categoria.isEmpty()
-                || fornecedortxt == null || fornecedortxt.isEmpty()) {
+                || estado == null || estado.isEmpty() || categoria == null || categoria.isEmpty() || fornecedortxt == null || fornecedortxt.isEmpty()) {
             notificarPopUpErro("Preencha todos os campos");
             return;
         }
 
-        Double taxa = parseDecimal(taxadiaria, "Taxa diária");
-        if (taxa == null) return;
-
-        Double valor = parseDecimal(valorreposicao, "Valor de reposição");
-        if (valor == null) return;
+        double taxa = Double.parseDouble(taxadiaria.replace(',', '.'));
+        double valor = Double.parseDouble(valorreposicao.replace(',', '.'));
 
         List<Categoria> categorias = sistema.buscarCategoriaPorNome(categoria);
-        if (categorias == null || categorias.isEmpty()) {
-            notificarPopUpErro("Categoria não encontrada.");
-            return;
-        }
         Categoria catgoriatxt = categorias.getFirst();
 
         List<Fornecedor> fornecedores = sistema.buscarPesquisa(fornecedortxt, "razaoSocial");
-        if (fornecedores == null || fornecedores.isEmpty()) {
-            notificarPopUpErro("Fornecedor não encontrado.");
-            return;
-        }
         Fornecedor fornecedor = fornecedores.getFirst();
 
-        try {
-            Item item = new Item(nomeitem, descricaoitem, taxa, estado, valor, catgoriatxt, fornecedor);
-            if (sistema.cadastrarItem(item)) {
-                notificarPopUp("Item cadastrado com sucesso");
-                carregarTabela();
-            } else {
-                notificarPopUpErro("Erro ao cadastrar Item");
-            }
-        } catch (IllegalArgumentException e) {
-            notificarPopUpErro(e.getMessage());
+        Item item = new Item(nomeitem, descricaoitem, taxa, estado, valor, catgoriatxt, fornecedor);
+
+        if (sistema.cadastrarItem(item)) {
+            notificarPopUp("Item cadastrado com sucesso");
+        } else {
+            notificarPopUpErro("Erro ao cadastrar Item");
         }
     }
 
@@ -375,28 +343,15 @@ public class MenuItensController extends MenuController {
             return;
         }
 
-        Double taxa = parseDecimal(taxaTxt, "Taxa diária");
-        if (taxa == null) return;
-
-        Double valor = parseDecimal(valorTxt, "Valor de reposição");
-        if (valor == null) return;
-
-        try {
-            new Item(nome, descricao, taxa, estado, valor, itemOriginal.getCategoria(), itemOriginal.getFornecedor());
-        } catch (IllegalArgumentException e) {
-            notificarPopUpErro(e.getMessage());
-            return;
-        }
-
         List<Categoria> categorias = sistema.buscarCategoriaPorNome(categoriaNome);
-        if (categorias == null || categorias.isEmpty()) {
+        if (categorias.isEmpty()) {
             notificarPopUpErro("Categoria não encontrada.");
             return;
         }
         Categoria categoria = categorias.getFirst();
 
         List<Fornecedor> fornecedores = sistema.buscarPesquisa(fornecedorTxt, "razaoSocial");
-        if (fornecedores == null || fornecedores.isEmpty()) {
+        if (fornecedores.isEmpty()) {
             notificarPopUpErro("Fornecedor não encontrado.");
             return;
         }
@@ -405,8 +360,8 @@ public class MenuItensController extends MenuController {
         int id = itemEmEdicao.getId();
         boolean algumAtualizou = false;
 
-        String taxaNorm = String.valueOf(taxa);
-        String valorNorm = String.valueOf(valor);
+        String taxaNorm = taxaTxt.replace(',', '.');
+        String valorNorm = valorTxt.replace(',', '.');
 
         algumAtualizou |= atualizarSeDiferente("nome", nome, itemOriginal.getNome(), id);
         algumAtualizou |= atualizarSeDiferente("descricao", descricao, itemOriginal.getDescricao(), id);

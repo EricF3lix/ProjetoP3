@@ -29,12 +29,8 @@ class GerenciamentoItensTest {
     }
 
     private Item novoItem(int id) {
-        Item novo = new Item("Furadeira", "Furadeira de impacto", 20.0, "BOM", 500.0, categoria, fornecedor);
-    	novo.setId(id);
-        return novo;
+        return new Item("Furadeira", "Furadeira de impacto", 20.0, "BOM", 500.0, categoria, fornecedor);
     }
-
-    
 
     @Test
     @DisplayName("cadastrarItem deve cadastrar um item novo e deixá-lo disponível")
@@ -58,7 +54,6 @@ class GerenciamentoItensTest {
         assertEquals(1, gerenciamentoItens.listarItens().size());
     }
 
-    
     @Test
     @DisplayName("buscarItem deve retornar o item quando existir")
     void deveEncontrarItemExistente() {
@@ -73,12 +68,10 @@ class GerenciamentoItensTest {
         assertNull(gerenciamentoItens.buscarItem(999));
     }
 
-    
-
     @Test
     @DisplayName("atualizarItem deve retornar false quando o item não existe")
     void deveRetornarFalseAoAtualizarItemInexistente() {
-        boolean resultado = gerenciamentoItens.atualizarItem("nome","novo nome",999);
+        boolean resultado = gerenciamentoItens.atualizarItem("nome", "novo nome", 999);
 
         assertFalse(resultado);
     }
@@ -88,7 +81,6 @@ class GerenciamentoItensTest {
     void deveAtualizarCamposDoItem() {
         gerenciamentoItens.cadastrarItem(novoItem(1));
 
-       
         assertTrue(gerenciamentoItens.atualizarItem("nome", "Serra Elétrica", 1));
         assertTrue(gerenciamentoItens.atualizarItem("descricao", "Serra circular", 1));
         assertTrue(gerenciamentoItens.atualizarItem("taxaDiaria", "35.0", 1));
@@ -115,5 +107,4 @@ class GerenciamentoItensTest {
         assertFalse(item.isAtivo());
         assertFalse(item.estaDisponivel(), "Item desativado não pode estar disponível para aluguel");
     }
-
 }

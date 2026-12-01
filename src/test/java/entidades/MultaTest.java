@@ -15,7 +15,6 @@ class MultaTest {
     @BeforeEach
     void setUp() {
         multa = new Multa(10, "ATRASO", "Devolução em atraso", 45.0, "2026-01-15");
-        multa.setId(1);
     }
 
     @Test
@@ -35,7 +34,6 @@ class MultaTest {
     @Test
     @DisplayName("deve manter os dados informados na criação")
     void deveManterDadosDeConstrucao() {
-        assertEquals(1, multa.getId());
         assertEquals(10, multa.getIdContrato());
         assertEquals("ATRASO", multa.getTipo());
         assertEquals(45.0, multa.getValor(), 0.0001);

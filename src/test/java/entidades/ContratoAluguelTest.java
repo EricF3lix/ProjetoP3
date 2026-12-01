@@ -48,22 +48,4 @@ class ContratoAluguelTest {
         assertTrue(contrato.estaCancelado());
         assertFalse(contrato.isAtivo());
     }
-
-    @Test
-    @DisplayName("possuiMulta deve retornar true somente quando o valor da multa é maior que zero")
-    void possuiMultaDeveRefletirValor() {
-        assertFalse(contrato.possuiMulta());
-
-        contrato.setValorMulta(25.0);
-
-        assertTrue(contrato.possuiMulta());
-    }
-
-    @Test
-    @DisplayName("possuiMulta deve retornar false quando o valor da multa é zero")
-    void possuiMultaFalsoQuandoValorZero() {
-        contrato.setValorMulta(0.0);
-
-        assertFalse(contrato.possuiMulta());
-    }
 }

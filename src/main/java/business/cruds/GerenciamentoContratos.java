@@ -56,13 +56,11 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
         LocalDate real = LocalDate.parse(dataDevolucaoReal);
         long diasAtraso = ChronoUnit.DAYS.between(prevista, real);
 
-        contrato.setDataDevolucaoReal(dataDevolucaoReal);
+        double multa = diasAtraso > 0
+                ? calcularMulta(diasAtraso, contrato.getItem().getTaxaDiaria())
+                : 0.0;
 
-        if (diasAtraso > 0) {
-            contrato.setValorMulta(calcularMulta(diasAtraso, contrato.getItem().getTaxaDiaria()));
-            contrato.setMultaPaga(false);
-        }
-
+        contrato.registrarDevolucao(dataDevolucaoReal, multa);
         contrato.getItem().devolver();
         contrato.finalizarContrato();
 
@@ -119,7 +117,7 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
             return false;
         }
 
-        contrato.setMultaPaga(true);
+        contrato.quitarMulta();
 
         repositorio.atualizar("multaPaga", true, contrato.getId());
 
