@@ -1,5 +1,8 @@
 package apresentacao.fx;
 
+import java.util.List;
+import java.util.Optional;
+
 import entidades.Categoria;
 import entidades.Fornecedor;
 import entidades.Item;
@@ -10,13 +13,16 @@ import javafx.collections.transformation.SortedList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.VBox;
-
-import java.util.List;
-import java.util.Optional;
 
 public class MenuItensController extends MenuController {
 
@@ -218,15 +224,13 @@ public class MenuItensController extends MenuController {
         dadosItens1.setVisible(false);
 
         ObservableList<String> nomes = FXCollections.observableArrayList();
-        List<Categoria> categorias = sistema.listarCategorias();
-        for (Categoria c : categorias) {
+        for (Categoria c : sistema.listarCategorias()) {
             nomes.add(c.getNome());
         }
         categoriaItem.setItems(nomes);
 
         ObservableList<String> listanomes = FXCollections.observableArrayList();
-        List<Fornecedor> fornecedores = sistema.listarFornecedores();
-        for (Fornecedor f : fornecedores) {
+        for (Fornecedor f : sistema.listarFornecedores()) {
             listanomes.add(f.getRazaoSocial());
         }
         fornecedoresItem.setItems(listanomes);
@@ -248,8 +252,7 @@ public class MenuItensController extends MenuController {
         categoriaItem1.setItems(nomes);
 
         ObservableList<String> listanomes1 = FXCollections.observableArrayList();
-        List<Fornecedor> fornecedores1 = sistema.listarFornecedores();
-        for (Fornecedor f : fornecedores1) {
+        for (Fornecedor f : sistema.listarFornecedores()) {
             listanomes1.add(f.getRazaoSocial());
         }
         fornecedoresItem1.setItems(listanomes1);
@@ -260,35 +263,33 @@ public class MenuItensController extends MenuController {
 
     @FXML
     public void cadastrarItem(ActionEvent event) {
-        String nomeitem = nomeItem.getText().trim();
-        String descricaoitem = descricaoItem.getText().trim();
-        String taxadiaria = taxaDiaria.getText().trim();
-        String valorreposicao = valorReposicao.getText().trim();
+        String nomeitem = nomeItem.getText() != null ? nomeItem.getText().trim() : "";
+        String descricaoitem = descricaoItem.getText() != null ? descricaoItem.getText().trim() : "";
+        String taxadiaria = taxaDiaria.getText() != null ? taxaDiaria.getText().trim() : "";
+        String valorreposicao = valorReposicao.getText() != null ? valorReposicao.getText().trim() : "";
         String estado = estadoItem.getValue();
-        String categoria = categoriaItem.getValue();
+        String categoriaNome = categoriaItem.getValue();
         String fornecedortxt = fornecedoresItem.getValue();
 
-        if (nomeitem.isEmpty() || descricaoitem.isEmpty() || taxadiaria.isEmpty() || valorreposicao.isEmpty()
-                || estado == null || estado.isEmpty() || categoria == null || categoria.isEmpty() || fornecedortxt == null || fornecedortxt.isEmpty()) {
-            notificarPopUpErro("Preencha todos os campos");
-            return;
-        }
+        double taxa = parseDoubleSeguro(taxadiaria);
+        double valor = parseDoubleSeguro(valorreposicao);
 
-        double taxa = Double.parseDouble(taxadiaria.replace(',', '.'));
-        double valor = Double.parseDouble(valorreposicao.replace(',', '.'));
+        List<Categoria> categorias = categoriaNome != null ? sistema.buscarCategoriaPorNome(categoriaNome) : List.of();
+        Categoria categoria = categorias.isEmpty() ? null : categorias.getFirst();
 
-        List<Categoria> categorias = sistema.buscarCategoriaPorNome(categoria);
-        Categoria catgoriatxt = categorias.getFirst();
+        List<Fornecedor> fornecedores = fornecedortxt != null ? sistema.buscarPesquisa(fornecedortxt, "razaoSocial") : List.of();
+        Fornecedor fornecedor = fornecedores.isEmpty() ? null : fornecedores.getFirst();
 
-        List<Fornecedor> fornecedores = sistema.buscarPesquisa(fornecedortxt, "razaoSocial");
-        Fornecedor fornecedor = fornecedores.getFirst();
+        Item item = new Item(nomeitem, descricaoitem, taxa, estado, valor, categoria, fornecedor);
 
-        Item item = new Item(nomeitem, descricaoitem, taxa, estado, valor, catgoriatxt, fornecedor);
-
-        if (sistema.cadastrarItem(item)) {
-            notificarPopUp("Item cadastrado com sucesso");
-        } else {
-            notificarPopUpErro("Erro ao cadastrar Item");
+        try {
+            if (sistema.cadastrarItem(item)) {
+                notificarPopUp("Item cadastrado com sucesso");
+            } else {
+                notificarPopUpErro("Erro ao cadastrar Item");
+            }
+        } catch (RuntimeException e) {
+            notificarPopUpErro("Erro ao cadastrar Item: " + e.getMessage());
         }
     }
 
@@ -328,34 +329,19 @@ public class MenuItensController extends MenuController {
             return;
         }
 
-        String nome = nomeItem1.getText().trim();
-        String descricao = descricaoItem1.getText().trim();
-        String taxaTxt = taxaDiaria1.getText().trim();
-        String valorTxt = valorReposicao1.getText().trim();
+        String nome = nomeItem1.getText() != null ? nomeItem1.getText().trim() : "";
+        String descricao = descricaoItem1.getText() != null ? descricaoItem1.getText().trim() : "";
+        String taxaTxt = taxaDiaria1.getText() != null ? taxaDiaria1.getText().trim() : "";
+        String valorTxt = valorReposicao1.getText() != null ? valorReposicao1.getText().trim() : "";
         String estado = estadoItem1.getValue();
         String categoriaNome = categoriaItem1.getValue();
-        String fornecedorTxt = fornecedoresItem1.getValue() != null
-                ? fornecedoresItem1.getValue().trim() : "";
+        String fornecedorTxt = fornecedoresItem1.getValue() != null ? fornecedoresItem1.getValue().trim() : "";
 
-        if (nome.isEmpty() || descricao.isEmpty() || taxaTxt.isEmpty() || valorTxt.isEmpty()
-                || estado == null || categoriaNome == null || fornecedorTxt.isEmpty()) {
-            notificarPopUpErro("Preencha todos os campos");
-            return;
-        }
+        List<Categoria> categorias = categoriaNome != null ? sistema.buscarCategoriaPorNome(categoriaNome) : List.of();
+        Categoria categoria = categorias.isEmpty() ? null : categorias.getFirst();
 
-        List<Categoria> categorias = sistema.buscarCategoriaPorNome(categoriaNome);
-        if (categorias.isEmpty()) {
-            notificarPopUpErro("Categoria não encontrada.");
-            return;
-        }
-        Categoria categoria = categorias.getFirst();
-
-        List<Fornecedor> fornecedores = sistema.buscarPesquisa(fornecedorTxt, "razaoSocial");
-        if (fornecedores.isEmpty()) {
-            notificarPopUpErro("Fornecedor não encontrado.");
-            return;
-        }
-        Fornecedor fornecedor = fornecedores.getFirst();
+        List<Fornecedor> fornecedores = !fornecedorTxt.isEmpty() ? sistema.buscarPesquisa(fornecedorTxt, "razaoSocial") : List.of();
+        Fornecedor fornecedor = fornecedores.isEmpty() ? null : fornecedores.getFirst();
 
         int id = itemEmEdicao.getId();
         boolean algumAtualizou = false;
@@ -363,18 +349,28 @@ public class MenuItensController extends MenuController {
         String taxaNorm = taxaTxt.replace(',', '.');
         String valorNorm = valorTxt.replace(',', '.');
 
-        algumAtualizou |= atualizarSeDiferente("nome", nome, itemOriginal.getNome(), id);
-        algumAtualizou |= atualizarSeDiferente("descricao", descricao, itemOriginal.getDescricao(), id);
-        algumAtualizou |= atualizarSeDiferente("taxaDiaria", taxaNorm, String.valueOf(itemOriginal.getTaxaDiaria()), id);
-        algumAtualizou |= atualizarSeDiferente("valorReposicao", valorNorm, String.valueOf(itemOriginal.getValorReposicao()), id);
-        algumAtualizou |= atualizarSeDiferente("estadoConservacao", estado, itemOriginal.getEstadoConservacao(), id);
-        algumAtualizou |= atualizarSeDiferente("categoria", String.valueOf(categoria.getId()), String.valueOf(itemOriginal.getCategoria().getId()), id);
-        algumAtualizou |= atualizarSeDiferente("fornecedor", String.valueOf(fornecedor.getId()), String.valueOf(itemOriginal.getFornecedor().getId()), id);
+        String catIdNovo = categoria != null ? String.valueOf(categoria.getId()) : "";
+        String catIdAntigo = itemOriginal.getCategoria() != null ? String.valueOf(itemOriginal.getCategoria().getId()) : "";
 
-        if (algumAtualizou) {
-            notificarPopUp("Item atualizado com sucesso");
-        } else {
-            notificarPopUpErro("Item não atualizado");
+        String fornIdNovo = fornecedor != null ? String.valueOf(fornecedor.getId()) : "";
+        String fornIdAntigo = itemOriginal.getFornecedor() != null ? String.valueOf(itemOriginal.getFornecedor().getId()) : "";
+
+        try {
+            algumAtualizou |= atualizarSeDiferente("nome", nome, itemOriginal.getNome(), id);
+            algumAtualizou |= atualizarSeDiferente("descricao", descricao, itemOriginal.getDescricao(), id);
+            algumAtualizou |= atualizarSeDiferente("taxaDiaria", taxaNorm, String.valueOf(itemOriginal.getTaxaDiaria()), id);
+            algumAtualizou |= atualizarSeDiferente("valorReposicao", valorNorm, String.valueOf(itemOriginal.getValorReposicao()), id);
+            algumAtualizou |= atualizarSeDiferente("estadoConservacao", estado, itemOriginal.getEstadoConservacao(), id);
+            algumAtualizou |= atualizarSeDiferente("categoria", catIdNovo, catIdAntigo, id);
+            algumAtualizou |= atualizarSeDiferente("fornecedor", fornIdNovo, fornIdAntigo, id);
+
+            if (algumAtualizou) {
+                notificarPopUp("Item atualizado com sucesso");
+            } else {
+                notificarPopUpErro("Item não atualizado");
+            }
+        } catch (RuntimeException e) {
+            notificarPopUpErro("Erro ao atualizar item: " + e.getMessage());
         }
 
         itemEmEdicao = null;
@@ -382,8 +378,19 @@ public class MenuItensController extends MenuController {
         listarItens(event);
     }
 
+    private double parseDoubleSeguro(String texto) {
+        if (texto == null || texto.isBlank()) {
+            return 0.0;
+        }
+        try {
+            return Double.parseDouble(texto.replace(',', '.'));
+        } catch (NumberFormatException e) {
+            return 0.0;
+        }
+    }
+
     private boolean atualizarSeDiferente(String coluna, String valorNovo, String valorOriginal, int id) {
-        if (valorNovo.equals(valorOriginal)) {
+        if (valorNovo == null || valorNovo.equals(valorOriginal)) {
             return false;
         }
         return sistema.atualizarItem(coluna, valorNovo, id);
@@ -407,38 +414,28 @@ public class MenuItensController extends MenuController {
     public void desativarItem(ActionEvent event) {
         mostrarTabela();
         Item item = tabela.getSelectionModel().getSelectedItem();
-        if (item == null) {
-            TextInputDialog dialog = new TextInputDialog();
-            dialog.setTitle("Desativar Item");
-            dialog.setHeaderText("Desativar Item");
-            dialog.setContentText(PEDIR_ID_ITEM);
-            Optional<String> resultado = dialog.showAndWait();
-
-            if (resultado.isPresent()) {
-                try {
-                    int id = Integer.parseInt(resultado.get().trim());
-
-                    if (sistema.desativarItem(id)) {
-                        mostrarAlerta(AlertType.INFORMATION, "Sucesso", "Item desativado com sucesso!");
-                        carregarTabela();
-                    } else {
-                        notificarPopUpErro("Erro ao desativar!");
-                    }
-
-                } catch (NumberFormatException e) {
-                    mostrarAlerta(AlertType.ERROR, "Erro", "Digite um ID numérico válido.");
-                }
-            } else {
-                return;
-            }
-        }
         if (item != null) {
-            if (sistema.desativarItem(item.getId())) {
+            executarDesativacao(item.getId());
+            carregarTabela();
+            return;
+        }
+
+        Optional<Integer> id = pedirInteiro(PEDIR_ID_ITEM);
+        if (id.isEmpty()) return;
+
+        executarDesativacao(id.get());
+        carregarTabela();
+    }
+
+    private void executarDesativacao(int id) {
+        try {
+            if (sistema.desativarItem(id)) {
                 mostrarAlerta(AlertType.INFORMATION, "Sucesso", "Item desativado com sucesso!");
             } else {
                 notificarPopUpErro("Erro ao desativar item!");
             }
-            carregarTabela();
+        } catch (RuntimeException e) {
+            notificarPopUpErro("Erro ao desativar item: " + e.getMessage());
         }
     }
 
