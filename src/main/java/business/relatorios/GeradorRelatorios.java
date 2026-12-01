@@ -1,15 +1,15 @@
 package business.relatorios;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
 import business.interfaces.IGerenciamentoContratos;
 import business.interfaces.IGerenciamentoUsuarios;
 import entidades.ContratoAluguel;
 import entidades.Item;
 import entidades.Usuario;
 import repositories.JPAGenericDAO;
-
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
 public class GeradorRelatorios implements IRelatorios {
 
@@ -46,11 +46,18 @@ public class GeradorRelatorios implements IRelatorios {
 
     @Override
     public List<ContratoAluguel> gerarRelatorioFaturamento(String dataInicial, String dataFinal) {
+        if (dataInicial == null || dataInicial.isBlank() || dataFinal == null || dataFinal.isBlank()) {
+            return new ArrayList<>();
+        }
+
         LocalDate inicio = LocalDate.parse(dataInicial);
         LocalDate fim = LocalDate.parse(dataFinal);
         List<ContratoAluguel> contratosPeriodo = new ArrayList<>();
 
         for (ContratoAluguel contrato : gerenciamentoContratos.listarContratos()) {
+            if (contrato == null || contrato.getDataRetirada() == null || contrato.getDataRetirada().isBlank()) {
+                continue;
+            }
             LocalDate dataContrato = LocalDate.parse(contrato.getDataRetirada());
             if (!dataContrato.isBefore(inicio) && !dataContrato.isAfter(fim)) {
                 contratosPeriodo.add(contrato);

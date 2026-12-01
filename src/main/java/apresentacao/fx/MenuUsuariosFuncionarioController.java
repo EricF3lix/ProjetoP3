@@ -400,16 +400,10 @@ public class MenuUsuariosFuncionarioController extends MenuController {
     public void aoSalvarCadastro(ActionEvent event) {
         if (sistema == null) return;
 
-        String nome = txtCadNome.getText().trim();
-        String email = txtCadEmail.getText().trim();
-        String cpf = txtCadCpf.getText().trim();
-        String senha = txtCadSenha.getText().trim();
-
-        if (nome.isEmpty() || email.isEmpty() || cpf.isEmpty() || senha.isEmpty()) {
-            lblCadMensagem.setText("Por favor, preencha todos os campos.");
-            lblCadMensagem.setStyle(STYLE_TEXT_RED);
-            return;
-        }
+        String nome = txtCadNome.getText() != null ? txtCadNome.getText().trim() : "";
+        String email = txtCadEmail.getText() != null ? txtCadEmail.getText().trim() : "";
+        String cpf = txtCadCpf.getText() != null ? txtCadCpf.getText().trim() : "";
+        String senha = txtCadSenha.getText() != null ? txtCadSenha.getText().trim() : "";
 
         Usuario novoUsuario = switch (tipoCadastroAtual) {
             case "Funcionário" -> new Funcionario(nome, email, cpf, senha);
@@ -417,16 +411,21 @@ public class MenuUsuariosFuncionarioController extends MenuController {
             default -> new Cliente(nome, email, cpf, senha);
         };
 
-        if (sistema.cadastrarUsuario(novoUsuario)) {
-            lblCadMensagem.setText(tipoCadastroAtual + " cadastrado com sucesso! ID: " + novoUsuario.getId());
-            lblCadMensagem.setStyle("-fx-text-fill: green;");
-            txtCadNome.clear();
-            txtCadEmail.clear();
-            txtCadCpf.clear();
-            txtCadSenha.clear();
-            carregarTabela();
-        } else {
-            lblCadMensagem.setText("Erro: CPF ou e-mail já cadastrado.");
+        try {
+            if (sistema.cadastrarUsuario(novoUsuario)) {
+                lblCadMensagem.setText(tipoCadastroAtual + " cadastrado com sucesso! ID: " + novoUsuario.getId());
+                lblCadMensagem.setStyle("-fx-text-fill: green;");
+                txtCadNome.clear();
+                txtCadEmail.clear();
+                txtCadCpf.clear();
+                txtCadSenha.clear();
+                carregarTabela();
+            } else {
+                lblCadMensagem.setText("Não foi possível cadastrar o usuário.");
+                lblCadMensagem.setStyle(STYLE_TEXT_RED);
+            }
+        } catch (RuntimeException e) {
+            lblCadMensagem.setText("Erro ao cadastrar usuário: " + e.getMessage());
             lblCadMensagem.setStyle(STYLE_TEXT_RED);
         }
     }
