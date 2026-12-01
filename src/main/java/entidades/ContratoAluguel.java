@@ -65,23 +65,15 @@ public class ContratoAluguel {
     }
 
     public String getDataRetirada() {
-        return dataRetirada; 
-    } 
- 
+        return dataRetirada;
+    }
+
     public String getDataDevolucaoPrevista() {
         return dataDevolucaoPrevista;
-    } 
- 
-    public void setDataDevolucaoPrevista(String dataDevolucaoPrevista) {
-        this.dataDevolucaoPrevista = dataDevolucaoPrevista;
-    } 
+    }
 
     public String getDataDevolucaoReal() {
         return dataDevolucaoReal;
-    }
-
-    public void setDataDevolucaoReal(String dataDevolucaoReal) {
-        this.dataDevolucaoReal = dataDevolucaoReal;
     }
 
     public double getValorTotal() {
@@ -96,10 +88,6 @@ public class ContratoAluguel {
         return status;
     }
 
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
     public boolean isAtivo() {
         return ativo;
     }
@@ -112,16 +100,8 @@ public class ContratoAluguel {
         return ("R$ " + String.format("%.2f", valorMulta).replace('.', ','));
     }
 
-    public void setValorMulta(double valorMulta) {
-        this.valorMulta = valorMulta;
-    }
-
     public boolean isMultaPaga() {
         return multaPaga;
-    }
-
-    public void setMultaPaga(boolean multaPaga) {
-        this.multaPaga = multaPaga;
     }
 
     public boolean estaAtivo() {
@@ -149,5 +129,4 @@ public class ContratoAluguel {
         this.ativo = false;
         this.status = "CANCELADO";
     }
-
 }
