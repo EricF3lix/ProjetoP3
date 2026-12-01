@@ -18,7 +18,7 @@ public class ExportadorCsvRelatorio extends ExportadorRelatorioTemplate {
 
     @Override
     protected void escreverCabecalho(String titulo, String dataEmissao, int totalRegistros) throws Exception {
-        writer.write("# " + titulo + " - Emitido em: " + dataEmissao);
+        writer.write("# " + titulo + " | Gerado em: " + dataEmissao);
         writer.newLine();
     }
 
@@ -28,9 +28,18 @@ public class ExportadorCsvRelatorio extends ExportadorRelatorioTemplate {
         writer.newLine();
 
         for (List<String> linha : linhas) {
-            writer.write(String.join(";", linha));
+            List<String> linhaSanitizada = linha.stream()
+                    .map(valor -> valor != null ? valor.replace(";", ",") : "")
+                    .toList();
+            writer.write(String.join(";", linhaSanitizada));
             writer.newLine();
         }
+    }
+
+    @Override
+    protected void escreverRodape(int totalRegistros) throws Exception {
+        writer.write("# Total de registros: " + totalRegistros);
+        writer.newLine();
     }
 
     @Override
