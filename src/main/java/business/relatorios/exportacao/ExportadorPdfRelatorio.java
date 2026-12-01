@@ -62,6 +62,12 @@ public class ExportadorPdfRelatorio extends ExportadorRelatorioTemplate {
     }
 
     @Override
+    protected void escreverRodape(int totalRegistros) throws Exception {
+        Font fontRodape = FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, 8, Color.GRAY);
+        document.add(new Paragraph("\nRelatório emitido pelo sistema Loja Aluga de um Tudo.", fontRodape));
+    }
+
+    @Override
     protected void fecharDocumento() throws IOException {
         if (document != null && document.isOpen()) {
             document.close();
