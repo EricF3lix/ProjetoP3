@@ -223,26 +223,7 @@ public class MenuItensController extends MenuController {
         dadosItens.setVisible(true);
         dadosItens1.setVisible(false);
 
-        ObservableList<String> nomes = FXCollections.observableArrayList();
-        List<Categoria> categorias = sistema.listarCategorias();
-        if (categorias != null) {
-            for (Categoria c : categorias) {
-                nomes.add(c.getNome());
-            }
-        }
-        categoriaItem.setItems(nomes);
-
-        ObservableList<String> listanomes = FXCollections.observableArrayList();
-        List<Fornecedor> fornecedores = sistema.listarFornecedores();
-        if (fornecedores != null) {
-            for (Fornecedor f : fornecedores) {
-                listanomes.add(f.getRazaoSocial());
-            }
-        }
-        fornecedoresItem.setItems(listanomes);
-
-        ObservableList<String> estados = FXCollections.observableArrayList("Novo", "Seminovo", "Usado", "Danificado");
-        estadoItem.setItems(estados);
+        preencherCombosFormulario(categoriaItem, fornecedoresItem, estadoItem);
     }
 
     @FXML
@@ -251,6 +232,10 @@ public class MenuItensController extends MenuController {
         dadosItens1.setVisible(true);
         dadosItens.setVisible(false);
 
+        preencherCombosFormulario(categoriaItem1, fornecedoresItem1, estadoItem1);
+    }
+
+    private void preencherCombosFormulario(ComboBox<String> cbCat, ComboBox<String> cbForn, ComboBox<String> cbEst) {
         ObservableList<String> nomes = FXCollections.observableArrayList();
         List<Categoria> categorias = sistema.listarCategorias();
         if (categorias != null) {
@@ -258,27 +243,26 @@ public class MenuItensController extends MenuController {
                 nomes.add(c.getNome());
             }
         }
-        categoriaItem1.setItems(nomes);
+        cbCat.setItems(nomes);
 
-        ObservableList<String> listanomes1 = FXCollections.observableArrayList();
+        ObservableList<String> listanomes = FXCollections.observableArrayList();
         List<Fornecedor> fornecedores = sistema.listarFornecedores();
         if (fornecedores != null) {
             for (Fornecedor f : fornecedores) {
-                listanomes1.add(f.getRazaoSocial());
+                listanomes.add(f.getRazaoSocial());
             }
         }
-        fornecedoresItem1.setItems(listanomes1);
+        cbForn.setItems(listanomes);
 
-        ObservableList<String> estados = FXCollections.observableArrayList("Novo", "Seminovo", "Usado", "Danificado");
-        estadoItem1.setItems(estados);
+        cbEst.setItems(FXCollections.observableArrayList("Novo", "Seminovo", "Usado", "Danificado"));
     }
 
     @FXML
     public void cadastrarItem(ActionEvent event) {
-        String nomeitem = nomeItem.getText() != null ? nomeItem.getText().trim() : "";
-        String descricaoitem = descricaoItem.getText() != null ? descricaoItem.getText().trim() : "";
-        String taxadiaria = taxaDiaria.getText() != null ? taxaDiaria.getText().trim() : "";
-        String valorreposicao = valorReposicao.getText() != null ? valorReposicao.getText().trim() : "";
+        String nomeitem = textoLimpo(nomeItem);
+        String descricaoitem = textoLimpo(descricaoItem);
+        String taxadiaria = textoLimpo(taxaDiaria);
+        String valorreposicao = textoLimpo(valorReposicao);
         String estado = estadoItem.getValue();
         String categoriaNome = categoriaItem.getValue();
         String fornecedortxt = fornecedoresItem.getValue();
@@ -286,11 +270,8 @@ public class MenuItensController extends MenuController {
         double taxa = parseDoubleSeguro(taxadiaria);
         double valor = parseDoubleSeguro(valorreposicao);
 
-        List<Categoria> categorias = categoriaNome != null ? sistema.buscarCategoriaPorNome(categoriaNome) : List.of();
-        Categoria categoria = categorias.isEmpty() ? null : categorias.getFirst();
-
-        List<Fornecedor> fornecedores = fornecedortxt != null ? sistema.buscarPesquisa(fornecedortxt, "razaoSocial") : List.of();
-        Fornecedor fornecedor = fornecedores.isEmpty() ? null : fornecedores.getFirst();
+        Categoria categoria = resolverCategoria(categoriaNome);
+        Fornecedor fornecedor = resolverFornecedor(fornecedortxt);
 
         Item item = new Item(nomeitem, descricaoitem, taxa, estado, valor, categoria, fornecedor);
 
@@ -341,41 +322,10 @@ public class MenuItensController extends MenuController {
             return;
         }
 
-        String nome = nomeItem1.getText() != null ? nomeItem1.getText().trim() : "";
-        String descricao = descricaoItem1.getText() != null ? descricaoItem1.getText().trim() : "";
-        String taxaTxt = taxaDiaria1.getText() != null ? taxaDiaria1.getText().trim() : "";
-        String valorTxt = valorReposicao1.getText() != null ? valorReposicao1.getText().trim() : "";
-        String estado = estadoItem1.getValue();
-        String categoriaNome = categoriaItem1.getValue();
-        String fornecedorTxt = fornecedoresItem1.getValue() != null ? fornecedoresItem1.getValue().trim() : "";
-
-        List<Categoria> categorias = categoriaNome != null ? sistema.buscarCategoriaPorNome(categoriaNome) : List.of();
-        Categoria categoria = categorias.isEmpty() ? null : categorias.getFirst();
-
-        List<Fornecedor> fornecedores = !fornecedorTxt.isEmpty() ? sistema.buscarPesquisa(fornecedorTxt, "razaoSocial") : List.of();
-        Fornecedor fornecedor = fornecedores.isEmpty() ? null : fornecedores.getFirst();
-
         int id = itemEmEdicao.getId();
-        boolean algumAtualizou = false;
-
-        String taxaNorm = taxaTxt.replace(',', '.');
-        String valorNorm = valorTxt.replace(',', '.');
-
-        String catIdNovo = categoria != null ? String.valueOf(categoria.getId()) : "";
-        String catIdAntigo = itemOriginal.getCategoria() != null ? String.valueOf(itemOriginal.getCategoria().getId()) : "";
-
-        String fornIdNovo = fornecedor != null ? String.valueOf(fornecedor.getId()) : "";
-        String fornIdAntigo = itemOriginal.getFornecedor() != null ? String.valueOf(itemOriginal.getFornecedor().getId()) : "";
 
         try {
-            algumAtualizou |= atualizarSeDiferente("nome", nome, itemOriginal.getNome(), id);
-            algumAtualizou |= atualizarSeDiferente("descricao", descricao, itemOriginal.getDescricao(), id);
-            algumAtualizou |= atualizarSeDiferente("taxaDiaria", taxaNorm, String.valueOf(itemOriginal.getTaxaDiaria()), id);
-            algumAtualizou |= atualizarSeDiferente("valorReposicao", valorNorm, String.valueOf(itemOriginal.getValorReposicao()), id);
-            algumAtualizou |= atualizarSeDiferente("estadoConservacao", estado, itemOriginal.getEstadoConservacao(), id);
-            algumAtualizou |= atualizarSeDiferente("categoria", catIdNovo, catIdAntigo, id);
-            algumAtualizou |= atualizarSeDiferente("fornecedor", fornIdNovo, fornIdAntigo, id);
-
+            boolean algumAtualizou = aplicarAtualizacoesItem(id);
             if (algumAtualizou) {
                 notificarPopUp("Item atualizado com sucesso");
             } else {
@@ -388,6 +338,57 @@ public class MenuItensController extends MenuController {
         itemEmEdicao = null;
         itemOriginal = null;
         listarItens(event);
+    }
+
+    private boolean aplicarAtualizacoesItem(int id) {
+        String nome = textoLimpo(nomeItem1);
+        String descricao = textoLimpo(descricaoItem1);
+        String taxaNorm = textoLimpo(taxaDiaria1).replace(',', '.');
+        String valorNorm = textoLimpo(valorReposicao1).replace(',', '.');
+        String estado = estadoItem1.getValue();
+
+        Categoria categoria = resolverCategoria(categoriaItem1.getValue());
+        Fornecedor fornecedor = resolverFornecedor(textoLimpo(fornecedoresItem1));
+
+        String catIdNovo = categoria != null ? String.valueOf(categoria.getId()) : "";
+        String catIdAntigo = itemOriginal.getCategoria() != null ? String.valueOf(itemOriginal.getCategoria().getId()) : "";
+
+        String fornIdNovo = fornecedor != null ? String.valueOf(fornecedor.getId()) : "";
+        String fornIdAntigo = itemOriginal.getFornecedor() != null ? String.valueOf(itemOriginal.getFornecedor().getId()) : "";
+
+        boolean atualizado = false;
+        atualizado |= atualizarSeDiferente("nome", nome, itemOriginal.getNome(), id);
+        atualizado |= atualizarSeDiferente("descricao", descricao, itemOriginal.getDescricao(), id);
+        atualizado |= atualizarSeDiferente("taxaDiaria", taxaNorm, String.valueOf(itemOriginal.getTaxaDiaria()), id);
+        atualizado |= atualizarSeDiferente("valorReposicao", valorNorm, String.valueOf(itemOriginal.getValorReposicao()), id);
+        atualizado |= atualizarSeDiferente("estadoConservacao", estado, itemOriginal.getEstadoConservacao(), id);
+        atualizado |= atualizarSeDiferente("categoria", catIdNovo, catIdAntigo, id);
+        atualizado |= atualizarSeDiferente("fornecedor", fornIdNovo, fornIdAntigo, id);
+        return atualizado;
+    }
+
+    private Categoria resolverCategoria(String categoriaNome) {
+        if (categoriaNome == null || categoriaNome.isBlank()) {
+            return null;
+        }
+        List<Categoria> categorias = sistema.buscarCategoriaPorNome(categoriaNome);
+        return categorias == null || categorias.isEmpty() ? null : categorias.getFirst();
+    }
+
+    private Fornecedor resolverFornecedor(String fornecedorNome) {
+        if (fornecedorNome == null || fornecedorNome.isBlank()) {
+            return null;
+        }
+        List<Fornecedor> fornecedores = sistema.buscarPesquisa(fornecedorNome, "razaoSocial");
+        return fornecedores == null || fornecedores.isEmpty() ? null : fornecedores.getFirst();
+    }
+
+    private String textoLimpo(TextField campo) {
+        return campo != null && campo.getText() != null ? campo.getText().trim() : "";
+    }
+
+    private String textoLimpo(ComboBox<String> combo) {
+        return combo != null && combo.getValue() != null ? combo.getValue().trim() : "";
     }
 
     private double parseDoubleSeguro(String texto) {

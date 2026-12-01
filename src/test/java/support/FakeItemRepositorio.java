@@ -30,7 +30,7 @@ public class FakeItemRepositorio implements IItemRepositorioDAO {
         if (item == null) {
             return false;
         }
-        int id = item.getId() != 0 ? item.getId() : proximoId++;
+        int id = item.getId() == 0 ? proximoId++ : item.getId();
         if (itens.containsKey(id)) {
             return false;
         }

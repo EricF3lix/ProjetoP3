@@ -22,7 +22,7 @@ public class FakeUsuarioRepositorio implements IUsuarioRepositorioDAO {
 
     @Override
     public void adicionar(Usuario usuario) {
-        int id = usuario.getId() != 0 ? usuario.getId() : proximoId++;
+        int id = usuario.getId() == 0 ? proximoId++ : usuario.getId();
         FakeContratoRepositorio.definirId(usuario, id);
         usuariosPorId.put(id, usuario);
         idsPorUsuario.put(usuario, id);

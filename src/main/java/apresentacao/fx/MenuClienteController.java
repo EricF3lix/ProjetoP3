@@ -131,9 +131,9 @@ public class MenuClienteController extends MenuController {
             return;
         }
 
-        String pesquisado = (campo.equals(DATA_DEVOLUCAO) || campo.equals(DATA_RETIRADA))
-                ? String.valueOf(dtPesquisa.getValue())
-                : (pesquisa.getText() != null ? pesquisa.getText() : "");
+        String textoPesquisa = pesquisa.getText() != null ? pesquisa.getText() : "";
+        boolean campoData = DATA_DEVOLUCAO.equals(campo) || DATA_RETIRADA.equals(campo);
+        String pesquisado = campoData ? String.valueOf(dtPesquisa.getValue()) : textoPesquisa;
 
         try {
             switch (campo) {
