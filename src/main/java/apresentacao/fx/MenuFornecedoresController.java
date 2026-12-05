@@ -200,7 +200,8 @@ public class MenuFornecedoresController extends MenuController {
 
         int id = atual.getId();
         Fornecedor editado = new Fornecedor(nome, cnpj, email, telefone);
-
+        editado.setId(id);
+        
         try {
             if (sistema.atualizarFornecedor(editado)) {
                 notificarPopUp("Fornecedor atualizado com sucesso.");
