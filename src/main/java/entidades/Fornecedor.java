@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.Check;
 
 @Entity
 @Table(name = "fornecedor")
@@ -16,14 +17,18 @@ public class Fornecedor {
     private int id;
 
     @Column(nullable = false)
+    @Check(constraints = "razaosocial !~ '^[0-9]+$'")
     private String razaoSocial;
 
     @Column(nullable = false, unique = true)
+    @Check(constraints = "cnpj ~ '^\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}$'")
     private String cnpj;
 
     @Column(nullable = false, unique = true)
+    @Check(constraints = "email ~ '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$'")
     private String email;
 
+    @Check(constraints = "telefone ~ '^\\(?\\d{2}\\)?\\s?9\\d{4}-?\\d{4}$'")
     private String telefone;
 
     @Column(nullable = false)
@@ -42,6 +47,10 @@ public class Fornecedor {
 
     public int getId() {
         return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public String getRazaoSocial() {

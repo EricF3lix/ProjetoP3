@@ -157,7 +157,7 @@ public class MenuFornecedoresController extends MenuController {
                 txtEmail.clear();
                 txtTelefone.clear();
             } else {
-                notificarPopUpErro("Fornecedor já cadastrado!");
+                notificarPopUpErro("Erro ao cadastrar fornecedor, verifique se os campos estão preenchidos corretamente!");
             }
         } catch (RuntimeException e) {
             notificarPopUpErro("Erro ao cadastrar fornecedor: " + e.getMessage());
@@ -200,7 +200,8 @@ public class MenuFornecedoresController extends MenuController {
 
         int id = atual.getId();
         Fornecedor editado = new Fornecedor(nome, cnpj, email, telefone);
-
+        editado.setId(id);
+        
         try {
             if (sistema.atualizarFornecedor(editado)) {
                 notificarPopUp("Fornecedor atualizado com sucesso.");
@@ -211,7 +212,7 @@ public class MenuFornecedoresController extends MenuController {
                 txtTelefone.clear();
                 mostraFornecedor(id);
             } else {
-                notificarPopUpErro("Erro ao atualizar fornecedor.");
+                notificarPopUpErro("Erro ao atualizar fornecedor, verifique se os campos estão escritos corretamente.");
             }
         } catch (RuntimeException e) {
             notificarPopUpErro("Erro ao atualizar fornecedor: " + e.getMessage());
