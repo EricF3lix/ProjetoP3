@@ -63,6 +63,7 @@ public abstract class Usuario {
         for (int i = 0; i < limpo.length(); i++) {
             if (Character.isDigit(limpo.charAt(i))) {
                 throw new IllegalArgumentException("Nome não pode conter números.");
+
             }
         }
         this.nome = limpo;
