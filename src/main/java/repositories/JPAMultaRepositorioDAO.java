@@ -18,6 +18,9 @@ public class JPAMultaRepositorioDAO implements IMultaRepositorioDAO {
 
     @Override
     public void adicionar(Multa multa) {
+        if (multa == null) {
+            return;
+        }
         manipulaArquivo.escrever(multa);
     }
 
@@ -50,5 +53,4 @@ public class JPAMultaRepositorioDAO implements IMultaRepositorioDAO {
     public void atualizar(String coluna, Object valor, int id) {
         manipulaArquivo.atualizar(Multa.class, coluna, valor, id);
     }
-
 }

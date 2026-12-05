@@ -18,6 +18,9 @@ public class JPAContratoRepositorioDAO implements IContratoRepositorioDAO {
 
     @Override
     public void adicionar(ContratoAluguel contrato) {
+        if (contrato == null) {
+            return;
+        }
         manipulaArquivo.escrever(contrato);
     }
 
@@ -53,5 +56,4 @@ public class JPAContratoRepositorioDAO implements IContratoRepositorioDAO {
     public void atualizar(String coluna, Object valor, int id) {
         manipulaArquivo.atualizar(ContratoAluguel.class, coluna, valor, id);
     }
-
 }

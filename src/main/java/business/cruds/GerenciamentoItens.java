@@ -16,15 +16,13 @@ public class GerenciamentoItens implements IGerenciamentoItens {
 
     @Override
     public boolean cadastrarItem(Item item) {
-
         return repositorio.adicionar(item);
-
     }
 
     @Override
     public Item buscarItem(int id) {
-        List<Item> busca = repositorio.buscarItens("id",String.valueOf(id));
-    	return (busca.isEmpty()) ? null : busca.getFirst();
+        List<Item> busca = repositorio.buscarItens("id", String.valueOf(id));
+        return (busca.isEmpty()) ? null : busca.getFirst();
     }
 
     @Override
@@ -32,39 +30,39 @@ public class GerenciamentoItens implements IGerenciamentoItens {
         return repositorio.listarTodos();
     }
 
-    @Override 
+    @Override
     public List<Item> filtrarItem(String tipofiltro, String filtro) {
-        return repositorio.buscarItens(tipofiltro,filtro);
+        return repositorio.buscarItens(tipofiltro, filtro);
     }
 
     @Override
-    public boolean atualizarItem(String coluna,String valor,int id) {
-        return repositorio.atualizar(coluna,valor,id);
+    public boolean atualizarItem(String coluna, String valor, int id) {
+        return repositorio.atualizar(coluna, valor, id);
     }
-    
+
     @Override
     public Item filtrarPorId(String pesquisado) {
-    	List<Item> busca = repositorio.buscarItens("id",pesquisado);
-        return (busca.isEmpty()) ? null: busca.getFirst();
+        List<Item> busca = repositorio.buscarItens("id", pesquisado);
+        return (busca.isEmpty()) ? null : busca.getFirst();
     }
 
     @Override
     public List<Item> filtrarPorNome(String pesquisado) {
-        return repositorio.buscarItens("nome",pesquisado);
+        return repositorio.buscarItens("nome", pesquisado);
     }
 
     @Override
     public List<Item> filtrarPorCategoria(String pesquisado) {
-        return repositorio.buscarItens("categoria",pesquisado);
+        return repositorio.buscarItens("categoria", pesquisado);
     }
 
     @Override
     public List<Item> filtrarPorTaxa(String pesquisado) {
-        return repositorio.buscarItens("taxa",pesquisado);
+        return repositorio.buscarItens("taxa", pesquisado);
     }
 
     @Override
-    public boolean desativarItem(int id){
+    public boolean desativarItem(int id) {
         return repositorio.desativarItem(id);
     }
 }

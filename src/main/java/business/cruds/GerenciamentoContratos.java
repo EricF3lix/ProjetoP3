@@ -20,6 +20,9 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
 
     @Override
     public boolean cadastrarContrato(ContratoAluguel contrato) {
+        if (contrato == null || contrato.getItem() == null) {
+            return false;
+        }
 
         if (repositorio.buscarContratoAtivoPorItem(contrato.getItem().getId()) != null) {
             return false;
@@ -45,7 +48,6 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
 
     @Override
     public boolean finalizarContrato(int id, String dataDevolucaoReal) {
-
         ContratoAluguel contrato = repositorio.buscarPorId(id);
 
         if (contrato == null || !contrato.estaAtivo()) {
@@ -56,13 +58,11 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
         LocalDate real = LocalDate.parse(dataDevolucaoReal);
         long diasAtraso = ChronoUnit.DAYS.between(prevista, real);
 
-        contrato.setDataDevolucaoReal(dataDevolucaoReal);
+        double multa = diasAtraso > 0
+                ? calcularMulta(diasAtraso, contrato.getItem().getTaxaDiaria())
+                : 0.0;
 
-        if (diasAtraso > 0) {
-            contrato.setValorMulta(calcularMulta(diasAtraso, contrato.getItem().getTaxaDiaria()));
-            contrato.setMultaPaga(false);
-        }
-
+        contrato.registrarDevolucao(dataDevolucaoReal, multa);
         contrato.getItem().devolver();
         contrato.finalizarContrato();
 
@@ -91,7 +91,6 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
 
     @Override
     public boolean cancelarContrato(int id) {
-
         ContratoAluguel contrato = repositorio.buscarPorId(id);
 
         if (contrato == null || !contrato.estaAtivo()) {
@@ -108,7 +107,6 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
 
     @Override
     public boolean quitarMultaContrato(int idContrato) {
-
         ContratoAluguel contrato = repositorio.buscarPorId(idContrato);
 
         if (contrato == null) {
@@ -119,7 +117,7 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
             return false;
         }
 
-        contrato.setMultaPaga(true);
+        contrato.quitarMulta();
 
         repositorio.atualizar("multaPaga", true, contrato.getId());
 
@@ -145,9 +143,13 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
         return 10 + (0.05 * taxaDiaria * diasAtraso);
     }
 
+    private String normalizarTermo(String pesquisado) {
+        return pesquisado == null ? "" : pesquisado.toLowerCase();
+    }
+
     @Override
     public List<ContratoAluguel> filtrarPorId(String pesquisado) {
-        String termo = pesquisado.toLowerCase();
+        String termo = normalizarTermo(pesquisado);
         return repositorio.listarTodos().stream()
                 .filter(contrato -> String.valueOf(contrato.getId()).toLowerCase().startsWith(termo))
                 .toList();
@@ -155,7 +157,7 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
 
     @Override
     public List<ContratoAluguel> filtrarPorItem(String pesquisado) {
-        String termo = pesquisado.toLowerCase();
+        String termo = normalizarTermo(pesquisado);
         return repositorio.listarTodos().stream()
                 .filter(contrato -> contrato.getItem() != null
                         && contrato.getItem().getNome() != null
@@ -165,7 +167,7 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
 
     @Override
     public List<ContratoAluguel> filtrarPorDataRetirada(String pesquisado) {
-        String termo = pesquisado.toLowerCase();
+        String termo = normalizarTermo(pesquisado);
         return repositorio.listarTodos().stream()
                 .filter(contrato -> contrato.getDataRetirada() != null
                         && String.valueOf(contrato.getDataRetirada()).toLowerCase().startsWith(termo))
@@ -174,7 +176,7 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
 
     @Override
     public List<ContratoAluguel> filtrarPorDataDevolucao(String pesquisado) {
-        String termo = pesquisado.toLowerCase();
+        String termo = normalizarTermo(pesquisado);
         return repositorio.listarTodos().stream()
                 .filter(contrato -> contrato.getDataDevolucaoPrevista() != null
                         && String.valueOf(contrato.getDataDevolucaoPrevista()).toLowerCase().startsWith(termo))
@@ -183,7 +185,7 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
 
     @Override
     public List<ContratoAluguel> filtrarPorStatus(String pesquisado) {
-        String termo = pesquisado.toLowerCase();
+        String termo = normalizarTermo(pesquisado);
         return repositorio.listarTodos().stream()
                 .filter(contrato -> contrato.getStatus() != null
                         && contrato.getStatus().toLowerCase().startsWith(termo))
@@ -192,7 +194,7 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
 
     @Override
     public List<ContratoAluguel> filtrarPorValorTotal(String pesquisado) {
-        String termo = pesquisado.toLowerCase();
+        String termo = normalizarTermo(pesquisado);
         return repositorio.listarTodos().stream()
                 .filter(contrato -> String.valueOf(contrato.getValorTotal()).toLowerCase().startsWith(termo))
                 .toList();
@@ -200,7 +202,7 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
 
     @Override
     public List<ContratoAluguel> filtrarPorValorMulta(String pesquisado) {
-        String termo = pesquisado.toLowerCase();
+        String termo = normalizarTermo(pesquisado);
         return repositorio.listarTodos().stream()
                 .filter(contrato -> String.valueOf(contrato.getValorMulta()).toLowerCase().startsWith(termo))
                 .toList();

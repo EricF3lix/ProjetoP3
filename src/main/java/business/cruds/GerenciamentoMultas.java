@@ -16,9 +16,10 @@ public class GerenciamentoMultas implements IGerenciamentoMultas {
 
     @Override
     public boolean registrarMulta(Multa multa) {
-
+        if (multa == null) {
+            return false;
+        }
         repositorio.adicionar(multa);
-
         return true;
     }
 
@@ -44,7 +45,6 @@ public class GerenciamentoMultas implements IGerenciamentoMultas {
 
     @Override
     public boolean quitarMulta(int id) {
-
         Multa multa = repositorio.buscarPorId(id);
 
         if (multa == null || multa.isPaga()) {
@@ -55,5 +55,4 @@ public class GerenciamentoMultas implements IGerenciamentoMultas {
 
         return true;
     }
-
 }
