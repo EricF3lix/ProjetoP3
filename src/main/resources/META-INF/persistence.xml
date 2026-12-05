@@ -8,7 +8,7 @@
             <property name="jakarta.persistence.jdbc.driver" value="org.postgresql.Driver"/>
             <property name="jakarta.persistence.jdbc.url" value="jdbc:postgresql://ep-misty-frog-bes30eq9-pooler.c-9.us-east-2.aws.neon.tech/neondb?sslmode=require&amp;channelBinding=require&amp;prepareThreshold=0&amp;connectTimeout=30&amp;socketTimeout=30"/>
             <property name="jakarta.persistence.jdbc.user" value="neondb_owner"/>
-            <property name="jakarta.persistence.jdbc.password" value=""/>
+            <property name="jakarta.persistence.jdbc.password" value="npg_YViQbjCR8E1T"/>
 
             <property name="hibernate.hbm2ddl.auto" value="update"/>
             <property name="hibernate.show_sql" value="false"/>
