@@ -11,7 +11,6 @@ import jakarta.persistence.Table;
 
 @SuppressWarnings("java:S107")
 @Entity
-@Table(name = "item")
 public class Item {
 
     @Id
