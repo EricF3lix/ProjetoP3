@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.Check;
 
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
@@ -23,6 +24,7 @@ public abstract class Usuario {
     private String nome;
 
     @Column(nullable = false, unique = true)
+    @Check(constraints = "cpf ~ '^[0-9]{11}$'")
     private String cpf;
 
     @Column(nullable = false, unique = true)
@@ -95,10 +97,6 @@ public abstract class Usuario {
 
     public String getCpf() {
         return cpf;
-    }
-
-    public String getEmail() {
-        return email;
     }
 
     public String getSenha() {
