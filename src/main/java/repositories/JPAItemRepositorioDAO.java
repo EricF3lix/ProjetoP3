@@ -33,7 +33,6 @@ public class JPAItemRepositorioDAO implements IItemRepositorioDAO {
                     lista.add(encontrado);
                 }
             } catch (NumberFormatException ignored) {
-                // retorna lista vazia quando o ID não é numérico
             }
             return lista;
         }
