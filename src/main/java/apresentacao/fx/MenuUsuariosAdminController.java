@@ -202,7 +202,7 @@ public class MenuUsuariosAdminController extends MenuController {
         String perfil = cbPerfil.getValue();
         String nome = txtNome.getText() != null ? txtNome.getText().trim() : "";
         String email = txtEmail.getText() != null ? txtEmail.getText().trim() : "";
-        String cpf = txtCpf.getText() != null ? txtCpf.getText().replaceAll("\\D", "") : "";
+        String cpf = txtCpf.getText() != null ? txtCpf.getText().trim() : "";
         String senha = txtSenha.getText() != null ? txtSenha.getText().trim() : "";
 
         if (!dadosUsuarioValidos(nome, email, cpf, senha)) {
