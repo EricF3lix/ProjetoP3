@@ -9,7 +9,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import org.hibernate.annotations.Check;
 
-@SuppressWarnings("java:S107")
+
 @Entity
 public class Item {
 
@@ -103,10 +103,6 @@ public class Item {
         return categoria;
     }
 
-    public String getCategoriaNome() {
-        return categoria != null ? categoria.getNome() : "-";
-    }
-
     public Fornecedor getFornecedor() {
         return fornecedor;
     }
@@ -152,9 +148,5 @@ public class Item {
         if (ativo) {
             this.status = "MANUTENCAO";
         }
-    }
-
-    public String getTaxaDiariaFormatada() {
-        return ("R$ " + String.format("%.2f", taxaDiaria).replace('.', ','));
     }
 }
