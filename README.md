@@ -164,5 +164,5 @@ O projeto utilizou prefixos baseados na convenção [Conventional Commits](https
 
 - Eric Felix Pinto
 - Yan Alves Viana Neves
-- Vinícius Meneses da Silva
+- [Vinícius Meneses da Silva](https://github.com/viniciusmeneses-tech)
 - Luciu's Gabriel Venceslau De Vasconcelos
