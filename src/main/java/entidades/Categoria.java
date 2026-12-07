@@ -9,7 +9,6 @@ import jakarta.persistence.Table;
 import org.hibernate.annotations.Check;
 
 @Entity
-@Table(name = "categoria")
 public class Categoria {
 
     @Id

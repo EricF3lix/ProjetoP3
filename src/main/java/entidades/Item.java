@@ -12,7 +12,6 @@ import org.hibernate.annotations.Check;
 
 @SuppressWarnings("java:S107")
 @Entity
-@Table(name = "item")
 public class Item {
 
     @Id

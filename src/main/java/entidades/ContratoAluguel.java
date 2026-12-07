@@ -12,7 +12,6 @@ import jakarta.persistence.Table;
 import org.hibernate.annotations.Check;
 
 @Entity
-@Table(name = "contrato_aluguel")
 public class ContratoAluguel {
 
     @Id

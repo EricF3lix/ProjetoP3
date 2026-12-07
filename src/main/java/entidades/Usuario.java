@@ -8,11 +8,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
-import jakarta.persistence.Table;
 import org.hibernate.annotations.Check;
 
 @Entity
-@Table(name = "usuario")
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "tipo")
 public abstract class Usuario {
@@ -69,12 +67,42 @@ public abstract class Usuario {
         return nome;
     }
 
-    public String getCpf() {
-        return cpf;
+    public void setNome(String nome) {
+        if (nome == null || nome.isBlank()) {
+            throw new IllegalArgumentException("Nome não pode ser vazio.");
+        }
+        String limpo = nome.trim();
+        for (int i = 0; i < limpo.length(); i++) {
+            if (Character.isDigit(limpo.charAt(i))) {
+                throw new IllegalArgumentException("Nome não pode conter números.");
+            }
+        }
+        this.nome = limpo;
     }
 
     public String getEmail() {
         return email;
+    }
+
+    public void setEmail(String email) {
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("E-mail não pode ser vazio.");
+        }
+        String limpo = email.trim();
+        int arroba = limpo.indexOf('@');
+        int ultimoPonto = limpo.lastIndexOf('.');
+        if (arroba <= 0
+                || arroba != limpo.lastIndexOf('@')
+                || ultimoPonto <= arroba + 1
+                || ultimoPonto >= limpo.length() - 1
+                || limpo.indexOf(' ') >= 0) {
+            throw new IllegalArgumentException("Formato de e-mail inválido.");
+        }
+        this.email = limpo;
+    }
+
+    public String getCpf() {
+        return cpf;
     }
 
     public String getSenha() {
