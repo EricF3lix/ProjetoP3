@@ -20,15 +20,15 @@ public abstract class Usuario {
     private int id;
 
     @Column(nullable = false)
-    @Check(constraints = "length(trim(nome)) > 0")
+    @Check(constraints = "length(trim(nome)) > 0 AND nome ~ '^[A-Za-zÀ-ÿ ]+$'")
     private String nome;
 
     @Column(nullable = false, unique = true)
-    @Check(constraints = "cpf ~ '^[0-9]{11}$'")
+    @Check(constraints = "length(trim(cpf)) > 0 AND cpf ~ '^[0-9]{3}\\.[0-9]{3}\\.[0-9]{3}-[0-9]{2}$'")
     private String cpf;
 
     @Column(nullable = false, unique = true)
-    @Check(constraints = "email ~ '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'")
+    @Check(constraints = "length(trim(email)) > 0 AND email ~ '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'")
     private String email;
 
     @Column(nullable = false)
@@ -68,16 +68,7 @@ public abstract class Usuario {
     }
 
     public void setNome(String nome) {
-        if (nome == null || nome.isBlank()) {
-            throw new IllegalArgumentException("Nome não pode ser vazio.");
-        }
-        String limpo = nome.trim();
-        for (int i = 0; i < limpo.length(); i++) {
-            if (Character.isDigit(limpo.charAt(i))) {
-                throw new IllegalArgumentException("Nome não pode conter números.");
-            }
-        }
-        this.nome = limpo;
+        this.nome = nome;
     }
 
     public String getEmail() {
@@ -98,21 +89,22 @@ public abstract class Usuario {
     }
 
     public void setEmail(String email) {
-        if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("E-mail não pode ser vazio.");
-        }
-        String limpo = email.trim();
-        if (!emailValido(limpo)) {
-            throw new IllegalArgumentException("Formato de e-mail inválido.");
-        }
-        this.email = limpo;
+        this.email = email;
     }
 
     public String getCpf() {
         return cpf;
     }
+    
+    public void setCpf(String cpf) {
+        this.cpf = cpf;
+    }
 
     public String getSenha() {
         return senha;
+    }
+    
+    public void getSenha(String senha) {
+        this.senha = senha;
     }
 }

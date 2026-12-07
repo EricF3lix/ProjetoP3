@@ -26,15 +26,17 @@ public class ContratoAluguel {
     private Item item;
 
     @Column(nullable = false)
+    @Check(constraints = "dataRetirada::date >= CURRENT_DATE")
     private String dataRetirada;
 
     @Column(nullable = false)
+    @Check(constraints = "dataDevolucaoPrevista::date >= dataRetirada::date")
     private String dataDevolucaoPrevista;
 
     private String dataDevolucaoReal;
 
     @Column(nullable = false)
-    @Check(constraints = "valor_total >= 0")
+    @Check(constraints = "valorTotal >= 0")
     private double valorTotal;
 
     @Column(nullable = false)
@@ -44,7 +46,7 @@ public class ContratoAluguel {
     private boolean ativo;
 
     @Column(nullable = false)
-    @Check(constraints = "valor_multa >= 0")
+    @Check(constraints = "valorMulta >= 0")
     private double valorMulta;
 
     @Column(nullable = false)

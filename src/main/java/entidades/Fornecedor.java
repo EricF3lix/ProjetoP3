@@ -15,7 +15,7 @@ public class Fornecedor {
     private int id;
 
     @Column(nullable = false)
-    @Check(constraints = "razaosocial !~ '^[0-9]+$'")
+    @Check(constraints = "length(trim(razaosocial)) > 0 AND razaosocial !~ '^[0-9]+$' AND razaosocial ~ '^[A-Za-zÀ-ÿ0-9 ]+$'")
     private String razaoSocial;
 
     @Column(nullable = false, unique = true)

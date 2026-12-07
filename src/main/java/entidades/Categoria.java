@@ -15,9 +15,10 @@ public class Categoria {
     private int id;
 
     @Column(nullable = false, unique = true)
-    @Check(constraints = "length(trim(nome)) > 0")
+    @Check(constraints = "length(trim(nome)) > 0 AND nome !~ '^[0-9]+$'")
     private String nome;
 
+    @Check(constraints = "descricao !~ '^[0-9]+$'")
     private String descricao;
 
     @Column(nullable = false)

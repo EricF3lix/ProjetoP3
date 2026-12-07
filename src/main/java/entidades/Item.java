@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+
 import org.hibernate.annotations.Check;
 
 
@@ -18,18 +19,20 @@ public class Item {
     private int id;
 
     @Column(nullable = false)
+    @Check(constraints = "length(trim(nome)) > 0 AND nome !~ '^[0-9]+$' AND nome ~ '^[A-Za-zÀ-ÿ0-9 ]+$'")
     private String nome;
 
+    @Check(constraints = "descricao !~ '^[0-9]+$'")
     private String descricao;
 
     @Column(nullable = false)
-    @Check(constraints = "taxa_diaria >= 0")
+    @Check(constraints = "taxaDiaria >= 0 AND taxaDiaria::text ~ '^[0-9]+(\\.[0-9]+)?$'")
     private double taxaDiaria;
 
     private String estadoConservacao;
 
     @Column(nullable = false)
-    @Check(constraints = "valor_reposicao >= 0")
+    @Check(constraints = "valorReposicao >= 0 AND valorReposicao::text ~ '^[0-9]+(\\.[0-9]+)?$'")
     private double valorReposicao;
 
     @ManyToOne
