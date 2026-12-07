@@ -1,5 +1,7 @@
 package entidades;
 
+import org.hibernate.annotations.Check;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -7,8 +9,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-
-import org.hibernate.annotations.Check;
 
 
 @Entity
@@ -75,6 +75,14 @@ public class Item {
 
     public void setId(int id) {
         this.id = id;
+    }
+    
+    public String getTaxaDiariaFormatada() {
+        return "R$ " + String.format("%.2f", taxaDiaria).replace('.', ',');
+    }
+
+    public String getCategoriaNome() {
+        return categoria != null ? categoria.getNome() : "-";
     }
 
     @Override
