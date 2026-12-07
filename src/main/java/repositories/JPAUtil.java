@@ -16,7 +16,7 @@ public final class JPAUtil {
     private static EntityManagerFactory criarFactory() {
         String senha = System.getenv("DB_PASSWORD");
         if (senha == null || senha.isBlank()) {
-            throw new IllegalStateException("Defina a variável de ambiente DB_PASSWORD");
+            throw new IllegalStateException("Senha incorreta");
         }
         return Persistence.createEntityManagerFactory(
                 "loja-aluga-de-um-tudo",
