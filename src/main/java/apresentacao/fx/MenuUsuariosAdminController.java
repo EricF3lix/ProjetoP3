@@ -206,11 +206,12 @@ public class MenuUsuariosAdminController extends MenuController {
         String senha = txtSenha.getText() != null ? txtSenha.getText().trim() : "";
 
         if (!dadosUsuarioValidos(nome, email, cpf, senha)) {
-            notificarPopUpErro("Erro ao cadastrar usuário, verifique se os campos estão preenchidos corretamente (CPF com 11 dígitos e e-mail válido).");
+            notificarPopUpErro("Erro ao cadastrar usuário, verifique se os campos estão preenchidos corretamente (nome sem números, CPF com 11 dígitos e e-mail válido).");
             return;
         }
 
-        Usuario usuario = criarUsuarioPorPerfil(perfil, nome, email, cpf, senha);
+        String cpfFormatado = cpf.replaceFirst("(\\d{3})(\\d{3})(\\d{3})(\\d{2})", "$1.$2.$3-$4");
+        Usuario usuario = criarUsuarioPorPerfil(perfil, nome, email, cpfFormatado, senha);
 
         try {
             if (sistema.cadastrarUsuario(usuario)) {
