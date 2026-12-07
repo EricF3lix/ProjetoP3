@@ -191,7 +191,7 @@ public class MenuUsuariosAdminController extends MenuController {
         if (nome.isBlank() || senha.isBlank()) {
             return false;
         }
-        if (!email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+        if (!Usuario.emailValido(email)) {
             return false;
         }
         return cpf.matches("\\d{11}");
