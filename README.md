@@ -162,7 +162,7 @@ O projeto utilizou prefixos baseados na convenção [Conventional Commits](https
 
 ## Autores
 
-- Eric Felix Pinto
-- Yan Alves Viana Neves
+- [Eric Felix Pinto](https://github.com/EricF3lix)
+- [Yan Alves Viana Neves](https://github.com/yan-dhsk)
 - [Vinícius Meneses da Silva](https://github.com/viniciusmeneses-tech)
-- Luciu's Gabriel Venceslau De Vasconcelos
+- [Luciu's Gabriel Venceslau De Vasconcelos](https://github.com/GabrielVascon079)
