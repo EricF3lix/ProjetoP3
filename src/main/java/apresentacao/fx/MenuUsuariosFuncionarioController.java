@@ -405,7 +405,7 @@ public class MenuUsuariosFuncionarioController extends MenuController {
         String cpf = txtCadCpf.getText() != null ? txtCadCpf.getText().replaceAll("\\D", "") : "";
         String senha = txtCadSenha.getText() != null ? txtCadSenha.getText().trim() : "";
 
-        if (nome.isBlank() || senha.isBlank() || !email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$") || !cpf.matches("\\d{11}")) {
+        if (nome.isBlank() || senha.isBlank() || !Usuario.emailValido(email) || !cpf.matches("\\d{11}")) {
             notificarPopUpErro("Erro ao cadastrar usuário, verifique se os campos estão preenchidos corretamente (CPF com 11 dígitos e e-mail válido).");
             return;
         }
