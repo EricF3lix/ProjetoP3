@@ -24,7 +24,7 @@ public abstract class Usuario {
     private String nome;
 
     @Column(nullable = false, unique = true)
-    @Check(constraints = "length(trim(cpf)) > 0 AND cpf ~ '^[0-9]{11}$'")
+    @Check(constraints = "length(trim(cpf)) > 0 AND cpf ~ '^[0-9]{3}\\.[0-9]{3}\\.[0-9]{3}-[0-9]{2}$'")
     private String cpf;
 
     @Column(nullable = false, unique = true)

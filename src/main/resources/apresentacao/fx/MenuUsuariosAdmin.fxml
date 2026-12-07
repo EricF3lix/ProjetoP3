@@ -72,8 +72,8 @@
                         <TextField fx:id="txtNome" promptText="Nome do usuário" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                         <Label style="-fx-text-fill: #6e6e73;" text="E-mail (ex.: joao@email.com):" />
                         <TextField fx:id="txtEmail" promptText="E-mail do usuário" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
-                        <Label style="-fx-text-fill: #6e6e73;" text="CPF (11 dígitos, ex.: 12345678901):" />
-                        <TextField fx:id="txtCpf" promptText="CPF do usuário" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                        <Label style="-fx-text-fill: #6e6e73;" text="CPF (ex.: 123.456.789-01):" />
+                        <TextField fx:id="txtCpf" promptText="CPF do usuário (123.456.789-01)" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                         <Label style="-fx-text-fill: #6e6e73;" text="Senha (ex.: senha123):" />
                         <PasswordField fx:id="txtSenha" promptText="Senha do usuário" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                         <Pane prefHeight="8.0" />
