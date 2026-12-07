@@ -438,7 +438,7 @@ public class MenuItensController extends MenuController {
     }
 
     private boolean atualizarSeDiferente(String coluna, String valorNovo, String valorOriginal, int id) {
-        if (valorNovo == null || valorNovo.equals(valorOriginal)) {
+        if (valorNovo == null) {
             return false;
         }
         return sistema.atualizarItem(coluna, valorNovo, id);
