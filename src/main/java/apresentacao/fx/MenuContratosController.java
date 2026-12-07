@@ -377,9 +377,6 @@ public class MenuContratosController extends MenuController {
 
             if (diasAtraso > 0) {
                 double multa = sistema.calcularMulta(diasAtraso, contrato.getItem().getTaxaDiaria());
-                String data = LocalDate.now(FUSO_HORARIO).toString();
-                Multa multaNova = new Multa(contrato.getId(), "Atraso na devolução", "Multa gerada automaticamente", multa, data);
-                sistema.registrarMulta(multaNova);
                 notificarPopUp(String.format("Contrato finalizado com atraso de %d dia(s). Multa gerada: R$ %.2f", diasAtraso, multa));
             } else {
                 notificarPopUp("Devolução realizada dentro do prazo.");

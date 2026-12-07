@@ -20,6 +20,9 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
 
     @Override
     public boolean cadastrarContrato(ContratoAluguel contrato) {
+        if (repositorio.ClientePossuiMulta(contrato.getCliente().getId())) {
+            throw new IllegalStateException("O cliente possui multas pendentes e não pode alugar.");
+        }
         return repositorio.adicionar(contrato);
     }
 
@@ -57,7 +60,12 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
         contrato.getItem().devolver();
         contrato.finalizarContrato();
 
-        repositorio.atualizar(CAMPO_STATUS, "FINALIZADO", contrato.getId());
+        int idContrato = contrato.getId();
+        repositorio.atualizar("dataDevolucaoReal", dataDevolucaoReal, idContrato);
+        repositorio.atualizar("valorMulta", multa, idContrato);
+        repositorio.atualizar("multaPaga", multa <= 0, idContrato);
+        repositorio.atualizar("ativo", false, idContrato);
+        repositorio.atualizar(CAMPO_STATUS, "FINALIZADO", idContrato);
 
         return true;
     }
@@ -91,6 +99,7 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
         contrato.cancelarContrato();
         contrato.getItem().devolver();
 
+        repositorio.atualizar("ativo", false, contrato.getId());
         repositorio.atualizar(CAMPO_STATUS, "CANCELADO", contrato.getId());
 
         return true;

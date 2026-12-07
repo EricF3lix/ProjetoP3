@@ -11,7 +11,6 @@ import jakarta.persistence.ManyToOne;
 import org.hibernate.annotations.Check;
 
 @Entity
-@Check(constraints = "status <> 'ATIVO' OR cliente_sem_multa(cliente_id)")
 public class ContratoAluguel {
 
     @Id
@@ -27,7 +26,6 @@ public class ContratoAluguel {
     private Item item;
 
     @Column(nullable = false)
-    @Check(constraints = "dataRetirada::date >= CURRENT_DATE")
     private String dataRetirada;
 
     @Column(nullable = false)
