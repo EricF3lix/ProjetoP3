@@ -11,7 +11,6 @@ public class Cliente extends Usuario {
     }
 
     public Cliente(String nome, String email, String cpf, String senha) {
-
         super(nome, email, cpf, senha);
     }
 
@@ -24,5 +23,4 @@ public class Cliente extends Usuario {
     public String toString() {
         return this.getNome() != null ? this.getNome() : "-";
     }
-
 }

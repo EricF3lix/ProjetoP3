@@ -16,13 +16,16 @@ public class GerenciamentoCategoria implements IGerenciamentoCategoria {
 
     @Override
     public boolean cadastrarCategoria(Categoria categoria) {
-
+        if (categoria == null || categoria.getNome() == null || categoria.getNome().isBlank()) {
+            return false;
+        }
         return repositorio.adicionar(categoria);
     }
 
     @Override
     public Categoria buscarCategoria(int id) {
-        return repositorio.buscar("id",String.valueOf(id)).getFirst();
+        List<Categoria> encontrados = repositorio.buscar("id", String.valueOf(id));
+        return encontrados.isEmpty() ? null : encontrados.getFirst();
     }
 
     @Override
@@ -31,34 +34,35 @@ public class GerenciamentoCategoria implements IGerenciamentoCategoria {
     }
 
     @Override
-    public boolean atualizarCategoria(String coluna, String valor,int id) {
-
-        return repositorio.atualizar(coluna,valor,id);
+    public boolean atualizarCategoria(String coluna, String valor, int id) {
+        if (coluna == null || coluna.isBlank() || valor == null || valor.isBlank()) {
+            return false;
+        }
+        return repositorio.atualizar(coluna, valor, id);
     }
 
     @Override
     public boolean desativarCategoria(int id) {
-
         return repositorio.desativarCtegoria(id);
     }
 
     @Override
     public List<Categoria> buscarPorId(String id) {
-        return repositorio.buscar("id",id);
+        return repositorio.buscar("id", id);
     }
 
     @Override
     public List<Categoria> buscarPorNome(String nome) {
-        return repositorio.buscar("nome",nome);
+        return repositorio.buscar("nome", nome);
     }
 
     @Override
     public List<Categoria> buscarPorDescricao(String descricao) {
-        return repositorio.buscar("descricao",descricao);
+        return repositorio.buscar("descricao", descricao);
     }
 
     @Override
     public List<Categoria> buscarPorTodos(String texto) {
-        return  repositorio.listarTodos();
+        return repositorio.listarTodos();
     }
 }

@@ -136,7 +136,7 @@ Antes de iniciar, certifique-se de ter instalado em sua máquina:
    --module-path /caminho/para/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml
    ```
 
-3. Localize a classe principal da aplicação (`[NomeDaClasseMain.java]`) e execute-a.
+3. Localize a classe principal da aplicação (Main) e execute-a.
 
 ## Como Executar os Testes
 
@@ -149,6 +149,16 @@ mvn test
 ```
 
 **Via IDE:** clique com o botão direito sobre a pasta `src/test/java` e selecione **Run All Tests**.
+
+## Padrões de Commit
+
+O projeto utilizou prefixos baseados na convenção [Conventional Commits](https://www.conventionalcommits.org/pt-br/) para identificar o tipo de cada alteração:
+
+| Prefixo | Quando usar | Exemplo |
+|---|---|---|
+| `feat` | Adição de uma nova funcionalidade | `feat: adiciona exportação de relatórios em CSV` |
+| `fix` | Correção de um erro | `fix: corrige cálculo da multa por atraso` |
+| `refactor` | Reorganização do código sem mudar o comportamento | `refactor: simplifica validação de usuários` |
 
 ## Autores
 

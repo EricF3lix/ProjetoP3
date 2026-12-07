@@ -88,7 +88,7 @@ public class JPAGenericDAO {
 			if (et.isActive()) {
 				et.rollback();
 			}
-			throw e;
+			return false;
 		}
 	}
 
@@ -115,23 +115,20 @@ public class JPAGenericDAO {
 	public <T> boolean escrever(T tipo) {
 		EntityManager em = JPAUtil.getEntityManager();
 		EntityTransaction et = em.getTransaction();
-		boolean resultado;
 		
 		try {
 			et.begin();
 			em.persist(tipo);
 			et.commit();
-			resultado = true;
+			return true;
 		} catch (RuntimeException e) {
 			if (et.isActive()) {
 				et.rollback();
 			}
-			resultado = false;
-			throw e;
+			return false;
 		} finally {
 			em.close();
 		}
-		return resultado;
 	}
 
 	public <T> List<T> carregarTudo(Class<T> tipo) {

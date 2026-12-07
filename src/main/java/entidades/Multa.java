@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import org.hibernate.annotations.Check;
 
 @Entity
 public class Multa {
@@ -12,23 +13,35 @@ public class Multa {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @Column(nullable = false)
     private int idContrato;
+
+    @Column(nullable = false)
     private String tipo;
-    @Column(length = 500)
+
+    @Column(length = 500, nullable = false)
     private String descricao;
+
+    @Column(nullable = false)
+    @Check(constraints = "valor >= 0")
     private double valor;
+
+    @Column(nullable = false)
     private boolean paga;
+
+    @Column(nullable = false)
     private String dataCriacao;
 
     protected Multa() {
     }
 
     public Multa(int idContrato, String tipo, String descricao, double valor, String dataCriacao) {
-        setIdContrato(idContrato);
-        setTipo(tipo);
-        setDescricao(descricao);
-        setValor(valor);
-        setDataCriacao(dataCriacao);
+        this.idContrato = idContrato;
+        this.tipo = tipo;
+        this.descricao = descricao;
+        this.valor = valor;
+        this.dataCriacao = dataCriacao;
         this.paga = false;
     }
 
@@ -44,48 +57,16 @@ public class Multa {
         return idContrato;
     }
 
-    public void setIdContrato(int idContrato) {
-        if (idContrato <= 0) {
-            throw new IllegalArgumentException("ID do contrato deve ser maior que zero.");
-        }
-        this.idContrato = idContrato;
-    }
-
     public String getTipo() {
         return tipo;
-    }
-
-    public void setTipo(String tipo) {
-        if (tipo == null || tipo.isBlank()) {
-            throw new IllegalArgumentException("Tipo da multa não pode ser vazio.");
-        }
-        this.tipo = tipo.trim();
     }
 
     public String getDescricao() {
         return descricao;
     }
 
-    public void setDescricao(String descricao) {
-        if (descricao == null || descricao.isBlank()) {
-            throw new IllegalArgumentException("Descrição da multa não pode ser vazia.");
-        }
-        String limpa = descricao.trim();
-        if (limpa.length() > 500) {
-            throw new IllegalArgumentException("Descrição da multa não pode exceder 500 caracteres.");
-        }
-        this.descricao = limpa;
-    }
-
     public double getValor() {
         return valor;
-    }
-
-    public void setValor(double valor) {
-        if (Double.isNaN(valor) || Double.isInfinite(valor) || valor < 0) {
-            throw new IllegalArgumentException("Valor da multa deve ser um número não negativo.");
-        }
-        this.valor = valor;
     }
 
     public boolean isPaga() {
@@ -94,17 +75,6 @@ public class Multa {
 
     public String getDataCriacao() {
         return dataCriacao;
-    }
-
-    public void setDataCriacao(String dataCriacao) {
-        if (dataCriacao == null || dataCriacao.isBlank()) {
-            throw new IllegalArgumentException("Data de criação da multa não pode ser vazia.");
-        }
-        this.dataCriacao = dataCriacao.trim();
-    }
-
-    public void setPaga(boolean paga) {
-        this.paga = paga;
     }
 
     public void pagar() {

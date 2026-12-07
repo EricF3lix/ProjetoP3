@@ -56,33 +56,33 @@
                <children>
                   <Label style="-fx-font-family: -apple-system, 'SF Pro Display', 'Segoe UI', sans-serif; -fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #1d1d1f;" text="Registrar Aluguel" />
                   
-                  <Label style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #6e6e73;" text="Cliente:">
+                  <Label style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #6e6e73;" text="Cliente (selecione):">
                      <VBox.margin>
                         <Insets top="5.0" />
                      </VBox.margin>
                   </Label>
                   <ComboBox fx:id="cbCliente" maxWidth="1.7976931348623157E308" prefHeight="36.0" promptText="Selecione o cliente" style="-fx-background-color: #e5e5ea; -fx-background-radius: 8px;" />
                   
-                  <Label style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #6e6e73;" text="Item:">
+                  <Label style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #6e6e73;" text="Item (selecione):">
                      <VBox.margin>
                         <Insets top="5.0" />
                      </VBox.margin>
                   </Label>
                   <ComboBox fx:id="cbItem" maxWidth="1.7976931348623157E308" prefHeight="36.0" promptText="Selecione o item" style="-fx-background-color: #e5e5ea; -fx-background-radius: 8px;" />
                   
-                  <Label style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #6e6e73;" text="Data de retirada do produto:">
+                  <Label style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #6e6e73;" text="Data de retirada (ex.: 07/12/2026):">
                      <VBox.margin>
                         <Insets top="5.0" />
                      </VBox.margin>
                   </Label>
-                  <DatePicker fx:id="dpDataInicio" maxWidth="1.7976931348623157E308" prefHeight="36.0" style="-fx-background-color: #e5e5ea; -fx-background-radius: 8px;" />
+                  <DatePicker fx:id="dpDataInicio" maxWidth="1.7976931348623157E308" prefHeight="36.0" promptText="Ex.: 07/12/2026" style="-fx-background-color: #e5e5ea; -fx-background-radius: 8px;" />
                   
-                  <Label style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #6e6e73;" text="Data de devolução do produto:">
+                  <Label style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #6e6e73;" text="Data de devolução prevista (ex.: 10/12/2026):">
                      <VBox.margin>
                         <Insets top="5.0" />
                      </VBox.margin>
                   </Label>
-                  <DatePicker fx:id="dpDataFinal" maxWidth="1.7976931348623157E308" prefHeight="36.0" style="-fx-background-color: #e5e5ea; -fx-background-radius: 8px;" />
+                  <DatePicker fx:id="dpDataFinal" maxWidth="1.7976931348623157E308" prefHeight="36.0" promptText="Ex.: 10/12/2026" style="-fx-background-color: #e5e5ea; -fx-background-radius: 8px;" />
                   
                   <Region VBox.vgrow="ALWAYS" />
                   

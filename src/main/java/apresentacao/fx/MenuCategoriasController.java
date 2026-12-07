@@ -149,23 +149,27 @@ public class MenuCategoriasController extends MenuController {
     }
 
     @FXML private void cadastrarCategoria() {
-        String nome = txtNome.getText().trim();
-        String descricao = txtDescricao.getText().trim();
+        String nome = txtNome.getText() != null ? txtNome.getText().trim() : "";
+        String descricao = txtDescricao.getText() != null ? txtDescricao.getText().trim() : "";
 
-        if (nome.isEmpty() || descricao.isEmpty()) {
-            notificarPopUpErro("Preencha todos os campos!");
+        if (nome.isBlank()) {
+            notificarPopUpErro("Erro ao cadastrar categoria, verifique se os campos estão preenchidos corretamente.");
             return;
         }
 
         Categoria categoria = new Categoria(nome, descricao);
 
-        if (sistema.cadastrarCategoria(categoria)) {
-            notificarPopUp("Categoria cadastrada com sucesso!");
-            txtNome.clear();
-            txtDescricao.clear();
-            listarCategorias();
-        } else {
-            notificarPopUpErro("Já existe uma categoria com esse nome");
+        try {
+            if (sistema.cadastrarCategoria(categoria)) {
+                notificarPopUp("Categoria cadastrada com sucesso!");
+                txtNome.clear();
+                txtDescricao.clear();
+                listarCategorias();
+            } else {
+                notificarPopUpErro("Erro ao cadastrar categoria, verifique se os campos estão preenchidos corretamente.");
+            }
+        } catch (RuntimeException e) {
+            notificarPopUpErro("Erro ao cadastrar categoria: " + e.getMessage());
         }
     }
 
@@ -173,28 +177,31 @@ public class MenuCategoriasController extends MenuController {
         Categoria atual = (Categoria) btnAtualizar.getUserData();
         if (atual == null) return;
 
-        String nome = txtNome.getText().trim();
-        String descricao = txtDescricao.getText().trim();
+        String nome = txtNome.getText() != null ? txtNome.getText().trim() : "";
+        String descricao = txtDescricao.getText() != null ? txtDescricao.getText().trim() : "";
 
-        if (nome.isEmpty() || descricao.isEmpty()) {
-            notificarPopUpErro("Preencha todos os campos!");
+        if (nome.isBlank()) {
+            notificarPopUpErro("Erro ao atualizar categoria, verifique se os campos estão preenchidos corretamente.");
             return;
         }
 
-        boolean atualizou = false;
+        try {
+            boolean atualizou = false;
+            atualizou |= sistema.atualizarCategoria("nome", nome, atual.getId());
+            atualizou |= sistema.atualizarCategoria("descricao", descricao, atual.getId());
 
-        atualizou |= sistema.atualizarCategoria("nome", nome, atual.getId());
-        atualizou |= sistema.atualizarCategoria("descricao", descricao, atual.getId());
-
-        if (atualizou) {
-            notificarPopUp("Categoria atualizada com sucesso!");
-        } else {
-            notificarPopUp("Categoria não atualizada!");
+            if (atualizou) {
+                notificarPopUp("Categoria atualizada com sucesso!");
+            } else {
+                notificarPopUpErro("Categoria não atualizada!");
+            }
+            btnAtualizar.setUserData(null);
+            txtNome.clear();
+            txtDescricao.clear();
+            listarCategorias();
+        } catch (RuntimeException e) {
+            notificarPopUpErro("Erro ao atualizar categoria: " + e.getMessage());
         }
-        btnAtualizar.setUserData(null);
-        txtNome.clear();
-        txtDescricao.clear();
-        listarCategorias();
     }
 
     @FXML private void desativarCategoria() {
@@ -205,11 +212,15 @@ public class MenuCategoriasController extends MenuController {
             return;
         }
 
-        if (sistema.desativarCategoria(categoria.getId())) {
-            notificarPopUp("Categoria desativada com sucesso.");
-            listarCategorias();
-        } else {
-            notificarPopUpErro("Erro ao desativar categoria.");
+        try {
+            if (sistema.desativarCategoria(categoria.getId())) {
+                notificarPopUp("Categoria desativada com sucesso.");
+                listarCategorias();
+            } else {
+                notificarPopUpErro("Erro ao desativar categoria.");
+            }
+        } catch (RuntimeException e) {
+            notificarPopUpErro("Erro ao desativar categoria: " + e.getMessage());
         }
     }
 

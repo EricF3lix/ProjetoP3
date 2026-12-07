@@ -1,10 +1,10 @@
 package business.cruds;
 
+import java.util.List;
+
 import business.interfaces.IGerenciamentoFornecedor;
 import entidades.Fornecedor;
 import repositories.IFornecedorRepositorioDAO;
-
-import java.util.List;
 
 public class GerenciamentoFornecedor implements IGerenciamentoFornecedor {
 
@@ -17,7 +17,6 @@ public class GerenciamentoFornecedor implements IGerenciamentoFornecedor {
     @Override
     public boolean cadastrarFornecedor(Fornecedor fornecedor) {
         return repositorio.adicionar(fornecedor);
-
     }
 
     @Override
@@ -26,8 +25,8 @@ public class GerenciamentoFornecedor implements IGerenciamentoFornecedor {
     }
 
     @Override
-    public List<Fornecedor> buscarPesquisa(String valor, String campo){
-    	return repositorio.buscarPesquisa(valor, campo);
+    public List<Fornecedor> buscarPesquisa(String valor, String campo) {
+        return repositorio.buscarPesquisa(valor, campo);
     }
 
     @Override
@@ -37,13 +36,11 @@ public class GerenciamentoFornecedor implements IGerenciamentoFornecedor {
 
     @Override
     public boolean atualizarFornecedor(Fornecedor fornecedorNovo) {
-    	return repositorio.atualizar(fornecedorNovo);
-        
+        return repositorio.atualizar(fornecedorNovo);
     }
 
     @Override
     public boolean desativarFornecedor(int id) {
         return repositorio.desativar(id);
-        
-        }
+    }
 }

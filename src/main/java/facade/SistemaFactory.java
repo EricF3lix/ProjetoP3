@@ -22,7 +22,6 @@ import repositories.JPAItemRepositorioDAO;
 import repositories.JPAMultaRepositorioDAO;
 import repositories.JPAUsuarioRepositorioDAO;
 
-
 public final class SistemaFactory {
 
     private static final String EMAIL_ADMIN_PADRAO = "jacksonmepassaporfavor@loja.com";
@@ -61,6 +60,9 @@ public final class SistemaFactory {
     }
 
     public static void criarAdminPadrao(SistemaFacade sistema) {
+        if (sistema == null) {
+            return;
+        }
         if (sistema.buscarUsuarioPorEmail(EMAIL_ADMIN_PADRAO) == null) {
             Administrador admin = new Administrador(
                     "Jackson-Raniel",

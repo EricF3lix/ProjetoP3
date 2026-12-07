@@ -1,12 +1,14 @@
 package entidades;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import org.hibernate.annotations.Check;
 
 @Entity
 public class ContratoAluguel {
@@ -16,20 +18,36 @@ public class ContratoAluguel {
     private int id;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "cliente_id")
+    @JoinColumn(name = "cliente_id", nullable = false)
     private Cliente cliente;
 
     @ManyToOne(optional = false, cascade = CascadeType.MERGE)
-    @JoinColumn(name = "item_id")
+    @JoinColumn(name = "item_id", nullable = false)
     private Item item;
 
+    @Column(nullable = false)
     private String dataRetirada;
+
+    @Column(nullable = false)
     private String dataDevolucaoPrevista;
+
     private String dataDevolucaoReal;
+
+    @Column(nullable = false)
+    @Check(constraints = "valor_total >= 0")
     private double valorTotal;
+
+    @Column(nullable = false)
     private String status;
+
+    @Column(nullable = false)
     private boolean ativo;
+
+    @Column(nullable = false)
+    @Check(constraints = "valor_multa >= 0")
     private double valorMulta;
+
+    @Column(nullable = false)
     private boolean multaPaga;
 
     protected ContratoAluguel() {
@@ -52,6 +70,10 @@ public class ContratoAluguel {
         return id;
     }
 
+    public void setId(int id) {
+        this.id = id;
+    }
+
     public Cliente getCliente() {
         return cliente;
     }
@@ -61,27 +83,19 @@ public class ContratoAluguel {
     }
 
     public String getItemNome() {
-        return item.getNome();
+        return item != null ? item.getNome() : "-";
     }
 
     public String getDataRetirada() {
-        return dataRetirada; 
-    } 
- 
+        return dataRetirada;
+    }
+
     public String getDataDevolucaoPrevista() {
         return dataDevolucaoPrevista;
-    } 
- 
-    public void setDataDevolucaoPrevista(String dataDevolucaoPrevista) {
-        this.dataDevolucaoPrevista = dataDevolucaoPrevista;
-    } 
+    }
 
     public String getDataDevolucaoReal() {
         return dataDevolucaoReal;
-    }
-
-    public void setDataDevolucaoReal(String dataDevolucaoReal) {
-        this.dataDevolucaoReal = dataDevolucaoReal;
     }
 
     public double getValorTotal() {
@@ -96,10 +110,6 @@ public class ContratoAluguel {
         return status;
     }
 
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
     public boolean isAtivo() {
         return ativo;
     }
@@ -112,32 +122,34 @@ public class ContratoAluguel {
         return ("R$ " + String.format("%.2f", valorMulta).replace('.', ','));
     }
 
-    public void setValorMulta(double valorMulta) {
-        this.valorMulta = valorMulta;
-    }
-
     public boolean isMultaPaga() {
         return multaPaga;
     }
 
-    public void setMultaPaga(boolean multaPaga) {
-        this.multaPaga = multaPaga;
-    }
-
     public boolean estaAtivo() {
-        return status.equals("ATIVO");
+        return "ATIVO".equals(status);
     }
 
     public boolean estaFinalizado() {
-        return status.equals("FINALIZADO");
+        return "FINALIZADO".equals(status);
     }
 
     public boolean estaCancelado() {
-        return status.equals("CANCELADO");
+        return "CANCELADO".equals(status);
     }
 
     public boolean possuiMulta() {
         return (valorMulta > 0);
+    }
+
+    public void registrarDevolucao(String dataDevolucaoReal, double valorMulta) {
+        this.dataDevolucaoReal = dataDevolucaoReal;
+        this.valorMulta = valorMulta;
+        this.multaPaga = valorMulta <= 0;
+    }
+
+    public void quitarMulta() {
+        this.multaPaga = true;
     }
 
     public void finalizarContrato() {
@@ -149,5 +161,4 @@ public class ContratoAluguel {
         this.ativo = false;
         this.status = "CANCELADO";
     }
-
 }

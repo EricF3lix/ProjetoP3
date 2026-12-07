@@ -31,6 +31,7 @@ public class MenuLoginController extends MenuController {
 
     @FXML
     private ImageView imgLogo;
+
     @Override
     protected String getTitulo() {
         return "Loja que aluga de um tudo";
@@ -46,32 +47,32 @@ public class MenuLoginController extends MenuController {
 
     @FXML
     private void entrar() {
-        String email = txtEmail.getText().trim();
-        String senha = txtSenha.getText().trim();
+        String email = txtEmail.getText() != null ? txtEmail.getText().trim() : "";
+        String senha = txtSenha.getText() != null ? txtSenha.getText().trim() : "";
 
-        if (email.isEmpty() || senha.isEmpty()) {
-            erro("Informe email e senha");
-            return;
-        }
+        try {
+            Usuario usuario = sistema.realizarLogin(email, senha);
 
-        Usuario usuario = sistema.realizarLogin(email, senha);
+            if (usuario == null) {
+                erro("Email ou senha inválidos. Tente novamente");
+                txtSenha.clear();
+                return;
+            }
 
-        if (usuario == null) {
-            erro("Email ou senha inválidos. Tente novamente");
+            if (usuario instanceof Administrador administrador) {
+                navegador.abrir("MenuPrincipalAdministrador.fxml",
+                        (MenuPrincipalAdministradorController c) -> c.setAdministrador(administrador));
+
+            } else if (usuario instanceof Funcionario funcionario) {
+                navegador.abrir("MenuPrincipalFuncionario.fxml",
+                        (MenuPrincipalFuncionarioController c) -> c.setFuncionario(funcionario));
+
+            } else if (usuario instanceof Cliente cliente) {
+                navegador.abrir("MenuCliente.fxml", (MenuClienteController c) -> c.setCliente(cliente));
+            }
+        } catch (RuntimeException e) {
+            erro("Erro ao realizar login: " + e.getMessage());
             txtSenha.clear();
-            return;
-        }
-
-        if (usuario instanceof Administrador administrador) {
-            navegador.abrir("MenuPrincipalAdministrador.fxml",
-                    (MenuPrincipalAdministradorController c) -> c.setAdministrador(administrador));
-
-        } else if (usuario instanceof Funcionario funcionario) {
-            navegador.abrir("MenuPrincipalFuncionario.fxml",
-                    (MenuPrincipalFuncionarioController c) -> c.setFuncionario(funcionario));
-
-        } else if (usuario instanceof Cliente cliente) {
-            navegador.abrir("MenuCliente.fxml", (MenuClienteController c) -> c.setCliente(cliente));
         }
     }
 
@@ -79,6 +80,7 @@ public class MenuLoginController extends MenuController {
     public void voltar() {
         Platform.exit();
     }
+
     @FXML
     private void initialize() {
         carregarLogo();
@@ -87,7 +89,7 @@ public class MenuLoginController extends MenuController {
     private void carregarLogo() {
         URL url = MenuLoginController.class.getResource("/imagens/logo.jpg");
         if (url == null) {
-            return; 
+            return;
         }
 
         imgLogo.setImage(new Image(url.toExternalForm()));

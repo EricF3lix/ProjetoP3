@@ -8,7 +8,7 @@ public class MenuPrincipalAdministradorController extends MenuController {
 
     @FXML
     private Label lblBemVindo;
-    
+
     @FXML
     private Label lblPerfil;
 
@@ -25,15 +25,17 @@ public class MenuPrincipalAdministradorController extends MenuController {
 
     @Override
     protected void aoExibir() {
-        String nome = (administrador != null && administrador.getNome() != null)
+        String nome = (administrador != null && administrador.getNome() != null && !administrador.getNome().isBlank())
                 ? administrador.getNome()
                 : "Administrador";
 
         if (lblBemVindo != null) {
             lblBemVindo.setText("Bem-vindo(a), " + nome);
         }
-        
-        lblPerfil.setText(administrador.getNome().substring(0,2).toUpperCase());
+
+        if (lblPerfil != null) {
+            lblPerfil.setText(formatarIniciais(nome, "AD"));
+        }
 
         configurarIcones();
     }

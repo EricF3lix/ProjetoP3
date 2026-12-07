@@ -95,7 +95,7 @@
                         <Insets left="15.0" top="5.0" />
                      </VBox.margin>
                   </Label>
-                  <Label style="-fx-text-fill: #6e6e73;" text="Nome do Item:">
+                  <Label style="-fx-text-fill: #6e6e73;" text="Nome do Item (ex.: Furadeira Bosch):">
                      <font>
                         <Font size="16.0" />
                      </font>
@@ -103,12 +103,12 @@
                         <Insets left="15.0" top="5.0" />
                      </VBox.margin>
                   </Label>
-                  <TextField fx:id="nomeItem" promptText="Digite o nome do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
+                  <TextField fx:id="nomeItem" promptText="Ex.: Furadeira Bosch" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
                      <VBox.margin>
                         <Insets left="15.0" right="15.0" />
                      </VBox.margin>
                   </TextField>
-                  <Label style="-fx-text-fill: #6e6e73;" text="Descrição:">
+                  <Label style="-fx-text-fill: #6e6e73;" text="Descrição (ex.: Furadeira de impacto 750W):">
                      <font>
                         <Font size="16.0" />
                      </font>
@@ -116,7 +116,7 @@
                         <Insets left="15.0" top="5.0" />
                      </VBox.margin>
                   </Label>
-                  <TextField fx:id="descricaoItem" promptText="Digite uma Descrição para o item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
+                  <TextField fx:id="descricaoItem" promptText="Ex.: Furadeira de impacto 750W" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
                      <VBox.margin>
                         <Insets left="15.0" right="15.0" />
                      </VBox.margin>
@@ -125,7 +125,7 @@
                      <children>
                         <VBox prefHeight="100.0" prefWidth="491.0">
                            <children>
-                              <Label style="-fx-text-fill: #6e6e73;" text="Taxa diaria:">
+                              <Label style="-fx-text-fill: #6e6e73;" text="Taxa diária (ex.: 25,00):">
                                  <font>
                                     <Font size="16.0" />
                                  </font>
@@ -133,7 +133,7 @@
                                     <Insets left="15.0" top="5.0" />
                                  </VBox.margin>
                               </Label>
-                              <TextField fx:id="taxaDiaria" promptText="Ex: 25,00" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
+                              <TextField fx:id="taxaDiaria" promptText="Ex.: 25,00" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
                                  <VBox.margin>
                                     <Insets left="15.0" right="15.0" />
                                  </VBox.margin>
@@ -141,7 +141,7 @@
                            </children></VBox>
                         <VBox prefHeight="100.0" prefWidth="496.0">
                            <children>
-                              <Label style="-fx-text-fill: #6e6e73;" text="Valor de reposição:">
+                              <Label style="-fx-text-fill: #6e6e73;" text="Valor de reposição (ex.: 350,00):">
                                  <font>
                                     <Font size="16.0" />
                                  </font>
@@ -149,7 +149,7 @@
                                     <Insets right="15.0" top="5.0" />
                                  </VBox.margin>
                               </Label>
-                              <TextField fx:id="valorReposicao" prefHeight="11.0" prefWidth="283.0" promptText="Ex: 25,00" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
+                              <TextField fx:id="valorReposicao" prefHeight="11.0" prefWidth="283.0" promptText="Ex.: 350,00" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
                                  <VBox.margin>
                                     <Insets right="15.0" />
                                  </VBox.margin>
@@ -157,7 +157,7 @@
                            </children></VBox>
                      </children>
                   </HBox>
-                  <Label style="-fx-text-fill: #6e6e73;" text="Estado:">
+                  <Label style="-fx-text-fill: #6e6e73;" text="Estado (selecione uma opção):">
                      <font>
                         <Font size="16.0" />
                      </font>
@@ -165,7 +165,7 @@
                         <Insets left="15.0" top="5.0" />
                      </VBox.margin>
                   </Label>
-                  <ComboBox fx:id="estadoItem" prefHeight="26.0" prefWidth="560.0" promptText="Estado do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
+                  <ComboBox fx:id="estadoItem" prefHeight="26.0" prefWidth="560.0" promptText="Selecione o estado do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
                      <VBox.margin>
                         <Insets left="15.0" right="15.0" />
                      </VBox.margin>
@@ -174,7 +174,7 @@
                      <children>
                         <VBox prefHeight="100.0" prefWidth="492.0">
                            <children>
-                              <Label style="-fx-text-fill: #6e6e73;" text="Fornecedor:">
+                              <Label style="-fx-text-fill: #6e6e73;" text="Fornecedor (selecione):">
                                  <font>
                                     <Font size="16.0" />
                                  </font>
@@ -182,7 +182,7 @@
                                     <Insets left="15.0" />
                                  </VBox.margin>
                               </Label>
-                              <ComboBox fx:id="fornecedoresItem" prefHeight="26.0" prefWidth="560.0" promptText="Fornecedores" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
+                              <ComboBox fx:id="fornecedoresItem" prefHeight="26.0" prefWidth="560.0" promptText="Selecione o fornecedor" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
                                  <VBox.margin>
                                     <Insets left="15.0" />
                                  </VBox.margin>
@@ -191,7 +191,7 @@
                         </VBox>
                         <VBox layoutX="485.0" layoutY="10.0" prefHeight="100.0" prefWidth="533.0">
                            <children>
-                              <Label style="-fx-text-fill: #6e6e73;" text="Categoria:">
+                              <Label style="-fx-text-fill: #6e6e73;" text="Categoria (selecione):">
                                  <font>
                                     <Font size="16.0" />
                                  </font>
@@ -199,7 +199,7 @@
                                     <Insets left="15.0" />
                                  </VBox.margin>
                               </Label>
-                              <ComboBox fx:id="categoriaItem" prefHeight="33.0" prefWidth="560.0" promptText="Categorias" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
+                              <ComboBox fx:id="categoriaItem" prefHeight="33.0" prefWidth="560.0" promptText="Selecione a categoria" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
                                  <VBox.margin>
                                     <Insets left="15.0" right="15.0" />
                                  </VBox.margin>
@@ -232,7 +232,7 @@
                         <Insets left="15.0" top="5.0" />
                      </VBox.margin>
                   </Label>
-                  <Label style="-fx-text-fill: #6e6e73;" text="Nome do Item:">
+                  <Label style="-fx-text-fill: #6e6e73;" text="Nome do Item (ex.: Furadeira Bosch):">
                      <font>
                         <Font size="16.0" />
                      </font>
@@ -240,12 +240,12 @@
                         <Insets left="15.0" top="10.0" />
                      </VBox.margin>
                   </Label>
-                  <TextField fx:id="nomeItem1" promptText="Digite o nome do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
+                  <TextField fx:id="nomeItem1" promptText="Ex.: Furadeira Bosch" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
                      <VBox.margin>
                         <Insets left="15.0" right="15.0" />
                      </VBox.margin>
                   </TextField>
-                  <Label style="-fx-text-fill: #6e6e73;" text="Descrição:">
+                  <Label style="-fx-text-fill: #6e6e73;" text="Descrição (ex.: Furadeira de impacto 750W):">
                      <font>
                         <Font size="16.0" />
                      </font>
@@ -253,7 +253,7 @@
                         <Insets left="15.0" top="10.0" />
                      </VBox.margin>
                   </Label>
-                  <TextField fx:id="descricaoItem1" promptText="Digite uma Descrição para o item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
+                  <TextField fx:id="descricaoItem1" promptText="Ex.: Furadeira de impacto 750W" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
                      <VBox.margin>
                         <Insets left="15.0" right="15.0" />
                      </VBox.margin>
@@ -262,7 +262,7 @@
                      <children>
                         <VBox prefHeight="100.0" prefWidth="491.0">
                            <children>
-                              <Label style="-fx-text-fill: #6e6e73;" text="Taxa diaria:">
+                              <Label style="-fx-text-fill: #6e6e73;" text="Taxa diária (ex.: 25,00):">
                                  <font>
                                     <Font size="16.0" />
                                  </font>
@@ -270,7 +270,7 @@
                                     <Insets left="15.0" top="10.0" />
                                  </VBox.margin>
                               </Label>
-                              <TextField fx:id="taxaDiaria1" promptText="Ex: 25,00" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
+                              <TextField fx:id="taxaDiaria1" promptText="Ex.: 25,00" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
                                  <VBox.margin>
                                     <Insets left="15.0" right="15.0" />
                                  </VBox.margin>
@@ -279,7 +279,7 @@
                         </VBox>
                         <VBox prefHeight="100.0" prefWidth="496.0">
                            <children>
-                              <Label style="-fx-text-fill: #6e6e73;" text="Valor de reposição:">
+                              <Label style="-fx-text-fill: #6e6e73;" text="Valor de reposição (ex.: 350,00):">
                                  <font>
                                     <Font size="16.0" />
                                  </font>
@@ -287,7 +287,7 @@
                                     <Insets right="15.0" top="10.0" />
                                  </VBox.margin>
                               </Label>
-                              <TextField fx:id="valorReposicao1" promptText="Ex: 25,00" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
+                              <TextField fx:id="valorReposicao1" promptText="Ex.: 350,00" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
                                  <VBox.margin>
                                     <Insets right="15.0" />
                                  </VBox.margin>
@@ -296,7 +296,7 @@
                         </VBox>
                      </children>
                   </HBox>
-                  <Label style="-fx-text-fill: #6e6e73;" text="Estado:">
+                  <Label style="-fx-text-fill: #6e6e73;" text="Estado (selecione uma opção):">
                      <font>
                         <Font size="16.0" />
                      </font>
@@ -304,7 +304,7 @@
                         <Insets left="15.0" top="10.0" />
                      </VBox.margin>
                   </Label>
-                  <ComboBox fx:id="estadoItem1" prefHeight="26.0" prefWidth="560.0" promptText="Estado do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
+                  <ComboBox fx:id="estadoItem1" prefHeight="26.0" prefWidth="560.0" promptText="Selecione o estado do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
                      <VBox.margin>
                         <Insets left="15.0" right="15.0" />
                      </VBox.margin>
@@ -313,7 +313,7 @@
                      <children>
                         <VBox prefHeight="78.0" prefWidth="507.0">
                            <children>
-                              <Label style="-fx-text-fill: #6e6e73;" text="Fornecedor:">
+                              <Label style="-fx-text-fill: #6e6e73;" text="Fornecedor (selecione):">
                                  <font>
                                     <Font size="16.0" />
                                  </font>
@@ -321,7 +321,7 @@
                                     <Insets left="15.0" top="10.0" />
                                  </VBox.margin>
                               </Label>
-                              <ComboBox fx:id="fornecedoresItem1" prefHeight="26.0" prefWidth="586.0" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
+                              <ComboBox fx:id="fornecedoresItem1" prefHeight="26.0" prefWidth="586.0" promptText="Selecione o fornecedor" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
                                  <VBox.margin>
                                     <Insets left="15.0" right="15.0" />
                                  </VBox.margin>
@@ -330,7 +330,7 @@
                         </VBox>
                         <VBox prefHeight="78.0" prefWidth="525.0">
                            <children>
-                              <Label style="-fx-text-fill: #6e6e73;" text="Categoria:">
+                              <Label style="-fx-text-fill: #6e6e73;" text="Categoria (selecione):">
                                  <font>
                                     <Font size="16.0" />
                                  </font>
@@ -338,7 +338,7 @@
                                     <Insets left="15.0" top="10.0" />
                                  </VBox.margin>
                               </Label>
-                              <ComboBox fx:id="categoriaItem1" prefHeight="26.0" prefWidth="564.0" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
+                              <ComboBox fx:id="categoriaItem1" prefHeight="26.0" prefWidth="564.0" promptText="Selecione a categoria" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
                                  <VBox.margin>
                                     <Insets left="15.0" right="15.0" />
                                  </VBox.margin>

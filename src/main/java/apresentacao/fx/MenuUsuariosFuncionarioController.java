@@ -400,14 +400,13 @@ public class MenuUsuariosFuncionarioController extends MenuController {
     public void aoSalvarCadastro(ActionEvent event) {
         if (sistema == null) return;
 
-        String nome = txtCadNome.getText().trim();
-        String email = txtCadEmail.getText().trim();
-        String cpf = txtCadCpf.getText().trim();
-        String senha = txtCadSenha.getText().trim();
+        String nome = txtCadNome.getText() != null ? txtCadNome.getText().trim() : "";
+        String email = txtCadEmail.getText() != null ? txtCadEmail.getText().trim() : "";
+        String cpf = txtCadCpf.getText() != null ? txtCadCpf.getText().replaceAll("\\D", "") : "";
+        String senha = txtCadSenha.getText() != null ? txtCadSenha.getText().trim() : "";
 
-        if (nome.isEmpty() || email.isEmpty() || cpf.isEmpty() || senha.isEmpty()) {
-            lblCadMensagem.setText("Por favor, preencha todos os campos.");
-            lblCadMensagem.setStyle(STYLE_TEXT_RED);
+        if (nome.isBlank() || senha.isBlank() || !Usuario.emailValido(email) || !cpf.matches("\\d{11}")) {
+            notificarPopUpErro("Erro ao cadastrar usuário, verifique se os campos estão preenchidos corretamente (CPF com 11 dígitos e e-mail válido).");
             return;
         }
 
@@ -417,17 +416,19 @@ public class MenuUsuariosFuncionarioController extends MenuController {
             default -> new Cliente(nome, email, cpf, senha);
         };
 
-        if (sistema.cadastrarUsuario(novoUsuario)) {
-            lblCadMensagem.setText(tipoCadastroAtual + " cadastrado com sucesso! ID: " + novoUsuario.getId());
-            lblCadMensagem.setStyle("-fx-text-fill: green;");
-            txtCadNome.clear();
-            txtCadEmail.clear();
-            txtCadCpf.clear();
-            txtCadSenha.clear();
-            carregarTabela();
-        } else {
-            lblCadMensagem.setText("Erro: CPF ou e-mail já cadastrado.");
-            lblCadMensagem.setStyle(STYLE_TEXT_RED);
+        try {
+            if (sistema.cadastrarUsuario(novoUsuario)) {
+                notificarPopUp(tipoCadastroAtual + " cadastrado com sucesso! ID: " + novoUsuario.getId());
+                txtCadNome.clear();
+                txtCadEmail.clear();
+                txtCadCpf.clear();
+                txtCadSenha.clear();
+                carregarTabela();
+            } else {
+                notificarPopUpErro("Erro ao cadastrar usuário, verifique se os campos estão preenchidos corretamente.");
+            }
+        } catch (RuntimeException e) {
+            notificarPopUpErro("Erro ao cadastrar usuário: " + e.getMessage());
         }
     }
 

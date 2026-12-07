@@ -1,9 +1,11 @@
 package entidades;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import org.hibernate.annotations.Check;
 
 @Entity
 public class Categoria {
@@ -11,15 +13,22 @@ public class Categoria {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @Column(nullable = false, unique = true)
+    @Check(constraints = "length(trim(nome)) > 0")
     private String nome;
+
     private String descricao;
+
+    @Column(nullable = false)
     private boolean ativo;
 
-    public Categoria() {}
+    public Categoria() {
+    }
 
     public Categoria(String nome, String descricao) {
-        setNome(nome);
-        setDescricao(descricao);
+        this.nome = nome;
+        this.descricao = descricao;
         this.ativo = true;
     }
 
@@ -35,31 +44,12 @@ public class Categoria {
         return nome;
     }
 
-    public void setNome(String nome) {
-        this.nome = validarTextoObrigatorio(nome, "Nome da categoria não pode ser vazio.");
-    }
-
     public String getDescricao() {
         return descricao;
     }
 
-    public void setDescricao(String descricao) {
-        this.descricao = validarTextoObrigatorio(descricao, "Descrição da categoria não pode ser vazia.");
-    }
-
-    private String validarTextoObrigatorio(String valor, String mensagemErro) {
-        if (valor == null || valor.isBlank()) {
-            throw new IllegalArgumentException(mensagemErro);
-        }
-        return valor.trim();
-    }
-
     public boolean isAtiva() {
         return ativo;
-    }
-
-    public void setAtiva(boolean ativa) {
-        this.ativo = ativa;
     }
 
     public void desativar() {
