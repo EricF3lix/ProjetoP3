@@ -20,7 +20,12 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
 
     @Override
     public boolean cadastrarContrato(ContratoAluguel contrato) {
-        if (contrato == null || contrato.getItem() == null) {
+        if (contrato == null
+                || contrato.getCliente() == null
+                || contrato.getItem() == null
+                || contrato.getDataRetirada() == null || contrato.getDataRetirada().isBlank()
+                || contrato.getDataDevolucaoPrevista() == null || contrato.getDataDevolucaoPrevista().isBlank()
+                || contrato.getValorTotal() <= 0) {
             return false;
         }
 
@@ -48,6 +53,10 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
 
     @Override
     public boolean finalizarContrato(int id, String dataDevolucaoReal) {
+        if (dataDevolucaoReal == null || dataDevolucaoReal.isBlank()) {
+            return false;
+        }
+
         ContratoAluguel contrato = repositorio.buscarPorId(id);
 
         if (contrato == null || !contrato.estaAtivo()) {

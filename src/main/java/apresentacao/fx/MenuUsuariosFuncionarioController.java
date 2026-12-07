@@ -402,8 +402,13 @@ public class MenuUsuariosFuncionarioController extends MenuController {
 
         String nome = txtCadNome.getText() != null ? txtCadNome.getText().trim() : "";
         String email = txtCadEmail.getText() != null ? txtCadEmail.getText().trim() : "";
-        String cpf = txtCadCpf.getText() != null ? txtCadCpf.getText().trim() : "";
+        String cpf = txtCadCpf.getText() != null ? txtCadCpf.getText().replaceAll("\\D", "") : "";
         String senha = txtCadSenha.getText() != null ? txtCadSenha.getText().trim() : "";
+
+        if (nome.isBlank() || senha.isBlank() || !Usuario.emailValido(email) || !cpf.matches("\\d{11}")) {
+            notificarPopUpErro("Erro ao cadastrar usuário, verifique se os campos estão preenchidos corretamente (CPF com 11 dígitos e e-mail válido).");
+            return;
+        }
 
         Usuario novoUsuario = switch (tipoCadastroAtual) {
             case "Funcionário" -> new Funcionario(nome, email, cpf, senha);
@@ -413,20 +418,17 @@ public class MenuUsuariosFuncionarioController extends MenuController {
 
         try {
             if (sistema.cadastrarUsuario(novoUsuario)) {
-                lblCadMensagem.setText(tipoCadastroAtual + " cadastrado com sucesso! ID: " + novoUsuario.getId());
-                lblCadMensagem.setStyle("-fx-text-fill: green;");
+                notificarPopUp(tipoCadastroAtual + " cadastrado com sucesso! ID: " + novoUsuario.getId());
                 txtCadNome.clear();
                 txtCadEmail.clear();
                 txtCadCpf.clear();
                 txtCadSenha.clear();
                 carregarTabela();
             } else {
-                lblCadMensagem.setText("Não foi possível cadastrar o usuário.");
-                lblCadMensagem.setStyle(STYLE_TEXT_RED);
+                notificarPopUpErro("Erro ao cadastrar usuário, verifique se os campos estão preenchidos corretamente.");
             }
         } catch (RuntimeException e) {
-            lblCadMensagem.setText("Erro ao cadastrar usuário: " + e.getMessage());
-            lblCadMensagem.setStyle(STYLE_TEXT_RED);
+            notificarPopUpErro("Erro ao cadastrar usuário: " + e.getMessage());
         }
     }
 

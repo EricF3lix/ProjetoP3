@@ -152,6 +152,11 @@ public class MenuCategoriasController extends MenuController {
         String nome = txtNome.getText() != null ? txtNome.getText().trim() : "";
         String descricao = txtDescricao.getText() != null ? txtDescricao.getText().trim() : "";
 
+        if (nome.isBlank()) {
+            notificarPopUpErro("Erro ao cadastrar categoria, verifique se os campos estão preenchidos corretamente.");
+            return;
+        }
+
         Categoria categoria = new Categoria(nome, descricao);
 
         try {
@@ -161,7 +166,7 @@ public class MenuCategoriasController extends MenuController {
                 txtDescricao.clear();
                 listarCategorias();
             } else {
-                notificarPopUpErro("Não foi possível cadastrar a categoria.");
+                notificarPopUpErro("Erro ao cadastrar categoria, verifique se os campos estão preenchidos corretamente.");
             }
         } catch (RuntimeException e) {
             notificarPopUpErro("Erro ao cadastrar categoria: " + e.getMessage());
@@ -175,6 +180,11 @@ public class MenuCategoriasController extends MenuController {
         String nome = txtNome.getText() != null ? txtNome.getText().trim() : "";
         String descricao = txtDescricao.getText() != null ? txtDescricao.getText().trim() : "";
 
+        if (nome.isBlank()) {
+            notificarPopUpErro("Erro ao atualizar categoria, verifique se os campos estão preenchidos corretamente.");
+            return;
+        }
+
         try {
             boolean atualizou = false;
             atualizou |= sistema.atualizarCategoria("nome", nome, atual.getId());
@@ -183,7 +193,7 @@ public class MenuCategoriasController extends MenuController {
             if (atualizou) {
                 notificarPopUp("Categoria atualizada com sucesso!");
             } else {
-                notificarPopUp("Categoria não atualizada!");
+                notificarPopUpErro("Categoria não atualizada!");
             }
             btnAtualizar.setUserData(null);
             txtNome.clear();

@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import org.hibernate.annotations.Check;
 
 @Entity
 public class Multa {
@@ -23,6 +24,7 @@ public class Multa {
     private String descricao;
 
     @Column(nullable = false)
+    @Check(constraints = "valor >= 0")
     private double valor;
 
     @Column(nullable = false)
@@ -45,6 +47,10 @@ public class Multa {
 
     public int getId() {
         return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public int getIdContrato() {

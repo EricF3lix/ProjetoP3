@@ -282,11 +282,6 @@ public class MenuMultasController extends MenuController {
     @FXML
     private void registrarMulta() {
         int posContrato = cbContrato != null ? cbContrato.getSelectionModel().getSelectedIndex() : -1;
-        if (posContrato < 0 || posContrato >= listaContratosOpcoes.size()) {
-            notificarPopUpErro("Selecione um contrato válido.");
-            return;
-        }
-
         String descricaomulta = descricaoMulta != null ? descricaoMulta.getText().trim() : "";
         String txtvalor = valorMulta != null ? valorMulta.getText().trim() : "";
         String tipo = tipoMulta != null ? tipoMulta.getValue() : null;
@@ -295,7 +290,12 @@ public class MenuMultasController extends MenuController {
         try {
             valor = Double.parseDouble(txtvalor.replace(",", "."));
         } catch (NumberFormatException e) {
-            notificarPopUpErro("Valor inválido.");
+            valor = -1;
+        }
+
+        if (posContrato < 0 || posContrato >= listaContratosOpcoes.size()
+                || tipo == null || tipo.isBlank() || descricaomulta.isBlank() || valor <= 0) {
+            notificarPopUpErro("Erro ao cadastrar multa, verifique se os campos estão preenchidos corretamente.");
             return;
         }
 
@@ -309,7 +309,7 @@ public class MenuMultasController extends MenuController {
                 notificarPopUp("Multa cadastrada com sucesso! ID: " + multa.getId());
                 atualizarTabela();
             } else {
-                notificarPopUpErro("Erro ao cadastrar multa.");
+                notificarPopUpErro("Erro ao cadastrar multa, verifique se os campos estão preenchidos corretamente.");
             }
         } catch (RuntimeException e) {
             notificarPopUpErro("Erro ao cadastrar multa: " + e.getMessage());

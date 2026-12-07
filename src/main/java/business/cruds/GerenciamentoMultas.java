@@ -16,7 +16,11 @@ public class GerenciamentoMultas implements IGerenciamentoMultas {
 
     @Override
     public boolean registrarMulta(Multa multa) {
-        if (multa == null) {
+        if (multa == null
+                || multa.getIdContrato() <= 0
+                || multa.getTipo() == null || multa.getTipo().isBlank()
+                || multa.getValor() <= 0
+                || multa.getDataCriacao() == null || multa.getDataCriacao().isBlank()) {
             return false;
         }
         repositorio.adicionar(multa);

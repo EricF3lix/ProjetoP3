@@ -1,10 +1,10 @@
 package business.cruds;
 
+import java.util.List;
+
 import business.interfaces.IGerenciamentoItens;
 import entidades.Item;
 import repositories.IItemRepositorioDAO;
-
-import java.util.List;
 
 public class GerenciamentoItens implements IGerenciamentoItens {
 
@@ -16,6 +16,13 @@ public class GerenciamentoItens implements IGerenciamentoItens {
 
     @Override
     public boolean cadastrarItem(Item item) {
+        if (item == null
+                || item.getNome() == null || item.getNome().isBlank()
+                || item.getEstadoConservacao() == null || item.getEstadoConservacao().isBlank()
+                || item.getTaxaDiaria() <= 0
+                || item.getValorReposicao() < 0) {
+            return false;
+        }
         return repositorio.adicionar(item);
     }
 
@@ -37,6 +44,19 @@ public class GerenciamentoItens implements IGerenciamentoItens {
 
     @Override
     public boolean atualizarItem(String coluna, String valor, int id) {
+        if (coluna == null || coluna.isBlank() || valor == null || valor.isBlank()) {
+            return false;
+        }
+        if ("taxaDiaria".equals(coluna) || "valorReposicao".equals(coluna)) {
+            try {
+                double numero = Double.parseDouble(valor.replace(",", "."));
+                if ("taxaDiaria".equals(coluna) ? numero <= 0 : numero < 0) {
+                    return false;
+                }
+            } catch (NumberFormatException e) {
+                return false;
+            }
+        }
         return repositorio.atualizar(coluna, valor, id);
     }
 

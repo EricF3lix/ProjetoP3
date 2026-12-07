@@ -274,16 +274,17 @@ public class MenuContratosController extends MenuController {
         LocalDate dataInicio = dpDataInicio != null ? dpDataInicio.getValue() : null;
         LocalDate dataFinal = dpDataFinal != null ? dpDataFinal.getValue() : null;
 
-        Cliente cliente = posCliente >= 0 ? listaClientes.get(posCliente) : null;
-        Item item = posItem >= 0 ? listaItensDisponiveis.get(posItem) : null;
-        String inicioStr = dataInicio != null ? dataInicio.toString() : null;
-        String finalStr = dataFinal != null ? dataFinal.toString() : null;
+        if (posCliente < 0 || posItem < 0 || dataInicio == null || dataFinal == null || dataFinal.isBefore(dataInicio)) {
+            notificarPopUpErro("Erro ao registrar aluguel, verifique se cliente, item e datas estão preenchidos corretamente.");
+            return;
+        }
 
-        double valorTotal = (dataInicio != null && dataFinal != null && item != null)
-                ? ChronoUnit.DAYS.between(dataInicio, dataFinal) * item.getTaxaDiaria()
-                : 0.0;
+        Cliente cliente = listaClientes.get(posCliente);
+        Item item = listaItensDisponiveis.get(posItem);
+        long dias = Math.max(1, ChronoUnit.DAYS.between(dataInicio, dataFinal));
+        double valorTotal = dias * item.getTaxaDiaria();
 
-        ContratoAluguel aluguel = new ContratoAluguel(cliente, item, inicioStr, finalStr, valorTotal);
+        ContratoAluguel aluguel = new ContratoAluguel(cliente, item, dataInicio.toString(), dataFinal.toString(), valorTotal);
 
         try {
             if (sistema.cadastrarContrato(aluguel)) {
