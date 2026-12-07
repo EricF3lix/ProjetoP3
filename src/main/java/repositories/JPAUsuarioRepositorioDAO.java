@@ -17,8 +17,8 @@ public class JPAUsuarioRepositorioDAO implements IUsuarioRepositorioDAO {
     }
 
     @Override
-    public void adicionar(Usuario usuario) {
-        manipulaArquivo.escrever(usuario);
+    public boolean adicionar(Usuario usuario) {
+        return manipulaArquivo.escrever(usuario);
     }
 
     @Override
