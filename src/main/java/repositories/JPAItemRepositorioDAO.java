@@ -32,8 +32,7 @@ public class JPAItemRepositorioDAO implements IItemRepositorioDAO {
                 if (encontrado != null) {
                     lista.add(encontrado);
                 }
-            } catch (NumberFormatException ignored) {
-                // retorna lista vazia quando o ID não é numérico
+            } catch (NumberFormatException ignored) {//deixa vazio
             }
             return lista;
         }

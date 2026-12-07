@@ -21,12 +21,13 @@ public class FakeUsuarioRepositorio implements IUsuarioRepositorioDAO {
     private int chamadasDesativar = 0;
 
     @Override
-    public void adicionar(Usuario usuario) {
+    public boolean adicionar(Usuario usuario) {
         int id = usuario.getId() == 0 ? proximoId++ : usuario.getId();
         FakeContratoRepositorio.definirId(usuario, id);
         usuariosPorId.put(id, usuario);
         idsPorUsuario.put(usuario, id);
         ativoPorId.put(id, usuario.isAtivo());
+        return true;
     }
 
     public int idGerado(Usuario usuario) {

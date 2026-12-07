@@ -288,6 +288,7 @@ public class MenuItensController extends MenuController {
             if (sistema.cadastrarItem(item)) {
                 notificarPopUp("Item cadastrado com sucesso");
                 limparFormularioCadastro();
+                listarItens(event);
             } else {
                 notificarPopUpErro(ERRO_CAMPOS_ITEM);
             }

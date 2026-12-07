@@ -156,6 +156,7 @@ public class MenuFornecedoresController extends MenuController {
                 txtCNPJ.clear();
                 txtEmail.clear();
                 txtTelefone.clear();
+                listarFornecedores();
             } else {
                 notificarPopUpErro("Erro ao cadastrar fornecedor, verifique se os campos estão preenchidos corretamente!");
             }

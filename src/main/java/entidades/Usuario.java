@@ -104,7 +104,7 @@ public abstract class Usuario {
         return senha;
     }
     
-    public void getSenha(String senha) {
+    public void setSenha(String senha) {
         this.senha = senha;
     }
 }
