@@ -69,13 +69,13 @@
                         <Label style="-fx-text-fill: #6e6e73;" text="Perfil (selecione):" />
                         <ComboBox fx:id="cbPerfil" prefHeight="35.0" prefWidth="250.0" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px;" />
                         <Label style="-fx-text-fill: #6e6e73;" text="Nome (ex.: João Silva):" />
-                        <TextField fx:id="txtNome" promptText="Ex.: João Silva" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                        <TextField fx:id="txtNome" promptText="Nome do usuário" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                         <Label style="-fx-text-fill: #6e6e73;" text="E-mail (ex.: joao@email.com):" />
-                        <TextField fx:id="txtEmail" promptText="Ex.: joao@email.com" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                        <TextField fx:id="txtEmail" promptText="E-mail do usuário" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                         <Label style="-fx-text-fill: #6e6e73;" text="CPF (11 dígitos, ex.: 12345678901):" />
-                        <TextField fx:id="txtCpf" promptText="Ex.: 12345678901" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                        <TextField fx:id="txtCpf" promptText="CPF do usuário" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                         <Label style="-fx-text-fill: #6e6e73;" text="Senha (ex.: senha123):" />
-                        <PasswordField fx:id="txtSenha" promptText="Ex.: senha123" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                        <PasswordField fx:id="txtSenha" promptText="Senha do usuário" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                         <Pane prefHeight="8.0" />
                         <HBox spacing="10.0">
                            <children>
