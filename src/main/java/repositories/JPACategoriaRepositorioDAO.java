@@ -37,7 +37,7 @@ public class JPACategoriaRepositorioDAO implements ICategoriaRepositorioDAO {
                 if (encontrada != null) {
                     lista.add(encontrada);
                 }
-            } catch (NumberFormatException ignored) {
+            } catch (NumberFormatException ignored) {//deixa vazio
             }
             return lista;
         }

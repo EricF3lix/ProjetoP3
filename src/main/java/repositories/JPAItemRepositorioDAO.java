@@ -32,7 +32,7 @@ public class JPAItemRepositorioDAO implements IItemRepositorioDAO {
                 if (encontrado != null) {
                     lista.add(encontrado);
                 }
-            } catch (NumberFormatException ignored) {
+            } catch (NumberFormatException ignored) {//deixa vazio
             }
             return lista;
         }
