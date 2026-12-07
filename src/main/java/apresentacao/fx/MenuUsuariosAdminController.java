@@ -188,7 +188,7 @@ public class MenuUsuariosAdminController extends MenuController {
     }
 
     private boolean dadosUsuarioValidos(String nome, String email, String cpf, String senha) {
-        if (nome.isBlank() || senha.isBlank()) {
+        if (nome.isBlank() || !nome.matches("[A-Za-zÀ-ÿ ]+") || senha.isBlank()) {
             return false;
         }
         if (!Usuario.emailValido(email)) {
