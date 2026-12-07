@@ -95,39 +95,39 @@
                      </font>
                   </Label>
                   <Label style="-fx-text-fill: #6e6e73;" text="Nome do Item (ex.: Furadeira Bosch):" />
-                  <TextField fx:id="nomeItem" maxWidth="1.7976931348623157E308" promptText="Ex.: Furadeira Bosch" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                  <TextField fx:id="nomeItem" maxWidth="1.7976931348623157E308" promptText="Nome do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                   <Label style="-fx-text-fill: #6e6e73;" text="Descrição (ex.: Furadeira de impacto 750W):" />
-                  <TextField fx:id="descricaoItem" maxWidth="1.7976931348623157E308" promptText="Ex.: Furadeira de impacto 750W" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                  <TextField fx:id="descricaoItem" maxWidth="1.7976931348623157E308" promptText="Descrição do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                   <HBox maxWidth="1.7976931348623157E308" spacing="15.0">
                      <children>
                         <VBox HBox.hgrow="ALWAYS" spacing="8.0">
                            <children>
                               <Label style="-fx-text-fill: #6e6e73;" text="Taxa diária (ex.: 25,00):" />
-                              <TextField fx:id="taxaDiaria" maxWidth="1.7976931348623157E308" promptText="Ex.: 25,00" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                              <TextField fx:id="taxaDiaria" maxWidth="1.7976931348623157E308" promptText="Valor da taxa diária" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                            </children>
                         </VBox>
                         <VBox HBox.hgrow="ALWAYS" spacing="8.0">
                            <children>
                               <Label style="-fx-text-fill: #6e6e73;" text="Valor de reposição (ex.: 350,00):" />
-                              <TextField fx:id="valorReposicao" maxWidth="1.7976931348623157E308" promptText="Ex.: 350,00" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                              <TextField fx:id="valorReposicao" maxWidth="1.7976931348623157E308" promptText="Valor de reposição" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                            </children>
                         </VBox>
                      </children>
                   </HBox>
                   <Label style="-fx-text-fill: #6e6e73;" text="Estado (selecione uma opção):" />
-                  <ComboBox fx:id="estadoItem" maxWidth="1.7976931348623157E308" prefHeight="26.0" promptText="Selecione o estado do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                  <ComboBox fx:id="estadoItem" maxWidth="1.7976931348623157E308" prefHeight="26.0" promptText="Estado do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                   <HBox maxWidth="1.7976931348623157E308" spacing="15.0">
                      <children>
                         <VBox HBox.hgrow="ALWAYS" spacing="8.0">
                            <children>
                               <Label style="-fx-text-fill: #6e6e73;" text="Fornecedor (selecione):" />
-                              <ComboBox fx:id="fornecedoresItem" maxWidth="1.7976931348623157E308" prefHeight="26.0" promptText="Selecione o fornecedor" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                              <ComboBox fx:id="fornecedoresItem" maxWidth="1.7976931348623157E308" prefHeight="26.0" promptText="Fornecedor do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                            </children>
                         </VBox>
                         <VBox HBox.hgrow="ALWAYS" spacing="8.0">
                            <children>
                               <Label style="-fx-text-fill: #6e6e73;" text="Categoria (selecione):" />
-                              <ComboBox fx:id="categoriaItem" maxWidth="1.7976931348623157E308" prefHeight="26.0" promptText="Selecione a categoria" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                              <ComboBox fx:id="categoriaItem" maxWidth="1.7976931348623157E308" prefHeight="26.0" promptText="Categoria do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                            </children>
                         </VBox>
                      </children>
@@ -146,39 +146,39 @@
                      </font>
                   </Label>
                   <Label style="-fx-text-fill: #6e6e73;" text="Nome do Item (ex.: Furadeira Bosch):" />
-                  <TextField fx:id="nomeItem1" maxWidth="1.7976931348623157E308" promptText="Ex.: Furadeira Bosch" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                  <TextField fx:id="nomeItem1" maxWidth="1.7976931348623157E308" promptText="Nome do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                   <Label style="-fx-text-fill: #6e6e73;" text="Descrição (ex.: Furadeira de impacto 750W):" />
-                  <TextField fx:id="descricaoItem1" maxWidth="1.7976931348623157E308" promptText="Ex.: Furadeira de impacto 750W" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                  <TextField fx:id="descricaoItem1" maxWidth="1.7976931348623157E308" promptText="Descrição do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                   <HBox maxWidth="1.7976931348623157E308" spacing="15.0">
                      <children>
                         <VBox HBox.hgrow="ALWAYS" spacing="8.0">
                            <children>
                               <Label style="-fx-text-fill: #6e6e73;" text="Taxa diária (ex.: 25,00):" />
-                              <TextField fx:id="taxaDiaria1" maxWidth="1.7976931348623157E308" promptText="Ex.: 25,00" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                              <TextField fx:id="taxaDiaria1" maxWidth="1.7976931348623157E308" promptText="Valor da taxa diária" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                            </children>
                         </VBox>
                         <VBox HBox.hgrow="ALWAYS" spacing="8.0">
                            <children>
                               <Label style="-fx-text-fill: #6e6e73;" text="Valor de reposição (ex.: 350,00):" />
-                              <TextField fx:id="valorReposicao1" maxWidth="1.7976931348623157E308" promptText="Ex.: 350,00" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                              <TextField fx:id="valorReposicao1" maxWidth="1.7976931348623157E308" promptText="Valor de reposição" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                            </children>
                         </VBox>
                      </children>
                   </HBox>
                   <Label style="-fx-text-fill: #6e6e73;" text="Estado (selecione uma opção):" />
-                  <ComboBox fx:id="estadoItem1" maxWidth="1.7976931348623157E308" prefHeight="26.0" promptText="Selecione o estado do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                  <ComboBox fx:id="estadoItem1" maxWidth="1.7976931348623157E308" prefHeight="26.0" promptText="Estado do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                   <HBox maxWidth="1.7976931348623157E308" spacing="15.0">
                      <children>
                         <VBox HBox.hgrow="ALWAYS" spacing="8.0">
                            <children>
                               <Label style="-fx-text-fill: #6e6e73;" text="Fornecedor (selecione):" />
-                              <ComboBox fx:id="fornecedoresItem1" maxWidth="1.7976931348623157E308" prefHeight="26.0" promptText="Selecione o fornecedor" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                              <ComboBox fx:id="fornecedoresItem1" maxWidth="1.7976931348623157E308" prefHeight="26.0" promptText="Fornecedor do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                            </children>
                         </VBox>
                         <VBox HBox.hgrow="ALWAYS" spacing="8.0">
                            <children>
                               <Label style="-fx-text-fill: #6e6e73;" text="Categoria (selecione):" />
-                              <ComboBox fx:id="categoriaItem1" maxWidth="1.7976931348623157E308" prefHeight="26.0" promptText="Selecione a categoria" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                              <ComboBox fx:id="categoriaItem1" maxWidth="1.7976931348623157E308" prefHeight="26.0" promptText="Categoria do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                            </children>
                         </VBox>
                      </children>
