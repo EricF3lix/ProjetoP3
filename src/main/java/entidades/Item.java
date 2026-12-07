@@ -7,7 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import org.hibernate.annotations.Check;
 
 @SuppressWarnings("java:S107")
 @Entity
@@ -23,11 +23,13 @@ public class Item {
     private String descricao;
 
     @Column(nullable = false)
+    @Check(constraints = "taxa_diaria >= 0")
     private double taxaDiaria;
 
     private String estadoConservacao;
 
     @Column(nullable = false)
+    @Check(constraints = "valor_reposicao >= 0")
     private double valorReposicao;
 
     @ManyToOne
@@ -66,6 +68,10 @@ public class Item {
 
     public int getId() {
         return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     @Override

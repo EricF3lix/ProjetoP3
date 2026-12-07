@@ -8,7 +8,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
-import jakarta.persistence.Table;
+import org.hibernate.annotations.Check;
 
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
@@ -20,15 +20,19 @@ public abstract class Usuario {
     private int id;
 
     @Column(nullable = false)
+    @Check(constraints = "length(trim(nome)) > 0")
     private String nome;
 
     @Column(nullable = false, unique = true)
+    @Check(constraints = "cpf ~ '^[0-9]{11}$'")
     private String cpf;
 
     @Column(nullable = false, unique = true)
+    @Check(constraints = "email ~ '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'")
     private String email;
 
     @Column(nullable = false)
+    @Check(constraints = "length(trim(senha)) > 0")
     private String senha;
 
     @Column(nullable = false)
@@ -49,6 +53,10 @@ public abstract class Usuario {
 
     public int getId() {
         return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public boolean isAtivo() {
@@ -76,18 +84,25 @@ public abstract class Usuario {
         return email;
     }
 
+    public static boolean emailValido(String email) {
+        if (email == null || email.isBlank()) {
+            return false;
+        }
+        int arroba = email.indexOf('@');
+        int ultimoPonto = email.lastIndexOf('.');
+        return arroba > 0
+                && arroba == email.lastIndexOf('@')
+                && ultimoPonto > arroba + 1
+                && ultimoPonto < email.length() - 1
+                && email.chars().noneMatch(Character::isWhitespace);
+    }
+
     public void setEmail(String email) {
         if (email == null || email.isBlank()) {
             throw new IllegalArgumentException("E-mail não pode ser vazio.");
         }
         String limpo = email.trim();
-        int arroba = limpo.indexOf('@');
-        int ultimoPonto = limpo.lastIndexOf('.');
-        if (arroba <= 0
-                || arroba != limpo.lastIndexOf('@')
-                || ultimoPonto <= arroba + 1
-                || ultimoPonto >= limpo.length() - 1
-                || limpo.indexOf(' ') >= 0) {
+        if (!emailValido(limpo)) {
             throw new IllegalArgumentException("Formato de e-mail inválido.");
         }
         this.email = limpo;
@@ -95,10 +110,6 @@ public abstract class Usuario {
 
     public String getCpf() {
         return cpf;
-    }
-
-    public String getEmail() {
-        return email;
     }
 
     public String getSenha() {

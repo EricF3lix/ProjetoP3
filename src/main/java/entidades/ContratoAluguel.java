@@ -8,7 +8,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import org.hibernate.annotations.Check;
 
 @Entity
 public class ContratoAluguel {
@@ -34,6 +34,7 @@ public class ContratoAluguel {
     private String dataDevolucaoReal;
 
     @Column(nullable = false)
+    @Check(constraints = "valor_total >= 0")
     private double valorTotal;
 
     @Column(nullable = false)
@@ -43,6 +44,7 @@ public class ContratoAluguel {
     private boolean ativo;
 
     @Column(nullable = false)
+    @Check(constraints = "valor_multa >= 0")
     private double valorMulta;
 
     @Column(nullable = false)
@@ -66,6 +68,10 @@ public class ContratoAluguel {
 
     public int getId() {
         return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public Cliente getCliente() {
