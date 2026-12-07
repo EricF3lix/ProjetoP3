@@ -104,6 +104,13 @@ public class MenuFornecedoresController extends MenuController {
         dadosFornecedor.setManaged(false);
     }
 
+    private void limparCamposFormulario() {
+        txtNome.clear();
+        txtCNPJ.clear();
+        txtEmail.clear();
+        txtTelefone.clear();
+    }
+
     @FXML private void trocaCadastro() {
         tiraTabela();
 
@@ -115,10 +122,7 @@ public class MenuFornecedoresController extends MenuController {
         btnAtualizar.setVisible(false);
         btnAtualizar.setManaged(false);
 
-        txtNome.clear();
-        txtCNPJ.clear();
-        txtEmail.clear();
-        txtTelefone.clear();
+        limparCamposFormulario();
     }
 
     @FXML private void trocaAtualizar() {
@@ -152,12 +156,9 @@ public class MenuFornecedoresController extends MenuController {
         try {
             if (sistema.cadastrarFornecedor(fornecedor)) {
                 notificarPopUp("Fornecedor cadastrado com sucesso!");
-                txtNome.clear();
-                txtCNPJ.clear();
-                txtEmail.clear();
-                txtTelefone.clear();
+                limparCamposFormulario();
             } else {
-                notificarPopUpErro("Fornecedor já cadastrado!");
+                notificarPopUpErro("Erro ao cadastrar fornecedor, verifique se os campos estão preenchidos corretamente.");
             }
         } catch (RuntimeException e) {
             notificarPopUpErro("Erro ao cadastrar fornecedor: " + e.getMessage());
@@ -200,18 +201,16 @@ public class MenuFornecedoresController extends MenuController {
 
         int id = atual.getId();
         Fornecedor editado = new Fornecedor(nome, cnpj, email, telefone);
+        editado.setId(id);
 
         try {
             if (sistema.atualizarFornecedor(editado)) {
                 notificarPopUp("Fornecedor atualizado com sucesso.");
                 btnAtualizar.setUserData(null);
-                txtNome.clear();
-                txtCNPJ.clear();
-                txtEmail.clear();
-                txtTelefone.clear();
+                limparCamposFormulario();
                 mostraFornecedor(id);
             } else {
-                notificarPopUpErro("Erro ao atualizar fornecedor.");
+                notificarPopUpErro("Erro ao atualizar fornecedor, verifique se os campos estão preenchidos corretamente.");
             }
         } catch (RuntimeException e) {
             notificarPopUpErro("Erro ao atualizar fornecedor: " + e.getMessage());
