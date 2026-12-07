@@ -64,7 +64,8 @@ public class GerenciamentoUsuarios implements IGerenciamentoUsuarios {
 
         return repositorio.atualizar("nome", nome, id)
                 && repositorio.atualizar("email", email, id)
-                && repositorio.atualizar("senha", senha, id);
+                && repositorio.atualizar("senha", senha, id)
+                && repositorio.atualizar("ativo", true, id);
     }
 
     @Override
