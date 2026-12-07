@@ -66,16 +66,16 @@
                      </padding>
                      <children>
                         <Label fx:id="tituloUsuario" style="-fx-font-family: -apple-system, 'SF Pro Display', 'Segoe UI', sans-serif; -fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #1d1d1f;" text="Cadastrar Usuário" />
-                        <Label style="-fx-text-fill: #6e6e73;" text="Perfil:" />
+                        <Label style="-fx-text-fill: #6e6e73;" text="Perfil (selecione):" />
                         <ComboBox fx:id="cbPerfil" prefHeight="35.0" prefWidth="250.0" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px;" />
-                        <Label style="-fx-text-fill: #6e6e73;" text="Nome:" />
-                        <TextField fx:id="txtNome" promptText="Nome completo" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
-                        <Label style="-fx-text-fill: #6e6e73;" text="E-mail:" />
-                        <TextField fx:id="txtEmail" promptText="E-mail" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
-                        <Label style="-fx-text-fill: #6e6e73;" text="CPF:" />
-                        <TextField fx:id="txtCpf" promptText="CPF" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
-                        <Label style="-fx-text-fill: #6e6e73;" text="Senha:" />
-                        <PasswordField fx:id="txtSenha" promptText="Senha" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                        <Label style="-fx-text-fill: #6e6e73;" text="Nome (ex.: João Silva):" />
+                        <TextField fx:id="txtNome" promptText="Ex.: João Silva" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                        <Label style="-fx-text-fill: #6e6e73;" text="E-mail (ex.: joao@email.com):" />
+                        <TextField fx:id="txtEmail" promptText="Ex.: joao@email.com" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                        <Label style="-fx-text-fill: #6e6e73;" text="CPF (11 dígitos, ex.: 12345678901):" />
+                        <TextField fx:id="txtCpf" promptText="Ex.: 12345678901" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                        <Label style="-fx-text-fill: #6e6e73;" text="Senha (ex.: senha123):" />
+                        <PasswordField fx:id="txtSenha" promptText="Ex.: senha123" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                         <Pane prefHeight="8.0" />
                         <HBox spacing="10.0">
                            <children>

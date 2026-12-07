@@ -56,11 +56,11 @@
                <children>
                   <Label fx:id="tituloCategoria" style="-fx-font-family: -apple-system, 'SF Pro Display', 'Segoe UI', sans-serif; -fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #1d1d1f;" text="Cadastrar Categoria" />
 
-                  <Label style="-fx-text-fill: #6e6e73;" text="Nome:" />
-                  <TextField fx:id="txtNome" promptText="Nome da categoria" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                  <Label style="-fx-text-fill: #6e6e73;" text="Nome (ex.: Ferramentas Elétricas):" />
+                  <TextField fx:id="txtNome" promptText="Ex.: Ferramentas Elétricas" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
 
-                  <Label style="-fx-text-fill: #6e6e73;" text="Descrição:" />
-                  <TextField fx:id="txtDescricao" promptText="Descrição da categoria" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                  <Label style="-fx-text-fill: #6e6e73;" text="Descrição (ex.: Furadeiras, serras e lixadeiras):" />
+                  <TextField fx:id="txtDescricao" promptText="Ex.: Furadeiras, serras e lixadeiras" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
 
                   <Button fx:id="btnAtualizar" mnemonicParsing="false" onAction="#atualizarCategoria" style="-fx-background-color: #007AFF; -fx-text-fill: white; -fx-background-radius: 8px; -fx-font-weight: bold; -fx-padding: 8 20 8 20; -fx-cursor: hand;" text="Atualizar Categoria" />
                   <Button fx:id="btnCadastrar" mnemonicParsing="false" onAction="#cadastrarCategoria" style="-fx-background-color: #007AFF; -fx-text-fill: white; -fx-background-radius: 8px; -fx-font-weight: bold; -fx-padding: 8 20 8 20; -fx-cursor: hand;" text="Cadastrar Categoria" />

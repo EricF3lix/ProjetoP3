@@ -146,7 +146,7 @@ public class MenuUsuariosAdminController extends MenuController {
         txtCpf.clear();
         txtCpf.setDisable(false);
         txtSenha.clear();
-        txtSenha.setPromptText("Senha");
+        txtSenha.setPromptText("Ex.: senha123");
     }
 
     @FXML
@@ -187,13 +187,28 @@ public class MenuUsuariosAdminController extends MenuController {
         txtSenha.setPromptText("Nova senha (opcional)");
     }
 
+    private boolean dadosUsuarioValidos(String nome, String email, String cpf, String senha) {
+        if (nome.isBlank() || senha.isBlank()) {
+            return false;
+        }
+        if (!email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+            return false;
+        }
+        return cpf.matches("\\d{11}");
+    }
+
     @FXML
     private void cadastrarUsuario() {
         String perfil = cbPerfil.getValue();
         String nome = txtNome.getText() != null ? txtNome.getText().trim() : "";
         String email = txtEmail.getText() != null ? txtEmail.getText().trim() : "";
-        String cpf = txtCpf.getText() != null ? txtCpf.getText().trim() : "";
+        String cpf = txtCpf.getText() != null ? txtCpf.getText().replaceAll("\\D", "") : "";
         String senha = txtSenha.getText() != null ? txtSenha.getText().trim() : "";
+
+        if (!dadosUsuarioValidos(nome, email, cpf, senha)) {
+            notificarPopUpErro("Erro ao cadastrar usuário, verifique se os campos estão preenchidos corretamente (CPF com 11 dígitos e e-mail válido).");
+            return;
+        }
 
         Usuario usuario = criarUsuarioPorPerfil(perfil, nome, email, cpf, senha);
 
@@ -203,7 +218,7 @@ public class MenuUsuariosAdminController extends MenuController {
                 limparFormulario();
                 listarUsuarios();
             } else {
-                notificarPopUpErro("Não foi possível cadastrar o usuário.");
+                notificarPopUpErro("Erro ao cadastrar usuário, verifique se os campos estão preenchidos corretamente.");
             }
         } catch (RuntimeException e) {
             notificarPopUpErro("Erro ao cadastrar usuário: " + e.getMessage());
@@ -286,6 +301,11 @@ public class MenuUsuariosAdminController extends MenuController {
         String email = txtEmail.getText() != null ? txtEmail.getText().trim() : "";
         String senhaDigitada = txtSenha.getText() != null ? txtSenha.getText().trim() : "";
         String senha = senhaDigitada.isEmpty() ? atual.getSenha() : senhaDigitada;
+
+        if (!dadosUsuarioValidos(nome, email, atual.getCpf(), senha)) {
+            notificarPopUpErro("Erro ao atualizar usuário, verifique se os campos estão preenchidos corretamente.");
+            return;
+        }
 
         int id = atual.getId();
 
