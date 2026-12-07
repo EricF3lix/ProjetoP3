@@ -84,18 +84,25 @@ public abstract class Usuario {
         return email;
     }
 
+    public static boolean emailValido(String email) {
+        if (email == null || email.isBlank()) {
+            return false;
+        }
+        int arroba = email.indexOf('@');
+        int ultimoPonto = email.lastIndexOf('.');
+        return arroba > 0
+                && arroba == email.lastIndexOf('@')
+                && ultimoPonto > arroba + 1
+                && ultimoPonto < email.length() - 1
+                && email.chars().noneMatch(Character::isWhitespace);
+    }
+
     public void setEmail(String email) {
         if (email == null || email.isBlank()) {
             throw new IllegalArgumentException("E-mail não pode ser vazio.");
         }
         String limpo = email.trim();
-        int arroba = limpo.indexOf('@');
-        int ultimoPonto = limpo.lastIndexOf('.');
-        if (arroba <= 0
-                || arroba != limpo.lastIndexOf('@')
-                || ultimoPonto <= arroba + 1
-                || ultimoPonto >= limpo.length() - 1
-                || limpo.indexOf(' ') >= 0) {
+        if (!emailValido(limpo)) {
             throw new IllegalArgumentException("Formato de e-mail inválido.");
         }
         this.email = limpo;
