@@ -19,7 +19,7 @@ public class Item {
     private int id;
 
     @Column(nullable = false)
-    @Check(constraints = "nome !~ '^[0-9]+$'")
+    @Check(constraints = "length(trim(nome)) > 0 AND nome !~ '^[0-9]+$' AND nome ~ '^[A-Za-zÀ-ÿ0-9 ]+$'")
     private String nome;
 
     @Check(constraints = "descricao !~ '^[0-9]+$'")
