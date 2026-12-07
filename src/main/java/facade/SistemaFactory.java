@@ -24,7 +24,7 @@ import repositories.JPAUsuarioRepositorioDAO;
 
 public final class SistemaFactory {
 
-    private static final String EMAIL_ADMIN_PADRAO = "jacksonmepassaporfavor@loja.com";
+    private static final String EMAIL_ADMIN_PADRAO = "adm@loja.com";
 
     private SistemaFactory() {
     }
@@ -65,10 +65,10 @@ public final class SistemaFactory {
         }
         if (sistema.buscarUsuarioPorEmail(EMAIL_ADMIN_PADRAO) == null) {
             Administrador admin = new Administrador(
-                    "Jackson-Raniel",
+                    "Administrador",
                     EMAIL_ADMIN_PADRAO,
                     "000.000.000-00",
-                    "obrigadojackson");
+                    "123");
             sistema.cadastrarUsuario(admin);
         }
     }
