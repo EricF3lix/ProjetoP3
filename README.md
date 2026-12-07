@@ -117,7 +117,7 @@ Antes de iniciar, certifique-se de ter instalado em sua máquina:
 1. Clone o repositório:
 
    ```bash
-   git clone [URL_DO_REPOSITORIO]
+   git clone "https://github.com/EricF3lix/ProjetoP3.git"
    cd Loja-que-aluga-de-tudo
    ```
 
