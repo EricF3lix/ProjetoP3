@@ -302,8 +302,9 @@ public class MenuUsuariosAdminController extends MenuController {
         String email = txtEmail.getText() != null ? txtEmail.getText().trim() : "";
         String senhaDigitada = txtSenha.getText() != null ? txtSenha.getText().trim() : "";
         String senha = senhaDigitada.isEmpty() ? atual.getSenha() : senhaDigitada;
-
-        if (!dadosUsuarioValidos(nome, email, atual.getCpf(), senha)) {
+        String cpf = atual.getCpf().replaceAll("\\D", "");
+        
+        if (!dadosUsuarioValidos(nome, email, cpf , senha)) {
             notificarPopUpErro("Erro ao atualizar usuário, verifique se os campos estão preenchidos corretamente.");
             return;
         }
