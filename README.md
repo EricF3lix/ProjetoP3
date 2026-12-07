@@ -83,7 +83,7 @@ src/
 | Persistência / ORM | Jakarta Persistence (JPA) / Hibernate |
 | Banco de Dados | PostgreSQL 18.7 |
 | Geração de Relatórios | lowagie e exportação em CSV |
-| Testes Automatizados | JUnit 5 (Jupiter) |
+| Testes Automatizados | JUnit 5 |
 | Gerenciador de Dependências | Maven |
 
 ## Pré-requisitos
