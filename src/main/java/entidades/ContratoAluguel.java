@@ -34,7 +34,7 @@ public class ContratoAluguel {
     private String dataDevolucaoReal;
 
     @Column(nullable = false)
-    @Check(constraints = "valor_total >= 0")
+    @Check(constraints = "valorTotal >= 0")
     private double valorTotal;
 
     @Column(nullable = false)
@@ -44,7 +44,7 @@ public class ContratoAluguel {
     private boolean ativo;
 
     @Column(nullable = false)
-    @Check(constraints = "valor_multa >= 0")
+    @Check(constraints = "valorMulta >= 0")
     private double valorMulta;
 
     @Column(nullable = false)
