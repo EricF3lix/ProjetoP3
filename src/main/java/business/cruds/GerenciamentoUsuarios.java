@@ -22,7 +22,7 @@ public class GerenciamentoUsuarios implements IGerenciamentoUsuarios {
         if (nome == null || nome.isBlank() || senha == null || senha.isBlank()) {
             return false;
         }
-        return email != null && email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+        return Usuario.emailValido(email);
     }
 
     @Override
