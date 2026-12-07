@@ -19,18 +19,20 @@ public class Item {
     private int id;
 
     @Column(nullable = false)
+    @Check(constraints = "nome !~ '^[0-9]+$'")
     private String nome;
 
+    @Check(constraints = "descricao !~ '^[0-9]+$'")
     private String descricao;
 
     @Column(nullable = false)
-    @Check(constraints = "taxaDiaria >= 0")
+    @Check(constraints = "taxaDiaria >= 0 AND taxaDiaria::text ~ '^[0-9]+(\\.[0-9]+)?$'")
     private double taxaDiaria;
 
     private String estadoConservacao;
 
     @Column(nullable = false)
-    @Check(constraints = "valorReposicao >= 0")
+    @Check(constraints = "valorReposicao >= 0 AND valorReposicao::text ~ '^[0-9]+(\\.[0-9]+)?$'")
     private double valorReposicao;
 
     @ManyToOne
