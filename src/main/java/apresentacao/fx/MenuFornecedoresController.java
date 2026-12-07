@@ -19,10 +19,6 @@ public class MenuFornecedoresController extends MenuController {
 
     private static final String ID = "Digite o ID do fornecedor: ";
     private static final String NAO_ENCONTRADO = "Fornecedor não encontrado.";
-    private static final String ERRO_CAMPOS =
-            "Erro ao cadastrar fornecedor, verifique se os campos estão preenchidos corretamente.";
-    private static final String ERRO_ATUALIZAR_CAMPOS =
-            "Erro ao atualizar fornecedor, verifique se os campos estão preenchidos corretamente.";
 
     @FXML private TableView<Fornecedor> tabela;
     @FXML private ComboBox<String> filtro;
@@ -108,21 +104,6 @@ public class MenuFornecedoresController extends MenuController {
         dadosFornecedor.setManaged(false);
     }
 
-    private void limparCamposFormulario() {
-        txtNome.clear();
-        txtCNPJ.clear();
-        txtEmail.clear();
-        txtTelefone.clear();
-    }
-
-    private boolean camposValidos(String nome, String cnpj, String email, String telefone) {
-        boolean nomeOk = !nome.isBlank();
-        boolean cnpjOk = cnpj.matches("\\d{14}");
-        boolean emailOk = email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
-        boolean telefoneOk = telefone.isEmpty() || telefone.matches("\\d{10,11}");
-        return nomeOk && cnpjOk && emailOk && telefoneOk;
-    }
-
     @FXML private void trocaCadastro() {
         tiraTabela();
 
@@ -134,7 +115,10 @@ public class MenuFornecedoresController extends MenuController {
         btnAtualizar.setVisible(false);
         btnAtualizar.setManaged(false);
 
-        limparCamposFormulario();
+        txtNome.clear();
+        txtCNPJ.clear();
+        txtEmail.clear();
+        txtTelefone.clear();
     }
 
     @FXML private void trocaAtualizar() {
@@ -163,22 +147,20 @@ public class MenuFornecedoresController extends MenuController {
         String emailFornecedor = txtEmail.getText().trim();
         String telefoneFornecedor = txtTelefone.getText().trim();
 
-        if (!camposValidos(nomeFornecedor, cnpjFornecedor, emailFornecedor, telefoneFornecedor)) {
-            notificarPopUpErro(ERRO_CAMPOS);
-            return;
-        }
-
         Fornecedor fornecedor = new Fornecedor(nomeFornecedor, cnpjFornecedor, emailFornecedor, telefoneFornecedor);
 
         try {
             if (sistema.cadastrarFornecedor(fornecedor)) {
                 notificarPopUp("Fornecedor cadastrado com sucesso!");
-                limparCamposFormulario();
+                txtNome.clear();
+                txtCNPJ.clear();
+                txtEmail.clear();
+                txtTelefone.clear();
             } else {
-                notificarPopUpErro(ERRO_CAMPOS);
+                notificarPopUpErro("Erro ao cadastrar fornecedor, verifique se os campos estão preenchidos corretamente!");
             }
         } catch (RuntimeException e) {
-            notificarPopUpErro(ERRO_CAMPOS);
+            notificarPopUpErro("Erro ao cadastrar fornecedor: " + e.getMessage());
         }
     }
 
@@ -216,26 +198,24 @@ public class MenuFornecedoresController extends MenuController {
         String email = txtEmail.getText().trim();
         String telefone = txtTelefone.getText().trim();
 
-        if (!camposValidos(nome, cnpj, email, telefone)) {
-            notificarPopUpErro(ERRO_ATUALIZAR_CAMPOS);
-            return;
-        }
-
         int id = atual.getId();
         Fornecedor editado = new Fornecedor(nome, cnpj, email, telefone);
         editado.setId(id);
-
+        
         try {
             if (sistema.atualizarFornecedor(editado)) {
                 notificarPopUp("Fornecedor atualizado com sucesso.");
                 btnAtualizar.setUserData(null);
-                limparCamposFormulario();
+                txtNome.clear();
+                txtCNPJ.clear();
+                txtEmail.clear();
+                txtTelefone.clear();
                 mostraFornecedor(id);
             } else {
-                notificarPopUpErro(ERRO_ATUALIZAR_CAMPOS);
+                notificarPopUpErro("Erro ao atualizar fornecedor, verifique se os campos estão escritos corretamente.");
             }
         } catch (RuntimeException e) {
-            notificarPopUpErro(ERRO_ATUALIZAR_CAMPOS);
+            notificarPopUpErro("Erro ao atualizar fornecedor: " + e.getMessage());
         }
     }
 

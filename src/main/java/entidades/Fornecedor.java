@@ -17,18 +17,18 @@ public class Fornecedor {
     private int id;
 
     @Column(nullable = false)
-    @Check(constraints = "length(trim(razao_social)) > 0")
+    @Check(constraints = "razaosocial !~ '^[0-9]+$'")
     private String razaoSocial;
 
     @Column(nullable = false, unique = true)
-    @Check(constraints = "cnpj ~ '^[0-9]{14}$'")
+    @Check(constraints = "cnpj ~ '^\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}$'")
     private String cnpj;
 
     @Column(nullable = false, unique = true)
-    @Check(constraints = "email ~ '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'")
+    @Check(constraints = "email ~ '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$'")
     private String email;
 
-    @Check(constraints = "telefone IS NULL OR telefone = '' OR telefone ~ '^[0-9]{10,11}$'")
+    @Check(constraints = "telefone ~ '^\\(?\\d{2}\\)?\\s?9\\d{4}-?\\d{4}$'")
     private String telefone;
 
     @Column(nullable = false)
