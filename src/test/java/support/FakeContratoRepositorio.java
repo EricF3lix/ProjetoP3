@@ -27,7 +27,20 @@ public class FakeContratoRepositorio implements IContratoRepositorioDAO {
 
     @Override
     public boolean ClientePossuiMulta(int idCliente) {
-        return clientePossuiMulta;
+        // mantém o "stub" para testes que forçam a multa via setClientePossuiMulta(true)
+        if (clientePossuiMulta) {
+            return true;
+        }
+        // agora de verdade: percorre os contratos do cliente
+        for (ContratoAluguel c : contratos) {
+            if (c.getCliente() != null
+                    && c.getCliente().getId() == idCliente
+                    && c.possuiMulta()
+                    && !c.isMultaPaga()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

@@ -3,6 +3,7 @@ package repositories;
 import java.util.List;
 
 import entidades.ContratoAluguel;
+import entidades.Item;
 import entidades.Multa;
 
 public class JPAContratoRepositorioDAO implements IContratoRepositorioDAO {
@@ -70,6 +71,13 @@ public class JPAContratoRepositorioDAO implements IContratoRepositorioDAO {
 
     @Override
     public void atualizar(String coluna, Object valor, int id) {
+        if ("item.status".equals(coluna)) {
+            ContratoAluguel c = buscarPorId(id);
+            if (c != null && c.getItem() != null) {
+                manipulaArquivo.atualizar(Item.class, "status", valor, c.getItem().getId());
+            }
+            return;
+        }
         manipulaArquivo.atualizar(ContratoAluguel.class, coluna, valor, id);
     }
 }
