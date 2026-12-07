@@ -19,7 +19,7 @@ public class GerenciamentoUsuarios implements IGerenciamentoUsuarios {
     }
 
     private boolean dadosBasicosValidos(String nome, String email, String senha) {
-        if (nome == null || nome.isBlank() || senha == null || senha.isBlank()) {
+        if (nome == null || nome.isBlank() || !nome.trim().matches("[A-Za-zÀ-ÿ ]+") || senha == null || senha.isBlank()) {
             return false;
         }
         return Usuario.emailValido(email);
@@ -39,8 +39,7 @@ public class GerenciamentoUsuarios implements IGerenciamentoUsuarios {
         if (repositorio.buscarPorEmail(usuario.getEmail()) != null) {
             return false;
         }
-        repositorio.adicionar(usuario);
-        return true;
+        return repositorio.adicionar(usuario);
     }
 
     @Override

@@ -85,6 +85,7 @@ public class JPAGenericDAO {
 			et.commit();
 			return linhasAfetadas > 0;
 		} catch (RuntimeException e) {
+			e.printStackTrace();
 			if (et.isActive()) {
 				et.rollback();
 			}
@@ -122,6 +123,7 @@ public class JPAGenericDAO {
 			et.commit();
 			return true;
 		} catch (RuntimeException e) {
+			e.printStackTrace();
 			if (et.isActive()) {
 				et.rollback();
 			}
