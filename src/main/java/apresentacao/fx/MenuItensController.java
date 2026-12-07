@@ -280,7 +280,13 @@ public class MenuItensController extends MenuController {
         }
 
         Categoria categoria = resolverCategoria(categoriaNome);
+        if (categoria == null){
+            notificarPopUpErro(ERRO_CAMPOS_ITEM);
+            return;}
         Fornecedor fornecedor = resolverFornecedor(fornecedortxt);
+        if (fornecedor == null){
+            notificarPopUpErro(ERRO_CAMPOS_ITEM);
+            return;}
 
         Item item = new Item(nomeitem, descricaoitem, taxa, estado, valor, categoria, fornecedor);
 
