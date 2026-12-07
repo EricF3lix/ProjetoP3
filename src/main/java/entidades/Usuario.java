@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.Check;
 
 @Entity
 @Table(name = "usuario")
@@ -21,15 +22,19 @@ public abstract class Usuario {
     private int id;
 
     @Column(nullable = false)
+    @Check(constraints = "length(trim(nome)) > 0")
     private String nome;
 
     @Column(nullable = false, unique = true)
+    @Check(constraints = "cpf ~ '^[0-9]{11}$'")
     private String cpf;
 
     @Column(nullable = false, unique = true)
+    @Check(constraints = "email ~ '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'")
     private String email;
 
     @Column(nullable = false)
+    @Check(constraints = "length(trim(senha)) > 0")
     private String senha;
 
     @Column(nullable = false)

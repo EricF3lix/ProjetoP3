@@ -34,6 +34,10 @@ public class MenuItensController extends MenuController {
     private static final String ESTILO_BADGE_INDISPONIVEL =
             "-fx-background-color: #f8d7da; -fx-text-fill: #721c24; " + ESTILO_BADGE_COMUM;
     private static final String FILTRO_TODOS = "Todos";
+    private static final String ERRO_CAMPOS_ITEM =
+            "Erro ao cadastrar item, verifique se os campos estão preenchidos corretamente.";
+    private static final String ERRO_ATUALIZAR_CAMPOS_ITEM =
+            "Erro ao atualizar item, verifique se os campos estão preenchidos corretamente.";
 
     @FXML
     private ComboBox<String> cbFiltro;
@@ -267,8 +271,13 @@ public class MenuItensController extends MenuController {
         String categoriaNome = categoriaItem.getValue();
         String fornecedortxt = fornecedoresItem.getValue();
 
-        double taxa = parseDoubleSeguro(taxadiaria);
-        double valor = parseDoubleSeguro(valorreposicao);
+        Double taxa = parseDoubleValido(taxadiaria);
+        Double valor = parseDoubleValido(valorreposicao);
+
+        if (nomeitem.isBlank() || taxa == null || taxa < 0 || valor == null || valor < 0) {
+            notificarPopUpErro(ERRO_CAMPOS_ITEM);
+            return;
+        }
 
         Categoria categoria = resolverCategoria(categoriaNome);
         Fornecedor fornecedor = resolverFornecedor(fornecedortxt);
@@ -278,12 +287,23 @@ public class MenuItensController extends MenuController {
         try {
             if (sistema.cadastrarItem(item)) {
                 notificarPopUp("Item cadastrado com sucesso");
+                limparFormularioCadastro();
             } else {
-                notificarPopUpErro("Erro ao cadastrar Item");
+                notificarPopUpErro(ERRO_CAMPOS_ITEM);
             }
         } catch (RuntimeException e) {
-            notificarPopUpErro("Erro ao cadastrar Item: " + e.getMessage());
+            notificarPopUpErro(ERRO_CAMPOS_ITEM);
         }
+    }
+
+    private void limparFormularioCadastro() {
+        nomeItem.clear();
+        descricaoItem.clear();
+        taxaDiaria.clear();
+        valorReposicao.clear();
+        estadoItem.getSelectionModel().clearSelection();
+        fornecedoresItem.getSelectionModel().clearSelection();
+        categoriaItem.getSelectionModel().clearSelection();
     }
 
     @FXML
@@ -322,17 +342,26 @@ public class MenuItensController extends MenuController {
             return;
         }
 
+        String nome = textoLimpo(nomeItem1);
+        Double taxa = parseDoubleValido(textoLimpo(taxaDiaria1));
+        Double valor = parseDoubleValido(textoLimpo(valorReposicao1));
+
+        if (nome.isBlank() || taxa == null || taxa < 0 || valor == null || valor < 0) {
+            notificarPopUpErro(ERRO_ATUALIZAR_CAMPOS_ITEM);
+            return;
+        }
+
         int id = itemEmEdicao.getId();
 
         try {
-            boolean algumAtualizou = aplicarAtualizacoesItem(id);
+            boolean algumAtualizou = aplicarAtualizacoesItem(id, taxa, valor);
             if (algumAtualizou) {
                 notificarPopUp("Item atualizado com sucesso");
             } else {
-                notificarPopUpErro("Item não atualizado");
+                notificarPopUpErro(ERRO_ATUALIZAR_CAMPOS_ITEM);
             }
         } catch (RuntimeException e) {
-            notificarPopUpErro("Erro ao atualizar item: " + e.getMessage());
+            notificarPopUpErro(ERRO_ATUALIZAR_CAMPOS_ITEM);
         }
 
         itemEmEdicao = null;
@@ -340,11 +369,9 @@ public class MenuItensController extends MenuController {
         listarItens(event);
     }
 
-    private boolean aplicarAtualizacoesItem(int id) {
+    private boolean aplicarAtualizacoesItem(int id, double taxa, double valor) {
         String nome = textoLimpo(nomeItem1);
         String descricao = textoLimpo(descricaoItem1);
-        String taxaNorm = textoLimpo(taxaDiaria1).replace(',', '.');
-        String valorNorm = textoLimpo(valorReposicao1).replace(',', '.');
         String estado = estadoItem1.getValue();
 
         Categoria categoria = resolverCategoria(categoriaItem1.getValue());
@@ -359,8 +386,8 @@ public class MenuItensController extends MenuController {
         boolean atualizado = false;
         atualizado |= atualizarSeDiferente("nome", nome, itemOriginal.getNome(), id);
         atualizado |= atualizarSeDiferente("descricao", descricao, itemOriginal.getDescricao(), id);
-        atualizado |= atualizarSeDiferente("taxaDiaria", taxaNorm, String.valueOf(itemOriginal.getTaxaDiaria()), id);
-        atualizado |= atualizarSeDiferente("valorReposicao", valorNorm, String.valueOf(itemOriginal.getValorReposicao()), id);
+        atualizado |= atualizarSeDiferente("taxaDiaria", String.valueOf(taxa), String.valueOf(itemOriginal.getTaxaDiaria()), id);
+        atualizado |= atualizarSeDiferente("valorReposicao", String.valueOf(valor), String.valueOf(itemOriginal.getValorReposicao()), id);
         atualizado |= atualizarSeDiferente("estadoConservacao", estado, itemOriginal.getEstadoConservacao(), id);
         atualizado |= atualizarSeDiferente("categoria", catIdNovo, catIdAntigo, id);
         atualizado |= atualizarSeDiferente("fornecedor", fornIdNovo, fornIdAntigo, id);
@@ -391,14 +418,15 @@ public class MenuItensController extends MenuController {
         return combo != null && combo.getValue() != null ? combo.getValue().trim() : "";
     }
 
-    private double parseDoubleSeguro(String texto) {
+    private Double parseDoubleValido(String texto) {
         if (texto == null || texto.isBlank()) {
-            return 0.0;
+            return null;
         }
         try {
-            return Double.parseDouble(texto.replace(',', '.'));
+            double valor = Double.parseDouble(texto.replace(',', '.'));
+            return Double.isFinite(valor) ? valor : null;
         } catch (NumberFormatException e) {
-            return 0.0;
+            return null;
         }
     }
 

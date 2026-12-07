@@ -19,6 +19,10 @@ public class MenuFornecedoresController extends MenuController {
 
     private static final String ID = "Digite o ID do fornecedor: ";
     private static final String NAO_ENCONTRADO = "Fornecedor não encontrado.";
+    private static final String ERRO_CAMPOS =
+            "Erro ao cadastrar fornecedor, verifique se os campos estão preenchidos corretamente.";
+    private static final String ERRO_ATUALIZAR_CAMPOS =
+            "Erro ao atualizar fornecedor, verifique se os campos estão preenchidos corretamente.";
 
     @FXML private TableView<Fornecedor> tabela;
     @FXML private ComboBox<String> filtro;
@@ -111,6 +115,14 @@ public class MenuFornecedoresController extends MenuController {
         txtTelefone.clear();
     }
 
+    private boolean camposValidos(String nome, String cnpj, String email, String telefone) {
+        boolean nomeOk = !nome.isBlank();
+        boolean cnpjOk = cnpj.matches("\\d{14}");
+        boolean emailOk = email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+        boolean telefoneOk = telefone.isEmpty() || telefone.matches("\\d{10,11}");
+        return nomeOk && cnpjOk && emailOk && telefoneOk;
+    }
+
     @FXML private void trocaCadastro() {
         tiraTabela();
 
@@ -151,6 +163,11 @@ public class MenuFornecedoresController extends MenuController {
         String emailFornecedor = txtEmail.getText().trim();
         String telefoneFornecedor = txtTelefone.getText().trim();
 
+        if (!camposValidos(nomeFornecedor, cnpjFornecedor, emailFornecedor, telefoneFornecedor)) {
+            notificarPopUpErro(ERRO_CAMPOS);
+            return;
+        }
+
         Fornecedor fornecedor = new Fornecedor(nomeFornecedor, cnpjFornecedor, emailFornecedor, telefoneFornecedor);
 
         try {
@@ -158,10 +175,10 @@ public class MenuFornecedoresController extends MenuController {
                 notificarPopUp("Fornecedor cadastrado com sucesso!");
                 limparCamposFormulario();
             } else {
-                notificarPopUpErro("Erro ao cadastrar fornecedor, verifique se os campos estão preenchidos corretamente.");
+                notificarPopUpErro(ERRO_CAMPOS);
             }
         } catch (RuntimeException e) {
-            notificarPopUpErro("Erro ao cadastrar fornecedor: " + e.getMessage());
+            notificarPopUpErro(ERRO_CAMPOS);
         }
     }
 
@@ -199,6 +216,11 @@ public class MenuFornecedoresController extends MenuController {
         String email = txtEmail.getText().trim();
         String telefone = txtTelefone.getText().trim();
 
+        if (!camposValidos(nome, cnpj, email, telefone)) {
+            notificarPopUpErro(ERRO_ATUALIZAR_CAMPOS);
+            return;
+        }
+
         int id = atual.getId();
         Fornecedor editado = new Fornecedor(nome, cnpj, email, telefone);
         editado.setId(id);
@@ -210,10 +232,10 @@ public class MenuFornecedoresController extends MenuController {
                 limparCamposFormulario();
                 mostraFornecedor(id);
             } else {
-                notificarPopUpErro("Erro ao atualizar fornecedor, verifique se os campos estão preenchidos corretamente.");
+                notificarPopUpErro(ERRO_ATUALIZAR_CAMPOS);
             }
         } catch (RuntimeException e) {
-            notificarPopUpErro("Erro ao atualizar fornecedor: " + e.getMessage());
+            notificarPopUpErro(ERRO_ATUALIZAR_CAMPOS);
         }
     }
 

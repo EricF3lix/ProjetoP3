@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.Check;
 
 @Entity
 @Table(name = "categoria")
@@ -16,6 +17,7 @@ public class Categoria {
     private int id;
 
     @Column(nullable = false, unique = true)
+    @Check(constraints = "length(trim(nome)) > 0")
     private String nome;
 
     private String descricao;

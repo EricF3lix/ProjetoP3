@@ -21,11 +21,14 @@ public class Fornecedor {
     private String razaoSocial;
 
     @Column(nullable = false, unique = true)
+    @Check(constraints = "cnpj ~ '^[0-9]{14}$'")
     private String cnpj;
 
     @Column(nullable = false, unique = true)
+    @Check(constraints = "email ~ '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'")
     private String email;
 
+    @Check(constraints = "telefone IS NULL OR telefone = '' OR telefone ~ '^[0-9]{10,11}$'")
     private String telefone;
 
     @Column(nullable = false)
