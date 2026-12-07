@@ -3,6 +3,7 @@ package repositories;
 import java.util.List;
 
 import entidades.ContratoAluguel;
+import entidades.Multa;
 
 public class JPAContratoRepositorioDAO implements IContratoRepositorioDAO {
 
@@ -43,10 +44,16 @@ public class JPAContratoRepositorioDAO implements IContratoRepositorioDAO {
 
     @Override
     public boolean ClientePossuiMulta(int idCliente) {
-        List<ContratoAluguel> lista = manipulaArquivo.buscaExata(ContratoAluguel.class, "cliente.id", idCliente);
-        for (ContratoAluguel c : lista) {
-            if (c.possuiMulta() && !c.isMultaPaga()) {
-                return true;
+        List<ContratoAluguel> contratos =
+                manipulaArquivo.buscaExata(ContratoAluguel.class, "cliente.id", idCliente);
+
+        for (ContratoAluguel c : contratos) {
+            List<Multa> multas =
+                    manipulaArquivo.buscaExata(Multa.class, "idContrato", c.getId());
+            for (Multa m : multas) {
+                if (!m.isPaga()) {
+                    return true;
+                }
             }
         }
         return false;
