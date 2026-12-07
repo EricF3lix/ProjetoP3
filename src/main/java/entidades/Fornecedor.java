@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.Check;
 
 @Entity
 @Table(name = "fornecedor")
@@ -16,6 +17,7 @@ public class Fornecedor {
     private int id;
 
     @Column(nullable = false)
+    @Check(constraints = "length(trim(razao_social)) > 0")
     private String razaoSocial;
 
     @Column(nullable = false, unique = true)
@@ -42,6 +44,10 @@ public class Fornecedor {
 
     public int getId() {
         return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public String getRazaoSocial() {

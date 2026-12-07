@@ -52,6 +52,10 @@ public abstract class Usuario {
         return id;
     }
 
+    public void setId(int id) {
+        this.id = id;
+    }
+
     public boolean isAtivo() {
         return ativo;
     }
