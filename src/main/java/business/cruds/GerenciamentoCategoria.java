@@ -16,6 +16,9 @@ public class GerenciamentoCategoria implements IGerenciamentoCategoria {
 
     @Override
     public boolean cadastrarCategoria(Categoria categoria) {
+        if (categoria == null || categoria.getNome() == null || categoria.getNome().isBlank()) {
+            return false;
+        }
         return repositorio.adicionar(categoria);
     }
 
@@ -32,6 +35,9 @@ public class GerenciamentoCategoria implements IGerenciamentoCategoria {
 
     @Override
     public boolean atualizarCategoria(String coluna, String valor, int id) {
+        if (coluna == null || coluna.isBlank() || valor == null || valor.isBlank()) {
+            return false;
+        }
         return repositorio.atualizar(coluna, valor, id);
     }
 

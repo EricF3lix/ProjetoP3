@@ -18,9 +18,19 @@ public class GerenciamentoUsuarios implements IGerenciamentoUsuarios {
         this.gerenciamentoContratos = gerenciamentoContratos;
     }
 
+    private boolean dadosBasicosValidos(String nome, String email, String senha) {
+        if (nome == null || nome.isBlank() || senha == null || senha.isBlank()) {
+            return false;
+        }
+        return email != null && email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+    }
+
     @Override
     public boolean cadastrarUsuario(Usuario usuario) {
-        if (usuario == null) {
+        if (usuario == null || !dadosBasicosValidos(usuario.getNome(), usuario.getEmail(), usuario.getSenha())) {
+            return false;
+        }
+        if (usuario.getCpf() == null || usuario.getCpf().replaceAll("\\D", "").length() != 11) {
             return false;
         }
         if (repositorio.buscarPorCpf(usuario.getCpf()) != null) {
@@ -45,6 +55,9 @@ public class GerenciamentoUsuarios implements IGerenciamentoUsuarios {
 
     @Override
     public boolean atualizarUsuario(int id, String nome, String email, String senha) {
+        if (!dadosBasicosValidos(nome, email, senha)) {
+            return false;
+        }
         Usuario usuario = repositorio.buscarPorId(id);
         if (usuario == null) {
             return false;
