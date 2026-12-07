@@ -11,6 +11,7 @@ import jakarta.persistence.ManyToOne;
 import org.hibernate.annotations.Check;
 
 @Entity
+@Check(constraints = "status <> 'ATIVO' OR cliente_sem_multa(cliente_id)")
 public class ContratoAluguel {
 
     @Id

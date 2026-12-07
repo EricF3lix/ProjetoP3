@@ -17,11 +17,8 @@ public class JPAContratoRepositorioDAO implements IContratoRepositorioDAO {
     }
 
     @Override
-    public void adicionar(ContratoAluguel contrato) {
-        if (contrato == null) {
-            return;
-        }
-        manipulaArquivo.escrever(contrato);
+    public boolean adicionar(ContratoAluguel contrato) {
+        return manipulaArquivo.escrever(contrato);
     }
 
     @Override
@@ -42,6 +39,17 @@ public class JPAContratoRepositorioDAO implements IContratoRepositorioDAO {
     @Override
     public List<ContratoAluguel> buscarPorCliente(int idCliente) {
         return manipulaArquivo.buscaExata(ContratoAluguel.class, "cliente.id", idCliente);
+    }
+
+    @Override
+    public boolean ClientePossuiMulta(int idCliente) {
+        List<ContratoAluguel> lista = manipulaArquivo.buscaExata(ContratoAluguel.class, "cliente.id", idCliente);
+        for (ContratoAluguel c : lista) {
+            if (c.possuiMulta() && !c.isMultaPaga()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

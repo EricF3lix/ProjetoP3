@@ -280,6 +280,11 @@ public class MenuContratosController extends MenuController {
         }
 
         Cliente cliente = listaClientes.get(posCliente);
+        if (sistema.clientePossuiMultaPendente(cliente.getId())){
+            notificarPopUpErro("O cliente possui multas");
+            return;
+        }
+
         Item item = listaItensDisponiveis.get(posItem);
         long dias = Math.max(1, ChronoUnit.DAYS.between(dataInicio, dataFinal));
         double valorTotal = dias * item.getTaxaDiaria();

@@ -20,25 +20,7 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
 
     @Override
     public boolean cadastrarContrato(ContratoAluguel contrato) {
-        if (contrato == null
-                || contrato.getCliente() == null
-                || contrato.getItem() == null
-                || contrato.getDataRetirada() == null || contrato.getDataRetirada().isBlank()
-                || contrato.getDataDevolucaoPrevista() == null || contrato.getDataDevolucaoPrevista().isBlank()
-                || contrato.getValorTotal() <= 0) {
-            return false;
-        }
-
-        if (repositorio.buscarContratoAtivoPorItem(contrato.getItem().getId()) != null) {
-            return false;
-        }
-
-        repositorio.adicionar(contrato);
-
-        contrato.getItem().alugar();
-        repositorio.atualizar(CAMPO_STATUS, "ATIVO", contrato.getId());
-
-        return true;
+        return repositorio.adicionar(contrato);
     }
 
     @Override
@@ -135,8 +117,7 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
 
     @Override
     public boolean clientePossuiMultaPendente(int idCliente) {
-        return repositorio.buscarPorCliente(idCliente).stream()
-                .anyMatch(contrato -> contrato.getValorMulta() > 0 && !contrato.isMultaPaga());
+        return repositorio.ClientePossuiMulta(idCliente);
     }
 
     @Override
