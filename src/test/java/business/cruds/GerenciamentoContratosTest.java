@@ -122,7 +122,7 @@ class GerenciamentoContratosOperacoesTest {
         assertTrue(resultado);
         assertEquals("CANCELADO", contrato.getStatus());
         assertEquals("DISPONIVEL", item.getStatus());
-        assertEquals(2, repositorio.getChamadasAtualizar());
+        assertEquals(3, repositorio.getChamadasAtualizar());
     }
 
     @Test
