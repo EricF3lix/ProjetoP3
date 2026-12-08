@@ -6,6 +6,7 @@ import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
 import javafx.stage.Popup;
 import javafx.stage.Stage;
@@ -28,7 +29,7 @@ public abstract class MenuController {
     protected TextArea saida;
 
     protected boolean listenerConfigurado = false;
-    
+
     @FXML
     protected TextField pesquisa;
 
@@ -57,7 +58,6 @@ public abstract class MenuController {
             icone.setIconLiteral(literal);
         }
     }
-
 
     protected abstract String getTitulo();
 
@@ -90,8 +90,6 @@ public abstract class MenuController {
         escrever(String.format(formato, args));
     }
 
-    
-    
     protected void info(String mensagem) {
         Alert alerta = new Alert(Alert.AlertType.INFORMATION, mensagem);
         animarDialogo(alerta);
@@ -135,7 +133,7 @@ public abstract class MenuController {
             new ParallelTransition(zoom, fade).play();
         });
     }
-    
+
     public void notificarPopUp(String mensagem) {
         notificarPopUpSucesso(mensagem);
     }
@@ -276,7 +274,7 @@ public abstract class MenuController {
     protected <T> Optional<T> pedir(String mensagem, Function<String, T> conversor, String msgErro) {
         return pedir(mensagem, "", conversor, msgErro);
     }
-    
+
     protected <T> Optional<T> pedir(String mensagem, String textoInicial, Function<String, T> conversor, String msgErro) {
         String texto = textoInicial;
         while (true) {
@@ -330,9 +328,19 @@ public abstract class MenuController {
         }
         return antigo;
     }
-    
+
+    protected String formatarIniciais(String nome, String padrao) {
+        if (nome == null || nome.isBlank()) {
+            return padrao;
+        }
+        String limpo = nome.trim();
+        return limpo.length() >= 2
+                ? limpo.substring(0, 2).toUpperCase()
+                : limpo.toUpperCase();
+    }
+
     protected <T> void configurarTabelaEPesquisa(
-        javafx.scene.control.TableView<T> tabela, 
+        javafx.scene.control.TableView<T> tabela,
         java.util.function.Consumer<String> metodoPesquisa) {
 
         if (tabela != null) {
@@ -340,7 +348,11 @@ public abstract class MenuController {
         }
 
         if (pesquisa != null && !listenerConfigurado && metodoPesquisa != null) {
-            pesquisa.textProperty().addListener((obs, antigo, novo) -> metodoPesquisa.accept(novo));
+            pesquisa.setOnKeyPressed(event -> {
+                if (event.getCode() == KeyCode.ENTER) {
+                    metodoPesquisa.accept(pesquisa.getText());
+                }
+            });
             this.listenerConfigurado = true;
         }
     }

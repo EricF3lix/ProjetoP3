@@ -6,19 +6,19 @@ import entidades.Usuario;
 
 public class JPAUsuarioRepositorioDAO implements IUsuarioRepositorioDAO {
 
-    private final ManipulaArquivo manipulaArquivo;
+    private final JPAGenericDAO manipulaArquivo;
 
     public JPAUsuarioRepositorioDAO() {
-        this(new ManipulaArquivo());
+        this(new JPAGenericDAO());
     }
 
-    public JPAUsuarioRepositorioDAO(ManipulaArquivo manipulaArquivo) {
+    public JPAUsuarioRepositorioDAO(JPAGenericDAO manipulaArquivo) {
         this.manipulaArquivo = manipulaArquivo;
     }
 
     @Override
-    public void adicionar(Usuario usuario) {
-        manipulaArquivo.escrever(usuario);
+    public boolean adicionar(Usuario usuario) {
+        return manipulaArquivo.escrever(usuario);
     }
 
     @Override

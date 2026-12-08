@@ -3,15 +3,18 @@ package repositories;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.hibernate.query.criteria.JpaExpression;
+
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.CriteriaUpdate;
+import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Root;
 
-public class ManipulaArquivo {
+public class JPAGenericDAO {
 
 	private static final String CAMPO_ID = "id";
 
@@ -34,11 +37,11 @@ public class ManipulaArquivo {
 			CriteriaQuery<T> cq = cb.createQuery(tipo);
 			Root<T> root = cq.from(tipo);
 			Path<?> caminho = resolverCaminho(root, atributo);
-
 			String padrao = (valor + "%").toLowerCase();
+			Expression<String> texto = ((JpaExpression<?>) caminho).cast(String.class);
 
 			cq.select(root)
-			  .where(cb.like(cb.lower(caminho.as(String.class)), padrao))
+			  .where(cb.like(cb.lower(texto), padrao))
 			  .orderBy(cb.asc(root.get(CAMPO_ID)));
 
 			return executarConsulta(em, cq);
@@ -74,12 +77,24 @@ public class ManipulaArquivo {
 		}
 	}
 
-	public <T, V> boolean atualizar(Class<T> tipo, String atributo, V valor, int id) {
-		EntityManager em = JPAUtil.getEntityManager();
+	private <T> boolean executarAtualizacao(EntityManager em, CriteriaUpdate<T> cu) {
 		EntityTransaction et = em.getTransaction();
-
 		try {
 			et.begin();
+			int linhasAfetadas = em.createQuery(cu).executeUpdate();
+			et.commit();
+			return linhasAfetadas > 0;
+		} catch (RuntimeException e) {
+			if (et.isActive()) {
+				et.rollback();
+			}
+			return false;
+		}
+	}
+
+	public <T, V> boolean atualizar(Class<T> tipo, String atributo, V valor, int id) {
+		EntityManager em = JPAUtil.getEntityManager();
+		try {
 			CriteriaBuilder cb = em.getCriteriaBuilder();
 			CriteriaUpdate<T> cu = cb.createCriteriaUpdate(tipo);
 			Root<T> root = cu.from(tipo);
@@ -87,49 +102,20 @@ public class ManipulaArquivo {
 			cu.set(atributo, valor)
 			  .where(cb.equal(root.get(CAMPO_ID), id));
 
-			int linhasAfetadas = em.createQuery(cu).executeUpdate();
-			et.commit();
-			return linhasAfetadas > 0;
-		} catch (RuntimeException e) {
-			if (et.isActive()) {
-				et.rollback();
-			}
-			throw e;
+			return executarAtualizacao(em, cu);
 		} finally {
 			em.close();
 		}
 	}
 
 	public <T> boolean desativar(Class<T> tipo, int id) {
-		EntityManager em = JPAUtil.getEntityManager();
-		EntityTransaction et = em.getTransaction();
-
-		try {
-			et.begin();
-			CriteriaBuilder cb = em.getCriteriaBuilder();
-			CriteriaUpdate<T> cu = cb.createCriteriaUpdate(tipo);
-			Root<T> root = cu.from(tipo);
-
-			cu.set("ativo", false)
-			  .where(cb.equal(root.get(CAMPO_ID), id));
-
-			int linhasAfetadas = em.createQuery(cu).executeUpdate();
-			et.commit();
-			return linhasAfetadas > 0;
-		} catch (RuntimeException e) {
-			if (et.isActive()) {
-				et.rollback();
-			}
-			throw e;
-		} finally {
-			em.close();
-		}
+		return atualizar(tipo, "ativo", false, id);
 	}
 
 	public <T> boolean escrever(T tipo) {
 		EntityManager em = JPAUtil.getEntityManager();
 		EntityTransaction et = em.getTransaction();
-
+		
 		try {
 			et.begin();
 			em.persist(tipo);
@@ -139,7 +125,7 @@ public class ManipulaArquivo {
 			if (et.isActive()) {
 				et.rollback();
 			}
-			throw e;
+			return false;
 		} finally {
 			em.close();
 		}

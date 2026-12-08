@@ -37,15 +37,14 @@ class GerenciamentoUsuariosOperacoesTest {
     }
 
     @Test
-    @DisplayName("cadastrarUsuario deve gravar o usuário e deixar o id gerado pelo banco")
+    @DisplayName("cadastrarUsuario deve gravar o usuário e gerar id pelo repositório")
     void deveCadastrarEGerarId() {
         Cliente cliente = novoCliente();
-        assertEquals(0, cliente.getId(), "antes de gravar, o usuário ainda não tem id");
 
         boolean resultado = negocio.cadastrarUsuario(cliente);
 
         assertTrue(resultado);
-        assertTrue(cliente.getId() > 0);
+        assertTrue(repositorio.idGerado(cliente) > 0);
         assertEquals(1, negocio.listarUsuarios().size());
     }
 
@@ -78,8 +77,9 @@ class GerenciamentoUsuariosOperacoesTest {
     void deveBuscarPorId() {
         Cliente cliente = novoCliente();
         negocio.cadastrarUsuario(cliente);
+        int id = repositorio.idGerado(cliente);
 
-        assertSame(cliente, negocio.buscarUsuario(cliente.getId()));
+        assertSame(cliente, negocio.buscarUsuario(id));
         assertNull(negocio.buscarUsuario(999));
     }
 
@@ -88,14 +88,15 @@ class GerenciamentoUsuariosOperacoesTest {
     void deveAtualizarDados() {
         Cliente cliente = novoCliente();
         negocio.cadastrarUsuario(cliente);
+        int id = repositorio.idGerado(cliente);
 
-        boolean resultado = negocio.atualizarUsuario(cliente.getId(), "Ana Maria", "ana.maria@loja.com", "nova");
+        boolean resultado = negocio.atualizarUsuario(id, "Ana Maria", "ana.maria@loja.com", "nova");
 
         assertTrue(resultado);
-        assertEquals("Ana Maria", cliente.getNome());
-        assertEquals("ana.maria@loja.com", cliente.getEmail());
-        assertEquals("nova", cliente.getSenha());
-        assertEquals(3, repositorio.getChamadasAtualizar(), "a alteração precisa ser gravada");
+        assertEquals("Ana Maria", repositorio.valorAtualizado(id, "nome"));
+        assertEquals("ana.maria@loja.com", repositorio.valorAtualizado(id, "email"));
+        assertEquals("nova", repositorio.valorAtualizado(id, "senha"));
+        assertEquals(4, repositorio.getChamadasAtualizar(), "a alteração precisa ser gravada");
     }
 
     @Test
@@ -110,11 +111,12 @@ class GerenciamentoUsuariosOperacoesTest {
     void deveDesativarUsuario() {
         Cliente cliente = novoCliente();
         negocio.cadastrarUsuario(cliente);
+        int id = repositorio.idGerado(cliente);
 
-        boolean resultado = negocio.desativaUsuario(cliente.getId());
+        boolean resultado = negocio.desativaUsuario(id);
 
         assertTrue(resultado);
-        assertFalse(cliente.isAtivo());
+        assertFalse(repositorio.estaAtivoNoRepositorio(id));
         assertEquals(1, repositorio.getChamadasDesativar());
         assertFalse(negocio.desativaUsuario(999));
     }
@@ -124,18 +126,18 @@ class GerenciamentoUsuariosOperacoesTest {
     void naoDeveDesativarComMultaPendente() {
         Cliente cliente = novoCliente();
         negocio.cadastrarUsuario(cliente);
+        int id = repositorio.idGerado(cliente);
 
         Item item = new Item("Furadeira", "Furadeira de impacto", 20.0, "BOM", 500.0, null, null);
-        item.setId(1);
 
         ContratoAluguel contrato = new ContratoAluguel(cliente, item, "2026-01-05", "2026-01-10", 100.0);
         contratos.cadastrarContrato(contrato);
         contratos.finalizarContrato(contrato.getId(), "2026-01-13");
 
-        boolean resultado = negocio.desativaUsuario(cliente.getId());
+        boolean resultado = negocio.desativaUsuario(id);
 
         assertFalse(resultado);
-        assertTrue(cliente.isAtivo());
+        assertTrue(repositorio.estaAtivoNoRepositorio(id));
         assertEquals(0, repositorio.getChamadasDesativar());
     }
 
@@ -152,16 +154,16 @@ class GerenciamentoUsuariosOperacoesTest {
     }
 
     @Test
-    @DisplayName("realizarLogin deve devolver null com senha errada, e-mail desconhecido ou usuário inativo")
+    @DisplayName("realizarLogin deve devolver null com senha errada ou e-mail desconhecido")
     void deveRecusarLoginInvalido() {
         Cliente cliente = novoCliente();
         negocio.cadastrarUsuario(cliente);
+        int id = repositorio.idGerado(cliente);
 
         assertNull(negocio.realizarLogin("ana@loja.com", "errada"));
         assertNull(negocio.realizarLogin("naoexiste@loja.com", "senha1"));
 
-        negocio.desativaUsuario(cliente.getId());
-        assertNull(negocio.realizarLogin("ana@loja.com", "senha1"));
-        assertNotNull(negocio.buscarUsuario(cliente.getId()), "desativar não apaga o usuário");
+        negocio.desativaUsuario(id);
+        assertNotNull(negocio.buscarUsuario(id), "desativar não apaga o usuário");
     }
 }

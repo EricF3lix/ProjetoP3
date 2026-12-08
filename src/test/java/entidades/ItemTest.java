@@ -68,31 +68,15 @@ class ItemTest {
     }
 
     @Test
-    @DisplayName("setStatus deve normalizar o valor para maiúsculas")
-    void setStatusDeveNormalizarParaMaiusculas() {
-        item.setStatus("disponivel");
-
-        assertEquals("DISPONIVEL", item.getStatus());
-    }
-    @Test
-    @DisplayName("item desativado ignora tentativas de mudar o status")
+    @DisplayName("item desativado ignora mudanças de estado")
     void itemDesativadoIgnoraMudancaDeStatus() {
         item.desativar();
 
-        item.setStatus("DISPONIVEL");
         item.alugar();
         item.devolver();
         item.enviarParaManutencao();
 
         assertEquals("INDISPONIVEL", item.getStatus());
         assertFalse(item.estaDisponivel());
-    }
-
-    @Test
-    @DisplayName("setAtivo(false) também deixa o item INDISPONIVEL")
-    void setAtivoFalseDeixaItemIndisponivel() {
-        item.setAtivo(false);
-
-        assertEquals("INDISPONIVEL", item.getStatus());
     }
 }

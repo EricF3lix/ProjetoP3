@@ -27,6 +27,8 @@ dependency-reduced-pom.xml
 
 *.log
 
+*.env
+
 # =========================
 
 # Eclipse
@@ -76,5 +78,6 @@ Desktop.ini
 
 *~
 
-
+# Segredo
+.env
 

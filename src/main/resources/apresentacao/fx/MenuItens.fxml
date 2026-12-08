@@ -12,7 +12,6 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Pane?>
-<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
@@ -27,7 +26,7 @@
             <ComboBox fx:id="cbFiltro" prefHeight="35.0" prefWidth="250.0" style="-fx-background-color: #e5e5ea; -fx-background-radius: 8px;" />
             <HBox spacing="8.0">
                <children>
-                  <TextField fx:id="pesquisa" promptText="Digite para buscar..." style="-fx-background-color: #e5e5ea; -fx-background-radius: 8px; -fx-padding: 8px;" HBox.hgrow="ALWAYS" />
+                  <TextField fx:id="pesquisa" promptText="Digite e pressione Enter..." style="-fx-background-color: #e5e5ea; -fx-background-radius: 8px; -fx-padding: 8px;" HBox.hgrow="ALWAYS" />
                   <Button fx:id="btnLimparPesquisa" mnemonicParsing="false" onAction="#aoLimparPesquisa" style="-fx-background-color: #d1d1d6; -fx-text-fill: #1d1d1f; -fx-background-radius: 8px; -fx-cursor: hand;" text="Limpar" />
                </children>
             </HBox>
@@ -85,290 +84,106 @@
                   </TableView>
                </children>
             </VBox>
-            <VBox fx:id="dadosItens" visible="false" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+            <VBox fx:id="dadosItens" spacing="8.0" visible="false" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+               <padding>
+                  <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+               </padding>
                <children>
                   <Label text="Cadastrar Item">
                      <font>
                         <Font name="System Bold" size="21.0" />
                      </font>
-                     <VBox.margin>
-                        <Insets left="15.0" top="5.0" />
-                     </VBox.margin>
                   </Label>
-                  <Label style="-fx-text-fill: #6e6e73;" text="Nome do Item:">
-                     <font>
-                        <Font size="16.0" />
-                     </font>
-                     <VBox.margin>
-                        <Insets left="15.0" top="5.0" />
-                     </VBox.margin>
-                  </Label>
-                  <TextField fx:id="nomeItem" promptText="Digite o nome do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
-                     <VBox.margin>
-                        <Insets left="15.0" right="15.0" />
-                     </VBox.margin>
-                  </TextField>
-                  <Label style="-fx-text-fill: #6e6e73;" text="Descrição:">
-                     <font>
-                        <Font size="16.0" />
-                     </font>
-                     <VBox.margin>
-                        <Insets left="15.0" top="5.0" />
-                     </VBox.margin>
-                  </Label>
-                  <TextField fx:id="descricaoItem" promptText="Digite uma Descrição para o item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
-                     <VBox.margin>
-                        <Insets left="15.0" right="15.0" />
-                     </VBox.margin>
-                  </TextField>
-                  <HBox prefHeight="68.0" prefWidth="590.0">
+                  <Label style="-fx-text-fill: #6e6e73;" text="Nome do Item (ex.: Furadeira Bosch):" />
+                  <TextField fx:id="nomeItem" maxWidth="1.7976931348623157E308" promptText="Nome do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                  <Label style="-fx-text-fill: #6e6e73;" text="Descrição (ex.: Furadeira de impacto 750W):" />
+                  <TextField fx:id="descricaoItem" maxWidth="1.7976931348623157E308" promptText="Descrição do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                  <HBox maxWidth="1.7976931348623157E308" spacing="15.0">
                      <children>
-                        <VBox prefHeight="100.0" prefWidth="491.0">
+                        <VBox HBox.hgrow="ALWAYS" spacing="8.0">
                            <children>
-                              <Label style="-fx-text-fill: #6e6e73;" text="Taxa diaria:">
-                                 <font>
-                                    <Font size="16.0" />
-                                 </font>
-                                 <VBox.margin>
-                                    <Insets left="15.0" top="5.0" />
-                                 </VBox.margin>
-                              </Label>
-                              <TextField fx:id="taxaDiaria" promptText="Ex: 25,00" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
-                                 <VBox.margin>
-                                    <Insets left="15.0" right="15.0" />
-                                 </VBox.margin>
-                              </TextField>
-                           </children></VBox>
-                        <VBox prefHeight="100.0" prefWidth="496.0">
-                           <children>
-                              <Label style="-fx-text-fill: #6e6e73;" text="Valor de reposição:">
-                                 <font>
-                                    <Font size="16.0" />
-                                 </font>
-                                 <VBox.margin>
-                                    <Insets right="15.0" top="5.0" />
-                                 </VBox.margin>
-                              </Label>
-                              <TextField fx:id="valorReposicao" prefHeight="11.0" prefWidth="283.0" promptText="Ex: 25,00" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
-                                 <VBox.margin>
-                                    <Insets right="15.0" />
-                                 </VBox.margin>
-                              </TextField>
-                           </children></VBox>
-                     </children>
-                  </HBox>
-                  <Label style="-fx-text-fill: #6e6e73;" text="Estado:">
-                     <font>
-                        <Font size="16.0" />
-                     </font>
-                     <VBox.margin>
-                        <Insets left="15.0" top="5.0" />
-                     </VBox.margin>
-                  </Label>
-                  <ComboBox fx:id="estadoItem" prefHeight="26.0" prefWidth="560.0" promptText="Estado do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
-                     <VBox.margin>
-                        <Insets left="15.0" right="15.0" />
-                     </VBox.margin>
-                  </ComboBox>
-                  <HBox alignment="BOTTOM_RIGHT" prefHeight="100.0" prefWidth="200.0">
-                     <children>
-                        <VBox prefHeight="100.0" prefWidth="492.0">
-                           <children>
-                              <Label style="-fx-text-fill: #6e6e73;" text="Fornecedor:">
-                                 <font>
-                                    <Font size="16.0" />
-                                 </font>
-                                 <VBox.margin>
-                                    <Insets left="15.0" />
-                                 </VBox.margin>
-                              </Label>
-                              <ComboBox fx:id="fornecedoresItem" prefHeight="26.0" prefWidth="560.0" promptText="Fornecedores" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
-                                 <VBox.margin>
-                                    <Insets left="15.0" />
-                                 </VBox.margin>
-                              </ComboBox>
+                              <Label style="-fx-text-fill: #6e6e73;" text="Taxa diária (ex.: 25,00):" />
+                              <TextField fx:id="taxaDiaria" maxWidth="1.7976931348623157E308" promptText="Valor da taxa diária" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                            </children>
                         </VBox>
-                        <VBox layoutX="485.0" layoutY="10.0" prefHeight="100.0" prefWidth="533.0">
+                        <VBox HBox.hgrow="ALWAYS" spacing="8.0">
                            <children>
-                              <Label style="-fx-text-fill: #6e6e73;" text="Categoria:">
-                                 <font>
-                                    <Font size="16.0" />
-                                 </font>
-                                 <VBox.margin>
-                                    <Insets left="15.0" />
-                                 </VBox.margin>
-                              </Label>
-                              <ComboBox fx:id="categoriaItem" prefHeight="33.0" prefWidth="560.0" promptText="Categorias" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
-                                 <VBox.margin>
-                                    <Insets left="15.0" right="15.0" />
-                                 </VBox.margin>
-                              </ComboBox>
+                              <Label style="-fx-text-fill: #6e6e73;" text="Valor de reposição (ex.: 350,00):" />
+                              <TextField fx:id="valorReposicao" maxWidth="1.7976931348623157E308" promptText="Valor de reposição" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                            </children>
                         </VBox>
                      </children>
-                     <VBox.margin>
-                        <Insets right="15.0" top="15.0" />
-                     </VBox.margin>
                   </HBox>
-                  <HBox alignment="BOTTOM_RIGHT" prefHeight="187.0" prefWidth="590.0">
+                  <Label style="-fx-text-fill: #6e6e73;" text="Estado (selecione uma opção):" />
+                  <ComboBox fx:id="estadoItem" maxWidth="1.7976931348623157E308" prefHeight="26.0" promptText="Estado do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                  <HBox maxWidth="1.7976931348623157E308" spacing="15.0">
                      <children>
-                        <Button mnemonicParsing="false" onAction="#cadastrarItem" prefHeight="33.0" prefWidth="143.0" style="-fx-background-color: #007AFF; -fx-text-fill: white; -fx-background-radius: 8px; -fx-padding: 8px;" text="Cadastrar Item">
-                           <HBox.margin>
-                              <Insets bottom="15.0" right="15.0" />
-                           </HBox.margin>
-                        </Button>
+                        <VBox HBox.hgrow="ALWAYS" spacing="8.0">
+                           <children>
+                              <Label style="-fx-text-fill: #6e6e73;" text="Fornecedor (selecione):" />
+                              <ComboBox fx:id="fornecedoresItem" maxWidth="1.7976931348623157E308" prefHeight="26.0" promptText="Fornecedor do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                           </children>
+                        </VBox>
+                        <VBox HBox.hgrow="ALWAYS" spacing="8.0">
+                           <children>
+                              <Label style="-fx-text-fill: #6e6e73;" text="Categoria (selecione):" />
+                              <ComboBox fx:id="categoriaItem" maxWidth="1.7976931348623157E308" prefHeight="26.0" promptText="Categoria do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                           </children>
+                        </VBox>
                      </children>
                   </HBox>
+                  <Button mnemonicParsing="false" onAction="#cadastrarItem" style="-fx-background-color: #007AFF; -fx-text-fill: white; -fx-background-radius: 8px; -fx-font-weight: bold; -fx-padding: 8 20 8 20; -fx-cursor: hand;" text="Cadastrar Item" />
                </children>
             </VBox>
-            <VBox fx:id="dadosItens1" visible="false" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+            <VBox fx:id="dadosItens1" spacing="8.0" visible="false" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+               <padding>
+                  <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+               </padding>
                <children>
                   <Label text="Atualizar Item">
                      <font>
                         <Font name="System Bold" size="21.0" />
                      </font>
-                     <VBox.margin>
-                        <Insets left="15.0" top="5.0" />
-                     </VBox.margin>
                   </Label>
-                  <Label style="-fx-text-fill: #6e6e73;" text="Nome do Item:">
-                     <font>
-                        <Font size="16.0" />
-                     </font>
-                     <VBox.margin>
-                        <Insets left="15.0" top="10.0" />
-                     </VBox.margin>
-                  </Label>
-                  <TextField fx:id="nomeItem1" promptText="Digite o nome do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
-                     <VBox.margin>
-                        <Insets left="15.0" right="15.0" />
-                     </VBox.margin>
-                  </TextField>
-                  <Label style="-fx-text-fill: #6e6e73;" text="Descrição:">
-                     <font>
-                        <Font size="16.0" />
-                     </font>
-                     <VBox.margin>
-                        <Insets left="15.0" top="10.0" />
-                     </VBox.margin>
-                  </Label>
-                  <TextField fx:id="descricaoItem1" promptText="Digite uma Descrição para o item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
-                     <VBox.margin>
-                        <Insets left="15.0" right="15.0" />
-                     </VBox.margin>
-                  </TextField>
-                  <HBox prefHeight="68.0" prefWidth="590.0">
+                  <Label style="-fx-text-fill: #6e6e73;" text="Nome do Item (ex.: Furadeira Bosch):" />
+                  <TextField fx:id="nomeItem1" maxWidth="1.7976931348623157E308" promptText="Nome do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                  <Label style="-fx-text-fill: #6e6e73;" text="Descrição (ex.: Furadeira de impacto 750W):" />
+                  <TextField fx:id="descricaoItem1" maxWidth="1.7976931348623157E308" promptText="Descrição do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                  <HBox maxWidth="1.7976931348623157E308" spacing="15.0">
                      <children>
-                        <VBox prefHeight="100.0" prefWidth="491.0">
+                        <VBox HBox.hgrow="ALWAYS" spacing="8.0">
                            <children>
-                              <Label style="-fx-text-fill: #6e6e73;" text="Taxa diaria:">
-                                 <font>
-                                    <Font size="16.0" />
-                                 </font>
-                                 <VBox.margin>
-                                    <Insets left="15.0" top="10.0" />
-                                 </VBox.margin>
-                              </Label>
-                              <TextField fx:id="taxaDiaria1" promptText="Ex: 25,00" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
-                                 <VBox.margin>
-                                    <Insets left="15.0" right="15.0" />
-                                 </VBox.margin>
-                              </TextField>
+                              <Label style="-fx-text-fill: #6e6e73;" text="Taxa diária (ex.: 25,00):" />
+                              <TextField fx:id="taxaDiaria1" maxWidth="1.7976931348623157E308" promptText="Valor da taxa diária" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                            </children>
                         </VBox>
-                        <VBox prefHeight="100.0" prefWidth="496.0">
+                        <VBox HBox.hgrow="ALWAYS" spacing="8.0">
                            <children>
-                              <Label style="-fx-text-fill: #6e6e73;" text="Valor de reposição:">
-                                 <font>
-                                    <Font size="16.0" />
-                                 </font>
-                                 <VBox.margin>
-                                    <Insets right="15.0" top="10.0" />
-                                 </VBox.margin>
-                              </Label>
-                              <TextField fx:id="valorReposicao1" promptText="Ex: 25,00" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
-                                 <VBox.margin>
-                                    <Insets right="15.0" />
-                                 </VBox.margin>
-                              </TextField>
+                              <Label style="-fx-text-fill: #6e6e73;" text="Valor de reposição (ex.: 350,00):" />
+                              <TextField fx:id="valorReposicao1" maxWidth="1.7976931348623157E308" promptText="Valor de reposição" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                            </children>
                         </VBox>
                      </children>
                   </HBox>
-                  <Label style="-fx-text-fill: #6e6e73;" text="Estado:">
-                     <font>
-                        <Font size="16.0" />
-                     </font>
-                     <VBox.margin>
-                        <Insets left="15.0" top="10.0" />
-                     </VBox.margin>
-                  </Label>
-                  <ComboBox fx:id="estadoItem1" prefHeight="26.0" prefWidth="560.0" promptText="Estado do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
-                     <VBox.margin>
-                        <Insets left="15.0" right="15.0" />
-                     </VBox.margin>
-                  </ComboBox>
-                  <HBox prefHeight="100.0" prefWidth="200.0">
+                  <Label style="-fx-text-fill: #6e6e73;" text="Estado (selecione uma opção):" />
+                  <ComboBox fx:id="estadoItem1" maxWidth="1.7976931348623157E308" prefHeight="26.0" promptText="Estado do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
+                  <HBox maxWidth="1.7976931348623157E308" spacing="15.0">
                      <children>
-                        <VBox prefHeight="78.0" prefWidth="507.0">
+                        <VBox HBox.hgrow="ALWAYS" spacing="8.0">
                            <children>
-                              <Label style="-fx-text-fill: #6e6e73;" text="Fornecedor:">
-                                 <font>
-                                    <Font size="16.0" />
-                                 </font>
-                                 <VBox.margin>
-                                    <Insets left="15.0" top="10.0" />
-                                 </VBox.margin>
-                              </Label>
-                              <ComboBox fx:id="fornecedoresItem1" prefHeight="26.0" prefWidth="586.0" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
-                                 <VBox.margin>
-                                    <Insets left="15.0" right="15.0" />
-                                 </VBox.margin>
-                              </ComboBox>
+                              <Label style="-fx-text-fill: #6e6e73;" text="Fornecedor (selecione):" />
+                              <ComboBox fx:id="fornecedoresItem1" maxWidth="1.7976931348623157E308" prefHeight="26.0" promptText="Fornecedor do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                            </children>
                         </VBox>
-                        <VBox prefHeight="78.0" prefWidth="525.0">
+                        <VBox HBox.hgrow="ALWAYS" spacing="8.0">
                            <children>
-                              <Label style="-fx-text-fill: #6e6e73;" text="Categoria:">
-                                 <font>
-                                    <Font size="16.0" />
-                                 </font>
-                                 <VBox.margin>
-                                    <Insets left="15.0" top="10.0" />
-                                 </VBox.margin>
-                              </Label>
-                              <ComboBox fx:id="categoriaItem1" prefHeight="26.0" prefWidth="564.0" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;">
-                                 <VBox.margin>
-                                    <Insets left="15.0" right="15.0" />
-                                 </VBox.margin>
-                              </ComboBox>
+                              <Label style="-fx-text-fill: #6e6e73;" text="Categoria (selecione):" />
+                              <ComboBox fx:id="categoriaItem1" maxWidth="1.7976931348623157E308" prefHeight="26.0" promptText="Categoria do item" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" />
                            </children>
                         </VBox>
                      </children>
                   </HBox>
-                  <Region prefHeight="123.0" prefWidth="590.0" />
-                  <HBox prefHeight="62.0" prefWidth="590.0" spacing="10.0">
-                     <children>
-                        <Region prefHeight="70.0" prefWidth="285.0">
-                           <HBox.margin>
-                              <Insets />
-                           </HBox.margin></Region>
-                        <Button mnemonicParsing="false" onAction="#listarItens" prefHeight="44.0" prefWidth="130.0" style="-fx-background-color: #F2F2F7; -fx-background-radius: 8px; -fx-padding: 8px;" text="Cancelar">
-                           <HBox.margin>
-                              <Insets />
-                           </HBox.margin>
-                        </Button>
-                        <Button mnemonicParsing="false" onAction="#salvarAtualizacao" prefHeight="51.0" prefWidth="143.0" style="-fx-background-color: #007AFF; -fx-text-fill: white; -fx-background-radius: 8px; -fx-padding: 8px;" text="Salvar Alterações">
-                           <HBox.margin>
-                              <Insets right="15.0" />
-                           </HBox.margin>
-                        </Button>
-                     </children>
-                     <VBox.margin>
-                        <Insets bottom="15.0" />
-                     </VBox.margin>
-                  </HBox>
+                  <Button mnemonicParsing="false" onAction="#salvarAtualizacao" style="-fx-background-color: #007AFF; -fx-text-fill: white; -fx-background-radius: 8px; -fx-font-weight: bold; -fx-padding: 8 20 8 20; -fx-cursor: hand;" text="Atualizar Item" />
                </children>
             </VBox>
          </children>

@@ -16,13 +16,16 @@ public class GerenciamentoCategoria implements IGerenciamentoCategoria {
 
     @Override
     public boolean cadastrarCategoria(Categoria categoria) {
-
+        if (categoria == null || categoria.getNome() == null || categoria.getNome().isBlank()) {
+            return false;
+        }
         return repositorio.adicionar(categoria);
     }
 
     @Override
     public Categoria buscarCategoria(int id) {
-        return repositorio.buscar("id",String.valueOf(id)).getFirst();
+        List<Categoria> encontrados = repositorio.buscar("id", String.valueOf(id));
+        return encontrados.isEmpty() ? null : encontrados.getFirst();
     }
 
     @Override
@@ -31,34 +34,62 @@ public class GerenciamentoCategoria implements IGerenciamentoCategoria {
     }
 
     @Override
-    public boolean atualizarCategoria(String coluna, String valor,int id) {
-
-        return repositorio.atualizar(coluna,valor,id);
+    public boolean atualizarCategoria(String coluna, String valor, int id) {
+        if (coluna == null || coluna.isBlank() || valor == null || valor.isBlank()) {
+            return false;
+        }
+        return repositorio.atualizar(coluna, valor, id);
     }
 
     @Override
     public boolean desativarCategoria(int id) {
-
         return repositorio.desativarCtegoria(id);
     }
 
     @Override
     public List<Categoria> buscarPorId(String id) {
-        return repositorio.buscar("id",id);
+        if (id == null || id.isBlank()) {
+            return repositorio.listarTodos();
+        }
+        return repositorio.buscar("id", id.trim());
     }
 
     @Override
     public List<Categoria> buscarPorNome(String nome) {
-        return repositorio.buscar("nome",nome);
+        if (nome == null || nome.isBlank()) {
+            return repositorio.listarTodos();
+        }
+        String termo = nome.trim().toLowerCase();
+        return repositorio.listarTodos().stream()
+                .filter(c -> c.getNome() != null && c.getNome().toLowerCase().contains(termo))
+                .toList();
     }
 
     @Override
     public List<Categoria> buscarPorDescricao(String descricao) {
-        return repositorio.buscar("descricao",descricao);
+        if (descricao == null || descricao.isBlank()) {
+            return repositorio.listarTodos();
+        }
+        String termo = descricao.trim().toLowerCase();
+        return repositorio.listarTodos().stream()
+                .filter(c -> c.getDescricao() != null && c.getDescricao().toLowerCase().contains(termo))
+                .toList();
     }
 
     @Override
     public List<Categoria> buscarPorTodos(String texto) {
-        return  repositorio.listarTodos();
+        if (texto == null || texto.isBlank()) {
+            return repositorio.listarTodos();
+        }
+        String termo = texto.trim().toLowerCase();
+        return repositorio.listarTodos().stream()
+                .filter(c -> {
+                    String statusTexto = c.isAtiva() ? "ativo" : "inativo";
+                    return String.valueOf(c.getId()).contains(termo)
+                            || (c.getNome() != null && c.getNome().toLowerCase().contains(termo))
+                            || (c.getDescricao() != null && c.getDescricao().toLowerCase().contains(termo))
+                            || statusTexto.contains(termo);
+                })
+                .toList();
     }
 }

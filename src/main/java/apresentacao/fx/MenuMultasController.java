@@ -25,6 +25,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
@@ -96,8 +97,8 @@ public class MenuMultasController extends MenuController {
 
         if (cbContrato != null) {
             cbContrato.getItems().setAll(listaContratosOpcoes.stream()
-                    .map(c -> "Contrato #" + c.getId() + " - " + 
-                             (c.getCliente() != null ? c.getCliente().getNome() : "Sem Cliente") + 
+                    .map(c -> "Contrato #" + c.getId() + " - " +
+                             (c.getCliente() != null ? c.getCliente().getNome() : "Sem Cliente") +
                              " (" + (c.getItem() != null ? c.getItem().getNome() : "Sem Item") + ")")
                     .toList());
             cbContrato.getSelectionModel().clearSelection();
@@ -189,7 +190,11 @@ public class MenuMultasController extends MenuController {
         listaFiltrada = new FilteredList<>(listaMultas, p -> true);
 
         if (pesquisa != null) {
-            pesquisa.textProperty().addListener((obs, antigo, novo) -> aplicarFiltro(novo));
+            pesquisa.setOnKeyPressed(event -> {
+                if (event.getCode() == KeyCode.ENTER) {
+                    aplicarFiltro(pesquisa.getText());
+                }
+            });
         }
 
         SortedList<Multa> listaOrdenada = new SortedList<>(listaFiltrada);
@@ -281,39 +286,33 @@ public class MenuMultasController extends MenuController {
         String txtvalor = valorMulta != null ? valorMulta.getText().trim() : "";
         String tipo = tipoMulta != null ? tipoMulta.getValue() : null;
 
-        if (posContrato < 0 || descricaomulta.isEmpty() || txtvalor.isEmpty() || tipo == null) {
-        	notificarPopUpErro("Preencha todos os campos!");
-            return;
-        }
-
-        float valor;
+        double valor;
         try {
-            valor = Float.parseFloat(txtvalor.replace(",", "."));
+            valor = Double.parseDouble(txtvalor.replace(",", "."));
         } catch (NumberFormatException e) {
-        	notificarPopUpErro("Valor inválido.");
+            valor = -1;
+        }
+
+        if (posContrato < 0 || posContrato >= listaContratosOpcoes.size()
+                || tipo == null || tipo.isBlank() || descricaomulta.isBlank() || valor <= 0) {
+            notificarPopUpErro("Erro ao cadastrar multa, verifique se os campos estão preenchidos corretamente.");
             return;
         }
 
-        if (Float.isNaN(valor) || Float.isInfinite(valor) || valor <= 0) {
-        	notificarPopUpErro("Valor inválido.");
-            return;
-        }
-
-        ContratoAluguel contratoSelecionado = listaContratosOpcoes.get(posContrato);
-        int idcontrato = contratoSelecionado.getId();
-
+        int idcontrato = listaContratosOpcoes.get(posContrato).getId();
         String data = LocalDate.now(ZoneId.of("America/Recife")).toString();
 
         Multa multa = new Multa(idcontrato, tipo, descricaomulta, valor, data);
 
-        if (sistema.registrarMulta(multa)) {
-            notificarPopUp("Multa cadastrada com sucesso! ID: " + multa.getId());
-            contratoSelecionado.setMultaPaga(false);
-            contratoSelecionado.setValorMulta(valor);
-            esconderTabela();
-            atualizarTabela();
-        } else {
-        	notificarPopUpErro("Erro ao cadastrar multa.");
+        try {
+            if (sistema.registrarMulta(multa)) {
+                notificarPopUp("Multa cadastrada com sucesso! ID: " + multa.getId());
+                atualizarTabela();
+            } else {
+                notificarPopUpErro("Erro ao cadastrar multa, verifique se os campos estão preenchidos corretamente.");
+            }
+        } catch (RuntimeException e) {
+            notificarPopUpErro("Erro ao cadastrar multa: " + e.getMessage());
         }
     }
 
@@ -364,20 +363,24 @@ public class MenuMultasController extends MenuController {
         Multa multa = obterMultaAlvo();
         if (multa == null) return;
 
-        if (multa.isPaga()) {
-        	notificarPopUp("Essa multa já está paga.");
-            return;
-        }
-
         if (!confirmar("Tem certeza que deseja quitar a multa " + multa.getId() + "?")) {
             return;
         }
 
-        if (sistema.quitarMulta(multa.getId())) {
-        	notificarPopUp("Multa quitada com sucesso.");
-            listarMultas();
-        } else {
-        	notificarPopUpErro("Erro ao quitar multa.");
+        try {
+            if (sistema.quitarMulta(multa.getId())) {
+                boolean todasPagas = sistema.listarMultasPorContrato(multa.getIdContrato()).stream()
+                        .allMatch(Multa::isPaga);
+                if (todasPagas) {
+                    sistema.quitarMultaContrato(multa.getIdContrato());
+                }
+                notificarPopUp("Multa quitada com sucesso.");
+                listarMultas();
+            } else {
+                notificarPopUpErro("Erro ao quitar multa.");
+            }
+        } catch (RuntimeException e) {
+            notificarPopUpErro("Erro ao quitar multa: " + e.getMessage());
         }
     }
 
@@ -391,7 +394,7 @@ public class MenuMultasController extends MenuController {
             if (id.isEmpty()) return null;
             atual = sistema.buscarMulta(id.get());
             if (atual == null) {
-            	notificarPopUpErro(NAO_ENCONTRADA);
+                notificarPopUpErro(NAO_ENCONTRADA);
             }
         }
         return atual;

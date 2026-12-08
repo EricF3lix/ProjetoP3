@@ -22,10 +22,9 @@ import repositories.JPAItemRepositorioDAO;
 import repositories.JPAMultaRepositorioDAO;
 import repositories.JPAUsuarioRepositorioDAO;
 
-
 public final class SistemaFactory {
 
-    private static final String EMAIL_ADMIN_PADRAO = "jacksonmepassaporfavor@loja.com";
+    private static final String EMAIL_ADMIN_PADRAO = "adm@loja.com";
 
     private SistemaFactory() {
     }
@@ -41,12 +40,12 @@ public final class SistemaFactory {
         JPAMultaRepositorioDAO      multaRepositorio      = new JPAMultaRepositorioDAO();
 
         // CAMADA DE NEGÓCIO
-        IGerenciamentoContratos  gerenciamentoContratos  = new GerenciamentoContratos(contratoRepositorio);
+        IGerenciamentoContratos  gerenciamentoContratos  = new GerenciamentoContratos(contratoRepositorio, itemRepositorio, multaRepositorio);
         IGerenciamentoUsuarios   gerenciamentoUsuarios   = new GerenciamentoUsuarios(usuarioRepositorio, gerenciamentoContratos);
         IGerenciamentoCategoria  gerenciamentoCategoria  = new GerenciamentoCategoria(categoriaRepositorio);
         IGerenciamentoFornecedor gerenciamentoFornecedor = new GerenciamentoFornecedor(fornecedorRepositorio);
         IGerenciamentoItens      gerenciamentoItens      = new GerenciamentoItens(itemRepositorio);
-        IGerenciamentoMultas     gerenciamentoMultas     = new GerenciamentoMultas(multaRepositorio);
+        IGerenciamentoMultas gerenciamentoMultas = new GerenciamentoMultas(multaRepositorio, contratoRepositorio);
 
         IRelatorios geradorRelatorios = new GeradorRelatorios(gerenciamentoContratos, gerenciamentoUsuarios);
 
@@ -61,12 +60,15 @@ public final class SistemaFactory {
     }
 
     public static void criarAdminPadrao(SistemaFacade sistema) {
+        if (sistema == null) {
+            return;
+        }
         if (sistema.buscarUsuarioPorEmail(EMAIL_ADMIN_PADRAO) == null) {
             Administrador admin = new Administrador(
-                    "Jackson-Raniel",
+                    "Administrador",
                     EMAIL_ADMIN_PADRAO,
                     "000.000.000-00",
-                    "obrigadojackson");
+                    "123");
             sistema.cadastrarUsuario(admin);
         }
     }

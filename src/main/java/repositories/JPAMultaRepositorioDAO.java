@@ -6,18 +6,21 @@ import entidades.Multa;
 
 public class JPAMultaRepositorioDAO implements IMultaRepositorioDAO {
 
-    private final ManipulaArquivo manipulaArquivo;
+    private final JPAGenericDAO manipulaArquivo;
 
     public JPAMultaRepositorioDAO() {
-        this(new ManipulaArquivo());
+        this(new JPAGenericDAO());
     }
 
-    public JPAMultaRepositorioDAO(ManipulaArquivo manipulaArquivo) {
+    public JPAMultaRepositorioDAO(JPAGenericDAO manipulaArquivo) {
         this.manipulaArquivo = manipulaArquivo;
     }
 
     @Override
     public void adicionar(Multa multa) {
+        if (multa == null) {
+            return;
+        }
         manipulaArquivo.escrever(multa);
     }
 
@@ -50,5 +53,4 @@ public class JPAMultaRepositorioDAO implements IMultaRepositorioDAO {
     public void atualizar(String coluna, Object valor, int id) {
         manipulaArquivo.atualizar(Multa.class, coluna, valor, id);
     }
-
 }

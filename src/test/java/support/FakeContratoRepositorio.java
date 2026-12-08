@@ -14,9 +14,13 @@ public class FakeContratoRepositorio implements IContratoRepositorioDAO {
     private int chamadasAtualizar = 0;
 
     @Override
-    public void adicionar(ContratoAluguel contrato) {
+    public boolean adicionar(ContratoAluguel contrato) {
+        if (contrato == null) {
+            return false;
+        }
         definirId(contrato, proximoId++);
         contratos.add(contrato);
+        return true;
     }
 
     @Override
@@ -35,14 +39,17 @@ public class FakeContratoRepositorio implements IContratoRepositorioDAO {
     @Override
     public List<ContratoAluguel> buscarPorCliente(int idCliente) {
         return contratos.stream()
-                .filter(contrato -> contrato.getCliente().getId() == idCliente)
+                .filter(contrato -> contrato.getCliente() != null
+                        && contrato.getCliente().getId() == idCliente)
                 .toList();
     }
 
     @Override
     public ContratoAluguel buscarContratoAtivoPorItem(int idItem) {
         return contratos.stream()
-                .filter(contrato -> contrato.getItem().getId() == idItem && contrato.estaAtivo())
+                .filter(contrato -> contrato.getItem() != null
+                        && contrato.getItem().getId() == idItem
+                        && contrato.estaAtivo())
                 .findFirst()
                 .orElse(null);
     }
@@ -67,6 +74,24 @@ public class FakeContratoRepositorio implements IContratoRepositorioDAO {
         ContratoAluguel contrato = buscarPorId(id);
         if (contrato != null && coluna != null) {
             atualizarCampo(contrato, coluna, valor);
+        }
+    }
+
+    @Override
+    public boolean clientePossuiMulta(int idCliente) {
+        return buscarPorCliente(idCliente).stream()
+                .anyMatch(contrato -> contrato.getValorMulta() > 0 && !contrato.isMultaPaga());
+    }
+
+    public void sincronizar(ContratoAluguel contrato) {
+        if (contrato == null) {
+            return;
+        }
+        for (int i = 0; i < contratos.size(); i++) {
+            if (contratos.get(i).getId() == contrato.getId()) {
+                contratos.set(i, contrato);
+                return;
+            }
         }
     }
 

@@ -26,6 +26,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -121,6 +122,12 @@ public class MenuUsuariosFuncionarioController extends MenuController {
     @Override
     public String getTitulo() {
         return "Gerenciar Usuários";
+    }
+
+    @Override
+    protected void aoExibir() {
+        exibirPainel(painelTabela);
+        carregarTabela();
     }
 
     @FXML
@@ -277,7 +284,11 @@ public class MenuUsuariosFuncionarioController extends MenuController {
         listaFiltrada = new FilteredList<>(listaUsuarios, p -> true);
 
         if (txtPesquisa != null) {
-            txtPesquisa.textProperty().addListener((obs, valorAntigo, novoValor) -> aplicarFiltro(novoValor));
+            txtPesquisa.setOnKeyPressed(event -> {
+                if (event.getCode() == KeyCode.ENTER) {
+                    aplicarFiltro(txtPesquisa.getText());
+                }
+            });
         }
 
         SortedList<Usuario> listaOrdenada = new SortedList<>(listaFiltrada);
@@ -338,6 +349,7 @@ public class MenuUsuariosFuncionarioController extends MenuController {
     public void aoLimparPesquisa(ActionEvent event) {
         if (txtPesquisa != null) txtPesquisa.clear();
         if (cbFiltro != null) cbFiltro.setValue(OPCAO_TODOS);
+        aplicarFiltro("");
     }
 
     public void setSistema(SistemaFacade sistema) {
@@ -347,7 +359,7 @@ public class MenuUsuariosFuncionarioController extends MenuController {
 
     protected void carregarTabela() {
         if (sistema != null) {
-                List<Usuario> usuarios = sistema.listarUsuarios();
+            List<Usuario> usuarios = sistema.listarUsuarios();
             if (usuarios != null) {
                 listaUsuarios.setAll(usuarios);
             }
@@ -394,34 +406,37 @@ public class MenuUsuariosFuncionarioController extends MenuController {
     public void aoSalvarCadastro(ActionEvent event) {
         if (sistema == null) return;
 
-        String nome = txtCadNome.getText().trim();
-        String email = txtCadEmail.getText().trim();
-        String cpf = txtCadCpf.getText().trim();
-        String senha = txtCadSenha.getText().trim();
+        String nome = txtCadNome.getText() != null ? txtCadNome.getText().trim() : "";
+        String email = txtCadEmail.getText() != null ? txtCadEmail.getText().trim() : "";
+        String cpf = txtCadCpf.getText() != null ? txtCadCpf.getText().replaceAll("\\D", "") : "";
+        String senha = txtCadSenha.getText() != null ? txtCadSenha.getText().trim() : "";
 
-        if (nome.isEmpty() || email.isEmpty() || cpf.isEmpty() || senha.isEmpty()) {
-            lblCadMensagem.setText("Por favor, preencha todos os campos.");
-            lblCadMensagem.setStyle(STYLE_TEXT_RED);
+        if (nome.isBlank() || !nome.matches("[A-Za-zÀ-ÿ ]+") || senha.isBlank() || !Usuario.emailValido(email) || !cpf.matches("\\d{11}")) {
+            notificarPopUpErro("Erro ao cadastrar usuário, verifique se os campos estão preenchidos corretamente (nome sem números, CPF com 11 dígitos e e-mail válido).");
             return;
         }
 
+        String cpfFormatado = cpf.replaceFirst("(\\d{3})(\\d{3})(\\d{3})(\\d{2})", "$1.$2.$3-$4");
+
         Usuario novoUsuario = switch (tipoCadastroAtual) {
-            case "Funcionário" -> new Funcionario(nome, email, cpf, senha);
-            case "Administrador" -> new Administrador(nome, email, cpf, senha);
-            default -> new Cliente(nome, email, cpf, senha);
+            case "Funcionário" -> new Funcionario(nome, email, cpfFormatado, senha);
+            case "Administrador" -> new Administrador(nome, email, cpfFormatado, senha);
+            default -> new Cliente(nome, email, cpfFormatado, senha);
         };
 
-        if (sistema.cadastrarUsuario(novoUsuario)) {
-            lblCadMensagem.setText(tipoCadastroAtual + " cadastrado com sucesso! ID: " + novoUsuario.getId());
-            lblCadMensagem.setStyle("-fx-text-fill: green;");
-            txtCadNome.clear();
-            txtCadEmail.clear();
-            txtCadCpf.clear();
-            txtCadSenha.clear();
-            carregarTabela();
-        } else {
-            lblCadMensagem.setText("Erro: CPF ou e-mail já cadastrado.");
-            lblCadMensagem.setStyle(STYLE_TEXT_RED);
+        try {
+            if (sistema.cadastrarUsuario(novoUsuario)) {
+                notificarPopUp(tipoCadastroAtual + " cadastrado com sucesso! ID: " + novoUsuario.getId());
+                txtCadNome.clear();
+                txtCadEmail.clear();
+                txtCadCpf.clear();
+                txtCadSenha.clear();
+                carregarTabela();
+            } else {
+                notificarPopUpErro("Erro ao cadastrar usuário, verifique se os campos estão preenchidos corretamente.");
+            }
+        } catch (RuntimeException e) {
+            notificarPopUpErro("Erro ao cadastrar usuário: " + e.getMessage());
         }
     }
 

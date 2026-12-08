@@ -1,9 +1,11 @@
 package entidades;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import org.hibernate.annotations.Check;
 
 @Entity
 public class Categoria {
@@ -11,11 +13,19 @@ public class Categoria {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @Column(nullable = false, unique = true)
+    @Check(constraints = "length(trim(nome)) > 0 AND nome !~ '^[0-9]+$'")
     private String nome;
+
+    @Check(constraints = "descricao !~ '^[0-9]+$'")
     private String descricao;
+
+    @Column(nullable = false)
     private boolean ativo;
 
-    public Categoria(){}
+    public Categoria() {
+    }
 
     public Categoria(String nome, String descricao) {
         this.nome = nome;
@@ -35,32 +45,20 @@ public class Categoria {
         return nome;
     }
 
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
-
     public String getDescricao() {
         return descricao;
-    }
-
-    public void setDescricao(String descricao) {
-        this.descricao = descricao;
     }
 
     public boolean isAtiva() {
         return ativo;
     }
 
-    public void setAtiva(boolean ativa) {
-        this.ativo = ativa;
-    }
-
     public void desativar() {
         this.ativo = false;
     }
-    @Override 
+
+    @Override
     public String toString() {
         return this.getNome() != null ? this.getNome() : "-";
     }
-
 }

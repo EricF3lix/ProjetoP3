@@ -14,6 +14,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.VBox;
 
 public class MenuCategoriasController extends MenuController {
@@ -49,6 +50,7 @@ public class MenuCategoriasController extends MenuController {
 
     private boolean listener = false;
 
+    private static final String FILTRO_TODOS = "Todos";
     @Override
     protected String getTitulo() {
         return "Gerenciar Categorias";
@@ -58,12 +60,21 @@ public class MenuCategoriasController extends MenuController {
     protected void aoExibir() {
         tabela.setPlaceholder(new Label("Nenhuma categoria cadastrada"));
         if (!listener) {
-            pesquisa.textProperty().addListener((obj, antigo, novo) -> fazPesquisa(novo));
+            pesquisa.setOnKeyPressed(event -> {
+                if (event.getCode() == KeyCode.ENTER) {
+                    fazPesquisa(pesquisa.getText());
+                }
+            });
+            filtro.valueProperty().addListener((obs, antigo, novo) -> {
+                if (novo != null) {
+                    fazPesquisa(pesquisa.getText());
+                }
+            });
             this.listener = true;
 
             configurarColunas();
         }
-        filtro.setValue("Todos");
+        filtro.setValue(FILTRO_TODOS);
         listarCategorias();
     }
 
@@ -144,23 +155,27 @@ public class MenuCategoriasController extends MenuController {
     }
 
     @FXML private void cadastrarCategoria() {
-        String nome = txtNome.getText().trim();
-        String descricao = txtDescricao.getText().trim();
+        String nome = txtNome.getText() != null ? txtNome.getText().trim() : "";
+        String descricao = txtDescricao.getText() != null ? txtDescricao.getText().trim() : "";
 
-        if (nome.isEmpty() || descricao.isEmpty()) {
-        	notificarPopUpErro("Preencha todos os campos!");
+        if (nome.isBlank()) {
+            notificarPopUpErro("Erro ao cadastrar categoria, verifique se os campos estão preenchidos corretamente.");
             return;
         }
 
         Categoria categoria = new Categoria(nome, descricao);
 
-        if (sistema.cadastrarCategoria(categoria)) {
-        	notificarPopUp("Categoria cadastrada com sucesso!");
-            txtNome.clear();
-            txtDescricao.clear();
-            listarCategorias();
-        } else {
-        	notificarPopUpErro("Já existe uma categoria com esse nome");
+        try {
+            if (sistema.cadastrarCategoria(categoria)) {
+                notificarPopUp("Categoria cadastrada com sucesso!");
+                txtNome.clear();
+                txtDescricao.clear();
+                listarCategorias();
+            } else {
+                notificarPopUpErro("Erro ao cadastrar categoria, verifique se os campos estão preenchidos corretamente.");
+            }
+        } catch (RuntimeException e) {
+            notificarPopUpErro("Erro ao cadastrar categoria: " + e.getMessage());
         }
     }
 
@@ -168,25 +183,31 @@ public class MenuCategoriasController extends MenuController {
         Categoria atual = (Categoria) btnAtualizar.getUserData();
         if (atual == null) return;
 
-        String nome = txtNome.getText().trim();
-        String descricao = txtDescricao.getText().trim();
+        String nome = txtNome.getText() != null ? txtNome.getText().trim() : "";
+        String descricao = txtDescricao.getText() != null ? txtDescricao.getText().trim() : "";
 
-        if (nome.isEmpty() || descricao.isEmpty()) {
-        	notificarPopUpErro("Preencha todos os campos!");
+        if (nome.isBlank()) {
+            notificarPopUpErro("Erro ao atualizar categoria, verifique se os campos estão preenchidos corretamente.");
             return;
         }
 
-        boolean atualizou = false;
+        try {
+            boolean atualizou = false;
+            atualizou |= sistema.atualizarCategoria("nome", nome, atual.getId());
+            atualizou |= sistema.atualizarCategoria("descricao", descricao, atual.getId());
 
-        atualizou |= sistema.atualizarCategoria("nome",      nome,      atual.getId());
-        atualizou |= sistema.atualizarCategoria("descricao", descricao, atual.getId());
-
-        if (atualizou){notificarPopUp("Categoria atualizada com sucesso!");}
-        else{notificarPopUp("Categoria não atualizada!");}
-        btnAtualizar.setUserData(null);
-        txtNome.clear();
-        txtDescricao.clear();
-        listarCategorias();
+            if (atualizou) {
+                notificarPopUp("Categoria atualizada com sucesso!");
+            } else {
+                notificarPopUpErro("Categoria não atualizada!");
+            }
+            btnAtualizar.setUserData(null);
+            txtNome.clear();
+            txtDescricao.clear();
+            listarCategorias();
+        } catch (RuntimeException e) {
+            notificarPopUpErro("Erro ao atualizar categoria: " + e.getMessage());
+        }
     }
 
     @FXML private void desativarCategoria() {
@@ -197,11 +218,15 @@ public class MenuCategoriasController extends MenuController {
             return;
         }
 
-        if (sistema.desativarCategoria(categoria.getId())) {
-        	notificarPopUp("Categoria desativada com sucesso.");
-            listarCategorias();
-        } else {
-        	notificarPopUpErro("Erro ao desativar categoria.");
+        try {
+            if (sistema.desativarCategoria(categoria.getId())) {
+                notificarPopUp("Categoria desativada com sucesso.");
+                listarCategorias();
+            } else {
+                notificarPopUpErro("Erro ao desativar categoria.");
+            }
+        } catch (RuntimeException e) {
+            notificarPopUpErro("Erro ao desativar categoria: " + e.getMessage());
         }
     }
 
@@ -215,22 +240,27 @@ public class MenuCategoriasController extends MenuController {
         colocaTabela();
 
         if (filtro.getValue() == null) {
-            filtro.getSelectionModel().selectFirst();
+            filtro.setValue(FILTRO_TODOS);
+        }
+
+        if (pesquisado == null || pesquisado.isBlank()) {
+            listarCategorias();
+            return;
         }
 
         switch (filtro.getValue()) {
-            case "Todos" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarCategoriaPorTodos(pesquisado)));
+            case FILTRO_TODOS -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarCategoriaPorTodos(pesquisado)));
             case "ID" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarCategoriaPorId(pesquisado)));
             case "Nome" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarCategoriaPorNome(pesquisado)));
             case "Descrição" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarCategoriaPorDescricao(pesquisado)));
-            default -> filtro.getSelectionModel().selectFirst();
+            default -> listarCategorias();
         }
     }
 
     @FXML private void aoLimparPesquisa() {
-        colocaTabela();
         pesquisa.clear();
-        filtro.getSelectionModel().clearSelection();
+        filtro.setValue(FILTRO_TODOS);
+        listarCategorias();
     }
 
     private Categoria obterCategoriaAlvo() {
@@ -242,7 +272,7 @@ public class MenuCategoriasController extends MenuController {
             if (id.isEmpty()) return null;
             atual = sistema.buscarCategoria(id.get());
             if (atual == null) {
-            	notificarPopUpErro(NAO_ENCONTRADA);
+                notificarPopUpErro(NAO_ENCONTRADA);
             }
         }
         return atual;

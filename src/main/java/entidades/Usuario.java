@@ -1,5 +1,6 @@
 package entidades;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -7,6 +8,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
+import org.hibernate.annotations.Check;
 
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
@@ -16,10 +18,24 @@ public abstract class Usuario {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @Column(nullable = false)
+    @Check(constraints = "length(trim(nome)) > 0 AND nome ~ '^[A-Za-zÀ-ÿ ]+$'")
     private String nome;
+
+    @Column(nullable = false, unique = true)
+    @Check(constraints = "length(trim(cpf)) > 0 AND cpf ~ '^[0-9]{3}\\.[0-9]{3}\\.[0-9]{3}-[0-9]{2}$'")
     private String cpf;
+
+    @Column(nullable = false, unique = true)
+    @Check(constraints = "length(trim(email)) > 0 AND email ~ '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'")
     private String email;
+
+    @Column(nullable = false)
+    @Check(constraints = "length(trim(senha)) > 0")
     private String senha;
+
+    @Column(nullable = false)
     private boolean ativo;
 
     protected Usuario() {
@@ -47,10 +63,6 @@ public abstract class Usuario {
         return ativo;
     }
 
-    public void setAtivo(boolean ativo) {
-        this.ativo = ativo;
-    }
-
     public String getNome() {
         return nome;
     }
@@ -63,6 +75,19 @@ public abstract class Usuario {
         return email;
     }
 
+    public static boolean emailValido(String email) {
+        if (email == null || email.isBlank()) {
+            return false;
+        }
+        int arroba = email.indexOf('@');
+        int ultimoPonto = email.lastIndexOf('.');
+        return arroba > 0
+                && arroba == email.lastIndexOf('@')
+                && ultimoPonto > arroba + 1
+                && ultimoPonto < email.length() - 1
+                && email.chars().noneMatch(Character::isWhitespace);
+    }
+
     public void setEmail(String email) {
         this.email = email;
     }
@@ -70,11 +95,15 @@ public abstract class Usuario {
     public String getCpf() {
         return cpf;
     }
+    
+    public void setCpf(String cpf) {
+        this.cpf = cpf;
+    }
 
     public String getSenha() {
         return senha;
     }
-
+    
     public void setSenha(String senha) {
         this.senha = senha;
     }

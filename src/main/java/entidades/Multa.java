@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import org.hibernate.annotations.Check;
 
 @Entity
 public class Multa {
@@ -12,12 +13,24 @@ public class Multa {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @Column(nullable = false)
     private int idContrato;
+
+    @Column(nullable = false)
     private String tipo;
-    @Column(length = 500)
+
+    @Column(length = 500, nullable = false)
     private String descricao;
+
+    @Column(nullable = false)
+    @Check(constraints = "valor >= 0")
     private double valor;
+
+    @Column(nullable = false)
     private boolean paga;
+
+    @Column(nullable = false)
     private String dataCriacao;
 
     protected Multa() {
@@ -28,8 +41,8 @@ public class Multa {
         this.tipo = tipo;
         this.descricao = descricao;
         this.valor = valor;
-        this.paga = false;
         this.dataCriacao = dataCriacao;
+        this.paga = false;
     }
 
     public int getId() {
@@ -37,9 +50,9 @@ public class Multa {
     }
 
     public void setId(int id) {
-    	this.id = id;
+        this.id = id;
     }
-    
+
     public int getIdContrato() {
         return idContrato;
     }
@@ -64,16 +77,7 @@ public class Multa {
         return dataCriacao;
     }
 
-    public void setValor(double valor) {
-        this.valor = valor;
-    }
-
-    public void setPaga(boolean paga) {
-        this.paga = paga;
-    }
-
     public void pagar() {
         this.paga = true;
     }
-
 }

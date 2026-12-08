@@ -1,7 +1,9 @@
 package repositories;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import entidades.Fornecedor;
 
@@ -9,54 +11,63 @@ public class JPAFornecedorRepositorioDAO implements IFornecedorRepositorioDAO {
 
     private static final String CAMPO_RAZAO_SOCIAL = "razaoSocial";
 
-    private final ManipulaArquivo manipulaArquivo;
+    private final JPAGenericDAO manipulaArquivo;
 
     public JPAFornecedorRepositorioDAO() {
-
-        manipulaArquivo = new ManipulaArquivo();
-
+        manipulaArquivo = new JPAGenericDAO();
     }
 
     @Override
     public boolean adicionar(Fornecedor fornecedor) {
         return manipulaArquivo.escrever(fornecedor);
-
     }
 
     @Override
     public List<Fornecedor> listarTodos() {
         return manipulaArquivo.carregarTudo(Fornecedor.class);
-
     }
 
     @Override
-    public boolean atualizar(Fornecedor fornecedor) { 
-    	ArrayList<Boolean> sucesso = new ArrayList<>();
-    	
-    	sucesso.add(manipulaArquivo.atualizar(Fornecedor.class, CAMPO_RAZAO_SOCIAL, fornecedor.getRazaoSocial(), fornecedor.getId()));
-    	sucesso.add(manipulaArquivo.atualizar(Fornecedor.class, "cnpj", fornecedor.getCnpj(), fornecedor.getId()));
-    	sucesso.add(manipulaArquivo.atualizar(Fornecedor.class, "email", fornecedor.getEmail(), fornecedor.getId()));
-    	sucesso.add(manipulaArquivo.atualizar(Fornecedor.class, "telefone", fornecedor.getTelefone(), fornecedor.getId()));
-    	sucesso.add(manipulaArquivo.atualizar(Fornecedor.class, "ativo", true, fornecedor.getId()));
-    	
-    	return !sucesso.contains(false);
-    }
-    
-    @Override
-    public boolean desativar(int id) {
-    	return manipulaArquivo.desativar(Fornecedor.class, id);
-
+    public boolean atualizar(Fornecedor fornecedor) {
+        if (fornecedor == null) {
+            return false;
         }
 
-    public List<Fornecedor> removeDuplicado(List<Fornecedor> lista){
-    	for (int i = lista.size() - 1; i > 0; i--) {
-    	    if (lista.get(i).getId() == lista.get(i - 1).getId()) {
-    	        lista.remove(i);
-    	    }
-    	}
-    	return lista;
+        int id = fornecedor.getId();
+        if (id == 0 && fornecedor.getCnpj() != null && !fornecedor.getCnpj().isBlank()) {
+            List<Fornecedor> encontrados = manipulaArquivo.buscaExata(Fornecedor.class, "cnpj", fornecedor.getCnpj());
+            if (!encontrados.isEmpty()) {
+                id = encontrados.getFirst().getId();
+            }
+        }
+        if (id == 0) {
+            return false;
+        }
+
+        List<Boolean> resultados = List.of(
+                manipulaArquivo.atualizar(Fornecedor.class, CAMPO_RAZAO_SOCIAL, fornecedor.getRazaoSocial(), id),
+                manipulaArquivo.atualizar(Fornecedor.class, "cnpj", fornecedor.getCnpj(), id),
+                manipulaArquivo.atualizar(Fornecedor.class, "email", fornecedor.getEmail(), id),
+                manipulaArquivo.atualizar(Fornecedor.class, "telefone", fornecedor.getTelefone(), id),
+                manipulaArquivo.atualizar(Fornecedor.class, "ativo", true, id)
+        );
+
+        return !resultados.contains(false);
     }
-    
+
+    @Override
+    public boolean desativar(int id) {
+        return manipulaArquivo.desativar(Fornecedor.class, id);
+    }
+
+    public List<Fornecedor> removeDuplicado(List<Fornecedor> lista) {
+        Map<Integer, Fornecedor> unicos = new LinkedHashMap<>();
+        for (Fornecedor fornecedor : lista) {
+            unicos.putIfAbsent(fornecedor.getId(), fornecedor);
+        }
+        return new ArrayList<>(unicos.values());
+    }
+
     @Override
     public List<Fornecedor> buscarPesquisa(String valor, String campo) {
         ArrayList<Fornecedor> fornecedores = new ArrayList<>();
@@ -77,11 +88,8 @@ public class JPAFornecedorRepositorioDAO implements IFornecedorRepositorioDAO {
         return fornecedores;
     }
 
-
     @Override
     public Fornecedor buscarFornecedor(int id) {
         return manipulaArquivo.buscaUnica(Fornecedor.class, id);
-
     }
-
 }

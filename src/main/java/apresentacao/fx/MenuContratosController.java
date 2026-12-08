@@ -28,6 +28,7 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -49,7 +50,7 @@ public class MenuContratosController extends MenuController {
     @FXML
     private Button btnLimparPesquisa;
 
-    @FXML 
+    @FXML
     private TableView<ContratoAluguel> tabela;
 
     @FXML private VBox dadosContrato;
@@ -174,7 +175,11 @@ public class MenuContratosController extends MenuController {
         listaFiltrada = new FilteredList<>(listaContratos, p -> true);
 
         if (pesquisa != null) {
-            pesquisa.textProperty().addListener((obs, antigo, novo) -> aplicarFiltro(novo));
+            pesquisa.setOnKeyPressed(event -> {
+                if (event.getCode() == KeyCode.ENTER) {
+                    aplicarFiltro(pesquisa.getText());
+                }
+            });
         }
 
         SortedList<ContratoAluguel> listaOrdenada = new SortedList<>(listaFiltrada);
@@ -197,9 +202,9 @@ public class MenuContratosController extends MenuController {
             String filtroSelecionado = cbFiltro != null && cbFiltro.getValue() != null ? cbFiltro.getValue() : FILTRO_TODOS;
 
             boolean bateuId = String.valueOf(contrato.getId()).contains(termoFormatado);
-            boolean bateuCliente = contrato.getCliente() != null && contrato.getCliente().getNome() != null 
+            boolean bateuCliente = contrato.getCliente() != null && contrato.getCliente().getNome() != null
                     && contrato.getCliente().getNome().toLowerCase().contains(termoFormatado);
-            boolean bateuItem = contrato.getItem() != null && contrato.getItem().getNome() != null 
+            boolean bateuItem = contrato.getItem() != null && contrato.getItem().getNome() != null
                     && contrato.getItem().getNome().toLowerCase().contains(termoFormatado);
             boolean bateuStatus = contrato.getStatus() != null && contrato.getStatus().toLowerCase().contains(termoFormatado);
 
@@ -239,7 +244,7 @@ public class MenuContratosController extends MenuController {
         mostrarTabela();
     }
 
-    @FXML 
+    @FXML
     private void mostrarTabela() {
         if (tabelaContrato != null && dadosContrato != null) {
             dadosContrato.setVisible(false);
@@ -249,7 +254,7 @@ public class MenuContratosController extends MenuController {
         }
     }
 
-    @FXML 
+    @FXML
     private void escondeTabela() {
         if (tabelaContrato != null && dadosContrato != null) {
             tabelaContrato.setVisible(false);
@@ -269,42 +274,35 @@ public class MenuContratosController extends MenuController {
         LocalDate dataInicio = dpDataInicio != null ? dpDataInicio.getValue() : null;
         LocalDate dataFinal = dpDataFinal != null ? dpDataFinal.getValue() : null;
 
-        if (posCliente < 0 || posItem < 0 || dataInicio == null || dataFinal == null) {
-        	notificarPopUpErro("Por favor, selecione o cliente, o item e as datas de início e fim.");
-            return;
-        }
-
-        if (dataInicio.isAfter(dataFinal) || dataInicio.equals(dataFinal)) {
-        	notificarPopUpErro("A data de devolução deve ser posterior à data de retirada.");
+        if (posCliente < 0 || posItem < 0 || dataInicio == null || dataFinal == null || dataFinal.isBefore(dataInicio)) {
+            notificarPopUpErro("Erro ao registrar aluguel, verifique se cliente, item e datas estão preenchidos corretamente.");
             return;
         }
 
         Cliente cliente = listaClientes.get(posCliente);
+        if (sistema.clientePossuiMultaPendente(cliente.getId())){
+            notificarPopUpErro("O cliente possui multas");
+            return;
+        }
+
         Item item = listaItensDisponiveis.get(posItem);
-
-        if (sistema.clientePossuiMultaPendente(cliente.getId())) {
-        	notificarPopUpErro("Cliente possui multa pendente e não pode realizar novos aluguéis.");
-            return;
-        }
-
-        if (!item.estaDisponivel()) {
-        	notificarPopUpErro("Item indisponível para aluguel. Status atual: " + item.getStatus());
-            return;
-        }
-
-        long quantidadeDias = ChronoUnit.DAYS.between(dataInicio, dataFinal);
-        double valorTotal = quantidadeDias * item.getTaxaDiaria();
+        long dias = Math.max(1, ChronoUnit.DAYS.between(dataInicio, dataFinal));
+        double valorTotal = dias * item.getTaxaDiaria();
 
         ContratoAluguel aluguel = new ContratoAluguel(cliente, item, dataInicio.toString(), dataFinal.toString(), valorTotal);
 
-        if (sistema.cadastrarContrato(aluguel)) {
-            item.alugar();
-            notificarPopUp("Aluguel registrado com sucesso! ID do Contrato: " + aluguel.getId() + "\nValor total: R$ " + String.format("%.2f", valorTotal));
-            limparFormulario();
-            carregarTabela();
-            mostrarTabela();
-        } else {
-        	notificarPopUpErro("Erro ao cadastrar o contrato no sistema.");
+        try {
+            if (sistema.cadastrarContrato(aluguel)) {
+                notificarPopUp("Aluguel registrado com sucesso! ID do Contrato: " + aluguel.getId()
+                        + "\nValor total: R$ " + String.format("%.2f", valorTotal));
+                limparFormulario();
+                carregarTabela();
+                mostrarTabela();
+            } else {
+                notificarPopUpErro("Erro ao cadastrar o contrato no sistema.");
+            }
+        } catch (RuntimeException e) {
+            notificarPopUpErro("Erro ao cadastrar o contrato: " + e.getMessage());
         }
     }
 
@@ -319,11 +317,6 @@ public class MenuContratosController extends MenuController {
         mostrarTabela();
         ContratoAluguel contrato = obterContratoAlvo();
         if (contrato == null) return;
-
-        if (!contrato.estaAtivo() || contrato.estaFinalizado()) {
-        	notificarPopUpErro("Este contrato não está ativo. Status: " + contrato.getStatus());
-            return;
-        }
 
         LocalDate real = exibirDialogoFinalizacao(contrato);
         if (real == null) return;
@@ -373,33 +366,28 @@ public class MenuContratosController extends MenuController {
     }
 
     private void processarFinalizacao(ContratoAluguel contrato, LocalDate real) {
-        LocalDate prevista = LocalDate.parse(contrato.getDataDevolucaoPrevista());
-        contrato.setDataDevolucaoReal(real.toString());
+        try {
+            if (!sistema.finalizarContrato(contrato.getId(), real.toString())) {
+                notificarPopUpErro("Não é possível finalizar o contrato: verifique se ele está ativo ou se possui multa em aberto.");
+                return;
+            }
 
-        long diasAtraso = ChronoUnit.DAYS.between(prevista, real);
-        
-        if(!contrato.isMultaPaga()) {
-            info("O cliente deve pagar a multa antes de realizar novos aluguéis.");
-            return;
-        }
-        if (diasAtraso > 0) {
-            double multa = sistema.calcularMulta(diasAtraso, contrato.getItem().getTaxaDiaria());
-            contrato.setValorMulta(multa);
-            contrato.setMultaPaga(false);
-            notificarPopUp(String.format("Contrato finalizado com atraso de %d dia(s). Multa gerada: R$ %.2f", diasAtraso, multa));
-            String data = LocalDate.now(ZoneId.of("America/Recife")).toString();
-            Multa multaNova = new Multa(contrato.getId(),"Atraso na devolução","Multa gerada automaticamente", multa, data);
-            sistema.registrarMulta(multaNova);
+            LocalDate prevista = LocalDate.parse(contrato.getDataDevolucaoPrevista());
+            long diasAtraso = ChronoUnit.DAYS.between(prevista, real);
 
-        } else {
-        	notificarPopUp("Devolução realizada dentro do prazo.");
-        }
-        contrato.getItem().devolver();
+            if (diasAtraso > 0) {
+                double multa = sistema.calcularMulta(diasAtraso, contrato.getItem().getTaxaDiaria());
+                String data = LocalDate.now(FUSO_HORARIO).toString();
+                Multa multaNova = new Multa(contrato.getId(), "Atraso na devolução", "Multa gerada automaticamente", multa, data);
+                sistema.registrarMulta(multaNova);
+                notificarPopUp(String.format("Contrato finalizado com atraso de %d dia(s). Multa gerada: R$ %.2f", diasAtraso, multa));
+            } else {
+                notificarPopUp("Devolução realizada dentro do prazo.");
+            }
 
-        if (sistema.finalizarContrato(contrato.getId(), real.toString())) {
             carregarTabela();
-        } else {
-        	notificarPopUpErro("Erro ao finalizar contrato.");
+        } catch (RuntimeException e) {
+            notificarPopUpErro("Erro ao finalizar contrato: " + e.getMessage());
         }
     }
 
@@ -409,21 +397,19 @@ public class MenuContratosController extends MenuController {
         ContratoAluguel contrato = obterContratoAlvo();
         if (contrato == null) return;
 
-        if ("FINALIZADO".equalsIgnoreCase(contrato.getStatus())) {
-        	notificarPopUpErro("Não é possível cancelar um contrato já finalizado.");
-            return;
-        }
-
         if (!confirmar("Tem certeza que deseja cancelar o contrato ID " + contrato.getId() + "?")) {
             return;
         }
 
-        if (sistema.cancelarContrato(contrato.getId())) {
-            contrato.getItem().devolver();
-            notificarPopUp("Contrato cancelado com sucesso. Item devolvido ao estoque.");
-            carregarTabela();
-        } else {
-        	notificarPopUpErro("Erro ao cancelar contrato.");
+        try {
+            if (sistema.cancelarContrato(contrato.getId())) {
+                notificarPopUp("Contrato cancelado com sucesso. Item devolvido ao estoque.");
+                carregarTabela();
+            } else {
+                notificarPopUpErro("Não é possível cancelar o contrato: verifique se ele está ativo ou se possui multa em aberto.");
+            }
+        } catch (RuntimeException e) {
+            notificarPopUpErro("Erro ao cancelar contrato: " + e.getMessage());
         }
     }
 
