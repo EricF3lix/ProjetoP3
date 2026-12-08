@@ -8,6 +8,7 @@ import business.interfaces.IGerenciamentoContratos;
 import entidades.ContratoAluguel;
 import repositories.IContratoRepositorioDAO;
 import repositories.IItemRepositorioDAO;
+import repositories.IMultaRepositorioDAO;
 
 public class GerenciamentoContratos implements IGerenciamentoContratos {
 
@@ -15,14 +16,23 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
 
     private final IContratoRepositorioDAO repositorio;
     private final IItemRepositorioDAO itemRepositorio;
+    private final IMultaRepositorioDAO multaRepositorio;
 
     public GerenciamentoContratos(IContratoRepositorioDAO repositorio) {
-        this(repositorio, null);
+        this(repositorio, null, null);
     }
 
     public GerenciamentoContratos(IContratoRepositorioDAO repositorio, IItemRepositorioDAO itemRepositorio) {
+        this(repositorio, itemRepositorio, null);
+    }
+
+    public GerenciamentoContratos(
+            IContratoRepositorioDAO repositorio,
+            IItemRepositorioDAO itemRepositorio,
+            IMultaRepositorioDAO multaRepositorio) {
         this.repositorio = repositorio;
         this.itemRepositorio = itemRepositorio;
+        this.multaRepositorio = multaRepositorio;
     }
 
     @Override

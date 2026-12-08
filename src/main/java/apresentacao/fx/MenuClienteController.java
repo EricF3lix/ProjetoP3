@@ -1,5 +1,9 @@
 package apresentacao.fx;
 
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 import entidades.Cliente;
 import entidades.ContratoAluguel;
 import entidades.Item;
@@ -11,10 +15,6 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
 import javafx.scene.input.KeyCode;
-
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 public class MenuClienteController extends MenuController {
 
@@ -32,7 +32,9 @@ public class MenuClienteController extends MenuController {
     @FXML private ComboBox<String> filtroCampo;
 
     @FXML private Label bemVindo;
+
     private Cliente cliente;
+    private boolean listener = false;
 
     @Override
     protected String getTitulo() {
@@ -44,81 +46,93 @@ public class MenuClienteController extends MenuController {
         if (cliente != null && cliente.getNome() != null) {
             bemVindo.setText("Bem-vindo(a), " + cliente.getNome());
         }
-        tabelaItens.setPlaceholder(new Label("Nenhum item disponível"));
-        tabelaContratos.setPlaceholder(new Label("Você não tem aluguéis ativos"));
 
-        filtroTipo.valueProperty().addListener((obs, old, novo) -> {
-            if (ITENS.equals(novo)) {
-                trocaPesquisa(true);
-                filtroCampo.getItems().setAll("ID", "Nome", "Categoria", "Taxa");
-                listarItensDisponiveis();
-            } else if (ALUGUEIS.equals(novo)) {
-                filtroCampo.getItems().setAll("ID", "Item", DATA_RETIRADA, DATA_DEVOLUCAO, "Status", "Valor total", "Valor multa");
-                historicoAlugueis();
-            }
-            filtroCampo.getSelectionModel().clearSelection();
-        });
-
-        filtroCampo.valueProperty().addListener((obs, old, novo) -> {
-            if (novo == null) {
-                return;
-            }
-            trocaPesquisa(!Set.of(DATA_DEVOLUCAO, DATA_RETIRADA).contains(novo));
-        });
-
-        pesquisa.setOnKeyPressed(event -> {
-            if (event.getCode() == KeyCode.ENTER) {
-                String tipo = filtroTipo.getValue();
-                if (ITENS.equals(tipo)) {
-                    pesquisaItens();
-                } else if (ALUGUEIS.equals(tipo)) {
-                    pesquisaContratos();
+        if (!listener) {
+            filtroTipo.valueProperty().addListener((obs, old, novo) -> {
+                if (ITENS.equals(novo)) {
+                    trocaPesquisa(true);
+                    filtroCampo.getItems().setAll("ID", "Nome", "Categoria", "Taxa");
+                    listarItensDisponiveis();
+                } else if (ALUGUEIS.equals(novo)) {
+                    trocaPesquisa(true);
+                    filtroCampo.getItems().setAll(
+                            "ID", "Item", DATA_RETIRADA, DATA_DEVOLUCAO, "Status", "Valor total", "Valor multa");
+                    historicoAlugueis();
                 }
-            }
-        });
+                filtroCampo.getSelectionModel().clearSelection();
+            });
 
-        dtPesquisa.valueProperty().addListener((obs, old, novo) -> pesquisaContratos());
+            filtroCampo.valueProperty().addListener((obs, old, novo) -> {
+                if (novo == null) {
+                    trocaPesquisa(true);
+                    return;
+                }
+                trocaPesquisa(!Set.of(DATA_DEVOLUCAO, DATA_RETIRADA).contains(novo));
+            });
 
-        dtPesquisa.getEditor().setStyle("-fx-background-color: transparent; -fx-padding: 8px;");
-        dtPesquisa.setVisible(false);
-        dtPesquisa.setManaged(false);
+            pesquisa.setOnKeyPressed(event -> {
+                if (event.getCode() == KeyCode.ENTER) {
+                    String tipo = filtroTipo.getValue();
+                    if (ITENS.equals(tipo)) {
+                        pesquisaItens();
+                    } else if (ALUGUEIS.equals(tipo)) {
+                        pesquisaContratos();
+                    }
+                }
+            });
 
+            dtPesquisa.valueProperty().addListener((obs, old, novo) -> pesquisaContratos());
+            dtPesquisa.getEditor().setStyle("-fx-background-color: transparent; -fx-padding: 8px;");
+            this.listener = true;
+        }
+
+        pesquisa.clear();
+        dtPesquisa.setValue(null);
+        trocaPesquisa(true);
         filtroTipo.setValue(ITENS);
+        filtroCampo.getItems().setAll("ID", "Nome", "Categoria", "Taxa");
+        filtroCampo.getSelectionModel().clearSelection();
+        listarItensDisponiveis();
     }
 
     public void setCliente(Cliente cliente) {
         this.cliente = cliente;
     }
 
-    private void mostrarTabelas(boolean tipo) {
-        tabelaItens.setVisible(!tipo);
-        tabelaItens.setManaged(!tipo);
+    private void mostrarTabelas(boolean mostrarContratos) {
+        tabelaItens.setVisible(!mostrarContratos);
+        tabelaItens.setManaged(!mostrarContratos);
 
-        tabelaContratos.setVisible(tipo);
-        tabelaContratos.setManaged(tipo);
+        tabelaContratos.setVisible(mostrarContratos);
+        tabelaContratos.setManaged(mostrarContratos);
     }
 
     private void pesquisaItens() {
         mostrarTabelas(false);
-        String pesquisado = pesquisa.getText() != null ? pesquisa.getText() : "";
+        String pesquisado = pesquisa.getText() != null ? pesquisa.getText().trim() : "";
         String campo = filtroCampo.getValue();
 
-        if (campo == null) {
+        if (campo == null || pesquisado.isEmpty()) {
             listarItensDisponiveis();
             return;
         }
 
         try {
-            switch (campo) {
+            List<Item> encontrados = switch (campo) {
                 case "ID" -> {
                     Item encontrado = sistema.filtraID(pesquisado);
-                    tabelaItens.getItems().setAll(encontrado != null ? List.of(encontrado) : List.of());
+                    yield encontrado != null ? List.of(encontrado) : List.of();
                 }
-                case "Nome" -> tabelaItens.getItems().setAll(sistema.filtraNome(pesquisado));
-                case "Categoria" -> tabelaItens.getItems().setAll(sistema.filtraCategoria(pesquisado));
-                case "Taxa" -> tabelaItens.getItems().setAll(sistema.filtraTaxa(pesquisado));
-                default -> erro("Seleção inválida");
-            }
+                case "Nome" -> sistema.filtraNome(pesquisado);
+                case "Categoria" -> sistema.filtraCategoria(pesquisado);
+                case "Taxa" -> sistema.filtraTaxa(pesquisado);
+                default -> {
+                    erro("Seleção inválida");
+                    yield List.of();
+                }
+            };
+            tabelaItens.setPlaceholder(new Label("Nenhum item encontrado"));
+            tabelaItens.getItems().setAll(encontrados.stream().filter(Item::estaDisponivel).toList());
         } catch (RuntimeException e) {
             erro("Erro ao pesquisar itens: " + e.getMessage());
         }
@@ -126,39 +140,59 @@ public class MenuClienteController extends MenuController {
 
     private void pesquisaContratos() {
         mostrarTabelas(true);
-        String campo = filtroCampo.getValue();
+        if (cliente == null) {
+            return;
+        }
 
+        String campo = filtroCampo.getValue();
         if (campo == null) {
             historicoAlugueis();
             return;
         }
 
-        String textoPesquisa = pesquisa.getText() != null ? pesquisa.getText() : "";
         boolean campoData = DATA_DEVOLUCAO.equals(campo) || DATA_RETIRADA.equals(campo);
-        String pesquisado = campoData ? String.valueOf(dtPesquisa.getValue()) : textoPesquisa;
+        if (campoData && dtPesquisa.getValue() == null) {
+            historicoAlugueis();
+            return;
+        }
+
+        String textoPesquisa = pesquisa.getText() != null ? pesquisa.getText().trim() : "";
+        if (!campoData && textoPesquisa.isEmpty()) {
+            historicoAlugueis();
+            return;
+        }
+
+        String pesquisado = campoData ? dtPesquisa.getValue().toString() : textoPesquisa;
 
         try {
-            switch (campo) {
-                case "ID" -> tabelaContratos.getItems().setAll(sistema.filtraIDContrato(pesquisado));
-                case "Item" -> tabelaContratos.getItems().setAll(sistema.filtraItemContrato(pesquisado));
-                case DATA_RETIRADA -> tabelaContratos.getItems().setAll(sistema.filtraDataRetiradaContrato(pesquisado));
-                case DATA_DEVOLUCAO -> tabelaContratos.getItems().setAll(sistema.filtraDataDevolucaoContrato(pesquisado));
-                case "Status" -> tabelaContratos.getItems().setAll(sistema.filtraStatusContrato(pesquisado));
-                case "Valor total" -> tabelaContratos.getItems().setAll(sistema.filtraValorTotalContrato(pesquisado));
-                case "Valor multa" -> tabelaContratos.getItems().setAll(sistema.filtraValorMultaContrato(pesquisado));
-                default -> erro("Seleção inválida");
-            }
+            List<ContratoAluguel> encontrados = switch (campo) {
+                case "ID" -> sistema.filtraIDContrato(pesquisado);
+                case "Item" -> sistema.filtraItemContrato(pesquisado);
+                case DATA_RETIRADA -> sistema.filtraDataRetiradaContrato(pesquisado);
+                case DATA_DEVOLUCAO -> sistema.filtraDataDevolucaoContrato(pesquisado);
+                case "Status" -> sistema.filtraStatusContrato(pesquisado);
+                case "Valor total" -> sistema.filtraValorTotalContrato(pesquisado);
+                case "Valor multa" -> sistema.filtraValorMultaContrato(pesquisado);
+                default -> {
+                    erro("Seleção inválida");
+                    yield List.of();
+                }
+            };
+            List<ContratoAluguel> doCliente = encontrados.stream()
+                    .filter(c -> c.getCliente() != null && c.getCliente().getId() == cliente.getId())
+                    .toList();
+            exibirContratos(doCliente, "Nenhum contrato encontrado");
         } catch (RuntimeException e) {
             erro("Erro ao pesquisar contratos: " + e.getMessage());
         }
     }
 
-    private void trocaPesquisa(Boolean tipo) {
-        dtPesquisa.setVisible(!tipo);
-        dtPesquisa.setManaged(!tipo);
+    private void trocaPesquisa(Boolean mostrarTexto) {
+        dtPesquisa.setVisible(!mostrarTexto);
+        dtPesquisa.setManaged(!mostrarTexto);
 
-        pesquisa.setVisible(tipo);
-        pesquisa.setManaged(tipo);
+        pesquisa.setVisible(mostrarTexto);
+        pesquisa.setManaged(mostrarTexto);
     }
 
     private void exibirContratos(List<ContratoAluguel> lista, String mensagemVazio) {
@@ -168,8 +202,20 @@ public class MenuClienteController extends MenuController {
     }
 
     @FXML
+    private void listarItensDisponiveis() {
+        mostrarTabelas(false);
+        tabelaItens.setPlaceholder(new Label("Nenhum item disponível"));
+        List<Item> disponiveis = sistema.listarItens().stream()
+                .filter(Item::estaDisponivel)
+                .toList();
+        tabelaItens.setItems(FXCollections.observableArrayList(disponiveis));
+    }
+
+    @FXML
     private void listarAlugueisAtivos() {
-        if (cliente == null) return;
+        if (cliente == null) {
+            return;
+        }
         List<ContratoAluguel> contratosAtivos = sistema.listarContratos().stream()
                 .filter(contrato -> contrato.getCliente() != null
                         && contrato.getCliente().getId() == cliente.getId()
@@ -181,7 +227,9 @@ public class MenuClienteController extends MenuController {
 
     @FXML
     private void historicoAlugueis() {
-        if (cliente == null) return;
+        if (cliente == null) {
+            return;
+        }
         List<ContratoAluguel> historico = sistema.listarContratos().stream()
                 .filter(contrato -> contrato.getCliente() != null
                         && contrato.getCliente().getId() == cliente.getId())
@@ -196,7 +244,9 @@ public class MenuClienteController extends MenuController {
     }
 
     private List<ContratoAluguel> buscarMultasPendentes() {
-        if (cliente == null) return List.of();
+        if (cliente == null) {
+            return List.of();
+        }
 
         Set<Integer> contratosComMultaPendente = sistema.listarMultasPendentes().stream()
                 .map(Multa::getIdContrato)
@@ -212,13 +262,10 @@ public class MenuClienteController extends MenuController {
 
     @FXML
     private void aoLimparPesquisa() {
-        if (pesquisa.isVisible()) {
-            pesquisa.clear();
-        } else if (dtPesquisa.isVisible()) {
-            dtPesquisa.setValue(null);
-        }
-
+        pesquisa.clear();
+        dtPesquisa.setValue(null);
         filtroCampo.getSelectionModel().clearSelection();
+        trocaPesquisa(true);
 
         if (tabelaContratos.isVisible()) {
             historicoAlugueis();
