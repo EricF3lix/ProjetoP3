@@ -249,7 +249,7 @@ public class MenuCategoriasController extends MenuController {
         }
 
         switch (filtro.getValue()) {
-            case "Todos" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarCategoriaPorTodos(pesquisado)));
+            case FILTRO_TODOS -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarCategoriaPorTodos(pesquisado)));
             case "ID" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarCategoriaPorId(pesquisado)));
             case "Nome" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarCategoriaPorNome(pesquisado)));
             case "Descrição" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarCategoriaPorDescricao(pesquisado)));
