@@ -250,6 +250,7 @@ public class MenuCategoriasController extends MenuController {
         colocaTabela();
         pesquisa.clear();
         filtro.getSelectionModel().clearSelection();
+        listarCategorias();
     }
 
     private Categoria obterCategoriaAlvo() {
