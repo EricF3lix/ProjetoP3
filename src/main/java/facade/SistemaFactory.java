@@ -40,7 +40,7 @@ public final class SistemaFactory {
         JPAMultaRepositorioDAO      multaRepositorio      = new JPAMultaRepositorioDAO();
 
         // CAMADA DE NEGÓCIO
-        IGerenciamentoContratos  gerenciamentoContratos  = new GerenciamentoContratos(contratoRepositorio);
+        IGerenciamentoContratos gerenciamentoContratos = new GerenciamentoContratos(contratoRepositorio, itemRepositorio);
         IGerenciamentoUsuarios   gerenciamentoUsuarios   = new GerenciamentoUsuarios(usuarioRepositorio, gerenciamentoContratos);
         IGerenciamentoCategoria  gerenciamentoCategoria  = new GerenciamentoCategoria(categoriaRepositorio);
         IGerenciamentoFornecedor gerenciamentoFornecedor = new GerenciamentoFornecedor(fornecedorRepositorio);
