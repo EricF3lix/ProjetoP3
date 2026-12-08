@@ -64,6 +64,11 @@ public class MenuCategoriasController extends MenuController {
                     fazPesquisa(pesquisa.getText());
                 }
             });
+            filtro.valueProperty().addListener((obs, antigo, novo) -> {
+                if (novo != null) {
+                    fazPesquisa(pesquisa.getText());
+                }
+            });
             this.listener = true;
 
             configurarColunas();
