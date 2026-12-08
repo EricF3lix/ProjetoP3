@@ -234,15 +234,21 @@ public class MenuItensController extends MenuController {
     @FXML
     private void mostrarTabela() {
         tabelaItens.setVisible(true);
+        tabelaItens.setManaged(true);
         dadosItens.setVisible(false);
+        dadosItens.setManaged(false);
         dadosItens1.setVisible(false);
+        dadosItens1.setManaged(false);
     }
 
     @FXML
     private void esconderTabela() {
         tabelaItens.setVisible(false);
+        tabelaItens.setManaged(false);
         dadosItens.setVisible(true);
+        dadosItens.setManaged(true);
         dadosItens1.setVisible(false);
+        dadosItens1.setManaged(false);
 
         preencherCombosFormulario(categoriaItem, fornecedoresItem, estadoItem);
     }
@@ -250,8 +256,11 @@ public class MenuItensController extends MenuController {
     @FXML
     private void esconderTabela1() {
         tabelaItens.setVisible(false);
+        tabelaItens.setManaged(false);
         dadosItens1.setVisible(true);
+        dadosItens1.setManaged(true);
         dadosItens.setVisible(false);
+        dadosItens.setManaged(false);
 
         preencherCombosFormulario(categoriaItem1, fornecedoresItem1, estadoItem1);
     }
