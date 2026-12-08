@@ -369,6 +369,7 @@ public class MenuMultasController extends MenuController {
 
         try {
             if (sistema.quitarMulta(multa.getId())) {
+                sistema.quitarMultaContrato(multa.getIdContrato());
                 notificarPopUp("Multa quitada com sucesso.");
                 listarMultas();
             } else {
