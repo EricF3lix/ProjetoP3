@@ -12,11 +12,35 @@ public class FakeContratoRepositorio implements IContratoRepositorioDAO {
     private final List<ContratoAluguel> contratos = new ArrayList<>();
     private int proximoId = 1;
     private int chamadasAtualizar = 0;
+    private boolean clientePossuiMulta = false;
+
+    public void setClientePossuiMulta(boolean valor) {
+        this.clientePossuiMulta = valor;
+    }
 
     @Override
-    public void adicionar(ContratoAluguel contrato) {
+    public boolean adicionar(ContratoAluguel contrato) {
         definirId(contrato, proximoId++);
         contratos.add(contrato);
+        return true;
+    }
+
+    @Override
+    public boolean clientePossuiMulta(int idCliente) {
+        // mantém o "stub" para testes que forçam a multa via setClientePossuiMulta(true)
+        if (clientePossuiMulta) {
+            return true;
+        }
+        // agora de verdade: percorre os contratos do cliente
+        for (ContratoAluguel c : contratos) {
+            if (c.getCliente() != null
+                    && c.getCliente().getId() == idCliente
+                    && c.possuiMulta()
+                    && !c.isMultaPaga()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

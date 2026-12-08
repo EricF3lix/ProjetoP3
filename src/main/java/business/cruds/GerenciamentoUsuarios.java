@@ -75,7 +75,7 @@ public class GerenciamentoUsuarios implements IGerenciamentoUsuarios {
             return false;
         }
 
-        if (gerenciamentoContratos.clientePossuiMultaPendente(id)) {
+        if ((gerenciamentoContratos.clientePossuiMultaPendente(id))) {
             return false;
         }
 

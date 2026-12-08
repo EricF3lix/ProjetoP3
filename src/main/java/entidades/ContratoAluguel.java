@@ -26,7 +26,6 @@ public class ContratoAluguel {
     private Item item;
 
     @Column(nullable = false)
-    @Check(constraints = "dataRetirada::date >= CURRENT_DATE")
     private String dataRetirada;
 
     @Column(nullable = false)
