@@ -78,6 +78,18 @@ public class GerenciamentoCategoria implements IGerenciamentoCategoria {
 
     @Override
     public List<Categoria> buscarPorTodos(String texto) {
-        return repositorio.listarTodos();
+        if (texto == null || texto.isBlank()) {
+            return repositorio.listarTodos();
+        }
+        String termo = texto.trim().toLowerCase();
+        return repositorio.listarTodos().stream()
+                .filter(c -> {
+                    String statusTexto = c.isAtiva() ? "ativo" : "inativo";
+                    return String.valueOf(c.getId()).contains(termo)
+                            || (c.getNome() != null && c.getNome().toLowerCase().contains(termo))
+                            || (c.getDescricao() != null && c.getDescricao().toLowerCase().contains(termo))
+                            || statusTexto.contains(termo);
+                })
+                .toList();
     }
 }
