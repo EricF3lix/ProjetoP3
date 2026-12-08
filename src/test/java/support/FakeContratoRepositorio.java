@@ -25,8 +25,19 @@ public class FakeContratoRepositorio implements IContratoRepositorioDAO {
     }
 
     @Override
-    public List<ContratoAluguel> listarTodos() {
-        return new ArrayList<>(contratos);
+    public boolean clientePossuiMulta(int idCliente) {
+        if (clientePossuiMulta) {
+            return true;
+        }
+        for (ContratoAluguel c : contratos) {
+            if (c.getCliente() != null
+                    && c.getCliente().getId() == idCliente
+                    && c.possuiMulta()
+                    && !c.isMultaPaga()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
