@@ -191,11 +191,23 @@ public class MenuItensController extends MenuController {
 
             boolean bateuId = String.valueOf(item.getId()).contains(termoFormatado);
             boolean bateuNome = item.getNome() != null && item.getNome().toLowerCase().contains(termoFormatado);
+            boolean bateuCategoria = item.getCategoria() != null && item.getCategoria().getNome() != null
+                    && item.getCategoria().getNome().toLowerCase().contains(termoFormatado);
+            boolean bateuEstado = item.getEstadoConservacao() != null
+                    && item.getEstadoConservacao().toLowerCase().contains(termoFormatado);
+            boolean bateuDisponibilidade = item.getStatus() != null
+                    && item.getStatus().toLowerCase().contains(termoFormatado);
+            String statusAtivoTexto = item.isAtivo() ? "ativo" : "inativo";
+            boolean bateuStatus = statusAtivoTexto.contains(termoFormatado);
 
             return switch (filtroSelecionado) {
                 case "ID" -> bateuId;
                 case "Nome" -> bateuNome;
-                default -> bateuId || bateuNome;
+                case "Categoria" -> bateuCategoria;
+                case "Estado" -> bateuEstado;
+                case "Disponibilidade" -> bateuDisponibilidade;
+                case "Status" -> bateuStatus;
+                default -> bateuId || bateuNome || bateuCategoria || bateuEstado || bateuDisponibilidade || bateuStatus;
             };
         });
     }
