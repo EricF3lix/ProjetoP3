@@ -26,7 +26,7 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
         if (contrato == null || contrato.getCliente() == null || contrato.getItem() == null) {
             return false;
         }
-        if (repositorio.ClientePossuiMulta(contrato.getCliente().getId())) {
+        if (repositorio.clientePossuiMulta(contrato.getCliente().getId())) {
             throw new IllegalStateException("O cliente possui multas pendentes e não pode alugar.");
         }
 
@@ -148,7 +148,7 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
 
     @Override
     public boolean clientePossuiMultaPendente(int idCliente) {
-        return repositorio.ClientePossuiMulta(idCliente);
+        return repositorio.clientePossuiMulta(idCliente);
     }
 
     @Override

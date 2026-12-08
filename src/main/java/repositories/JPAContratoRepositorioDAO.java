@@ -44,7 +44,7 @@ public class JPAContratoRepositorioDAO implements IContratoRepositorioDAO {
     }
 
     @Override
-    public boolean ClientePossuiMulta(int idCliente) {
+    public boolean clientePossuiMulta(int idCliente) {
         List<ContratoAluguel> lista = manipulaArquivo.buscaExata(ContratoAluguel.class, "cliente.id", idCliente);
         for (ContratoAluguel c : lista) {
             if (c.possuiMulta() && !c.isMultaPaga()) {

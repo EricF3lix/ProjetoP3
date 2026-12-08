@@ -26,7 +26,7 @@ public class FakeContratoRepositorio implements IContratoRepositorioDAO {
     }
 
     @Override
-    public boolean ClientePossuiMulta(int idCliente) {
+    public boolean clientePossuiMulta(int idCliente) {
         // mantém o "stub" para testes que forçam a multa via setClientePossuiMulta(true)
         if (clientePossuiMulta) {
             return true;
