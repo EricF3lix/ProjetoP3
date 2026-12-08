@@ -55,6 +55,11 @@ public class MenuFornecedoresController extends MenuController {
                     }
                 });
             }
+            filtro.valueProperty().addListener((obs, antigo, novo) -> {
+                if (novo != null) {
+                    fazPesquisa(pesquisa != null ? pesquisa.getText() : "");
+                }
+            });
             this.listener = true;
 
             colunaStatus.setCellFactory(c -> new TableCell<Fornecedor, String>() {
@@ -169,17 +174,22 @@ public class MenuFornecedoresController extends MenuController {
         colocaTabela();
 
         if (filtro.getValue() == null) {
-            filtro.getSelectionModel().selectFirst();
+            filtro.setValue("Todos");
         }
 
+        if (pesquisado == null || pesquisado.isBlank()) {
+            listarFornecedores();
+            return;
+        }
+        String termo = pesquisado.trim();
         switch (filtro.getValue()) {
-            case "Todos" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(pesquisado, "todos")));
-            case "ID" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(pesquisado, "id")));
-            case "Razão Social" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(pesquisado, "razaoSocial")));
-            case "CNPJ" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(pesquisado, "cnpj")));
-            case "E-mail" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(pesquisado, "email")));
-            case "Telefone" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(pesquisado, "telefone")));
-            default -> filtro.getSelectionModel().selectFirst();
+            case "Todos" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(termo, "todos")));
+            case "ID" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(termo, "id")));
+            case "Razão Social" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(termo, "razaoSocial")));
+            case "CNPJ" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(termo, "cnpj")));
+            case "E-mail" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(termo, "email")));
+            case "Telefone" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(termo, "telefone")));
+            default -> listarFornecedores();
         }
     }
 
@@ -275,6 +285,7 @@ public class MenuFornecedoresController extends MenuController {
         if (pesquisa != null) {
             pesquisa.clear();
         }
-        filtro.getSelectionModel().clearSelection();
+        filtro.setValue("Todos");
+        listarFornecedores();
     }
 }
