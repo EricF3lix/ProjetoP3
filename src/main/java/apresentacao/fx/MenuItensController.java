@@ -178,38 +178,47 @@ public class MenuItensController extends MenuController {
     }
 
     private void aplicarFiltro(String termo) {
-        if (listaFiltrada == null) return;
+        if (listaFiltrada == null) {
+            return;
+        }
 
-        listaFiltrada.setPredicate(item -> {
-            if (item == null) return false;
-            if (termo == null || termo.trim().isEmpty()) {
-                return true;
-            }
+        String termoFormatado = termo == null ? "" : termo.trim().toLowerCase();
+        String filtroSelecionado = cbFiltro != null && cbFiltro.getValue() != null
+                ? cbFiltro.getValue()
+                : FILTRO_TODOS;
 
-            String termoFormatado = termo.trim().toLowerCase();
-            String filtroSelecionado = cbFiltro != null && cbFiltro.getValue() != null ? cbFiltro.getValue() : FILTRO_TODOS;
+        listaFiltrada.setPredicate(item -> correspondeFiltro(item, filtroSelecionado, termoFormatado));
+    }
 
-            boolean bateuId = String.valueOf(item.getId()).contains(termoFormatado);
-            boolean bateuNome = item.getNome() != null && item.getNome().toLowerCase().contains(termoFormatado);
-            boolean bateuCategoria = item.getCategoria() != null && item.getCategoria().getNome() != null
-                    && item.getCategoria().getNome().toLowerCase().contains(termoFormatado);
-            boolean bateuEstado = item.getEstadoConservacao() != null
-                    && item.getEstadoConservacao().toLowerCase().contains(termoFormatado);
-            boolean bateuDisponibilidade = item.getStatus() != null
-                    && item.getStatus().toLowerCase().contains(termoFormatado);
-            String statusAtivoTexto = item.isAtivo() ? "ativo" : "inativo";
-            boolean bateuStatus = statusAtivoTexto.contains(termoFormatado);
+    private boolean correspondeFiltro(Item item, String filtroSelecionado, String termoFormatado) {
+        if (item == null) {
+            return false;
+        }
+        if (termoFormatado.isEmpty()) {
+            return true;
+        }
 
-            return switch (filtroSelecionado) {
-                case "ID" -> bateuId;
-                case "Nome" -> bateuNome;
-                case "Categoria" -> bateuCategoria;
-                case "Estado" -> bateuEstado;
-                case "Disponibilidade" -> bateuDisponibilidade;
-                case "Status" -> bateuStatus;
-                default -> bateuId || bateuNome || bateuCategoria || bateuEstado || bateuDisponibilidade || bateuStatus;
-            };
-        });
+        boolean bateuId = String.valueOf(item.getId()).contains(termoFormatado);
+        boolean bateuNome = contemTexto(item.getNome(), termoFormatado);
+        boolean bateuCategoria = item.getCategoria() != null
+                && contemTexto(item.getCategoria().getNome(), termoFormatado);
+        boolean bateuEstado = contemTexto(item.getEstadoConservacao(), termoFormatado);
+        boolean bateuDisponibilidade = contemTexto(item.getStatus(), termoFormatado);
+        boolean bateuStatus = (item.isAtivo() ? "ativo" : "inativo").contains(termoFormatado);
+
+        return switch (filtroSelecionado) {
+            case "ID" -> bateuId;
+            case "Nome" -> bateuNome;
+            case "Categoria" -> bateuCategoria;
+            case "Estado" -> bateuEstado;
+            case "Disponibilidade" -> bateuDisponibilidade;
+            case "Status" -> bateuStatus;
+            default -> bateuId || bateuNome || bateuCategoria || bateuEstado || bateuDisponibilidade || bateuStatus;
+        };
+    }
+
+    private boolean contemTexto(String valor, String termoFormatado) {
+        return valor != null && valor.toLowerCase().contains(termoFormatado);
     }
 
     @FXML
