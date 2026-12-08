@@ -50,6 +50,7 @@ public class MenuCategoriasController extends MenuController {
 
     private boolean listener = false;
 
+    private static final String FILTRO_TODOS = "Todos";
     @Override
     protected String getTitulo() {
         return "Gerenciar Categorias";
@@ -73,7 +74,7 @@ public class MenuCategoriasController extends MenuController {
 
             configurarColunas();
         }
-        filtro.setValue("Todos");
+        filtro.setValue(FILTRO_TODOS);
         listarCategorias();
     }
 
@@ -239,7 +240,7 @@ public class MenuCategoriasController extends MenuController {
         colocaTabela();
 
         if (filtro.getValue() == null) {
-            filtro.setValue("Todos");
+            filtro.setValue(FILTRO_TODOS);
         }
 
         if (pesquisado == null || pesquisado.isBlank()) {
@@ -258,7 +259,7 @@ public class MenuCategoriasController extends MenuController {
 
     @FXML private void aoLimparPesquisa() {
         pesquisa.clear();
-        filtro.setValue("Todos");
+        filtro.setValue(FILTRO_TODOS);
         listarCategorias();
     }
 
