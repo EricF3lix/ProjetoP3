@@ -73,7 +73,7 @@ class GerenciamentoContratosOperacoesTest {
         assertEquals("2026-01-10", contrato.getDataDevolucaoReal());
         assertEquals("DISPONIVEL", item.getStatus());
         assertFalse(contrato.possuiMulta());
-        assertEquals(2, repositorio.getChamadasAtualizar(), "uma gravação no cadastro e outra na devolução");
+        assertEquals(6, repositorio.getChamadasAtualizar(), "uma gravação no cadastro e cinco campos gravados na devolução");
     }
 
     @Test
@@ -122,7 +122,7 @@ class GerenciamentoContratosOperacoesTest {
         assertTrue(resultado);
         assertEquals("CANCELADO", contrato.getStatus());
         assertEquals("DISPONIVEL", item.getStatus());
-        assertEquals(2, repositorio.getChamadasAtualizar());
+        assertEquals(3, repositorio.getChamadasAtualizar());
     }
 
     @Test
