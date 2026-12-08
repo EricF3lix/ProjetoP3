@@ -3,6 +3,7 @@ package apresentacao.fx;
 import entidades.Cliente;
 import entidades.ContratoAluguel;
 import entidades.Item;
+import entidades.Multa;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
@@ -13,6 +14,7 @@ import javafx.scene.input.KeyCode;
 
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public class MenuClienteController extends MenuController {
 
@@ -159,18 +161,10 @@ public class MenuClienteController extends MenuController {
         pesquisa.setManaged(tipo);
     }
 
-    private void exibirContratos(List<ContratoAluguel> lista) {
+    private void exibirContratos(List<ContratoAluguel> lista, String mensagemVazio) {
         mostrarTabelas(true);
+        tabelaContratos.setPlaceholder(new Label(mensagemVazio));
         tabelaContratos.setItems(FXCollections.observableArrayList(lista));
-    }
-
-    @FXML
-    private void listarItensDisponiveis() {
-        mostrarTabelas(false);
-        List<Item> disponiveis = sistema.listarItens().stream()
-                .filter(Item::estaDisponivel)
-                .toList();
-        tabelaItens.setItems(FXCollections.observableArrayList(disponiveis));
     }
 
     @FXML
@@ -182,7 +176,7 @@ public class MenuClienteController extends MenuController {
                         && contrato.estaAtivo())
                 .toList();
 
-        exibirContratos(contratosAtivos);
+        exibirContratos(contratosAtivos, "Você não tem aluguéis ativos");
     }
 
     @FXML
@@ -193,21 +187,26 @@ public class MenuClienteController extends MenuController {
                         && contrato.getCliente().getId() == cliente.getId())
                 .toList();
 
-        exibirContratos(historico);
+        exibirContratos(historico, "Você não possui histórico de aluguéis");
     }
 
     @FXML
     private void multasPendentes() {
-        exibirContratos(buscarMultasPendentes());
+        exibirContratos(buscarMultasPendentes(), "Você não possui multas pendentes");
     }
 
     private List<ContratoAluguel> buscarMultasPendentes() {
         if (cliente == null) return List.of();
+
+        Set<Integer> contratosComMultaPendente = sistema.listarMultasPendentes().stream()
+                .map(Multa::getIdContrato)
+                .collect(Collectors.toSet());
+
         return sistema.listarContratos().stream()
                 .filter(contrato -> contrato.getCliente() != null
-                        && contrato.getCliente().getId() == cliente.getId()
-                        && contrato.getValorMulta() > 0
-                        && !contrato.isMultaPaga())
+                        && contrato.getCliente().getId() == cliente.getId())
+                .filter(contrato -> (contrato.getValorMulta() > 0 && !contrato.isMultaPaga())
+                        || contratosComMultaPendente.contains(contrato.getId()))
                 .toList();
     }
 

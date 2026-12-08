@@ -5,8 +5,6 @@ import java.util.List;
 import entidades.ContratoAluguel;
 import entidades.Item;
 import entidades.Multa;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityTransaction;
 
 public class JPAContratoRepositorioDAO implements IContratoRepositorioDAO {
 
@@ -85,21 +83,12 @@ public class JPAContratoRepositorioDAO implements IContratoRepositorioDAO {
 
     @Override
     public void sincronizar(ContratoAluguel contrato) {
-        if (contrato == null) {
+        if (contrato == null || contrato.getId() <= 0) {
             return;
         }
-        EntityManager em = JPAUtil.getEntityManager();
-        EntityTransaction et = em.getTransaction();
-        try {
-            et.begin();
-            em.merge(contrato);
-            et.commit();
-        } catch (RuntimeException e) {
-            if (et.isActive()) {
-                et.rollback();
-            }
-        } finally {
-            em.close();
-        }
+        manipulaArquivo.atualizar(ContratoAluguel.class, "dataDevolucaoReal", contrato.getDataDevolucaoReal(), contrato.getId());
+        manipulaArquivo.atualizar(ContratoAluguel.class, "valorMulta", contrato.getValorMulta(), contrato.getId());
+        manipulaArquivo.atualizar(ContratoAluguel.class, "multaPaga", contrato.isMultaPaga(), contrato.getId());
+        manipulaArquivo.atualizar(ContratoAluguel.class, "ativo", contrato.isAtivo(), contrato.getId());
     }
 }
