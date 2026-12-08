@@ -25,6 +25,7 @@ public class MenuClienteController extends MenuController {
     private static final String ALUGUEIS = "Aluguéis";
     private static final String DATA_RETIRADA = "Data de Retirada";
     private static final String DATA_DEVOLUCAO = "Data de Devolução";
+    private static final String CAMPO_CATEGORIA = "Categoria";
 
     @FXML private TableView<Item> tabelaItens;
     @FXML private TableView<ContratoAluguel> tabelaContratos;
@@ -53,41 +54,7 @@ public class MenuClienteController extends MenuController {
 
         if (!listener) {
             configurarColunaMulta();
-            filtroTipo.valueProperty().addListener((obs, old, novo) -> {
-                if (ITENS.equals(novo)) {
-                    trocaPesquisa(true);
-                    filtroCampo.getItems().setAll("ID", "Nome", "Categoria", "Taxa");
-                    listarItensDisponiveis();
-                } else if (ALUGUEIS.equals(novo)) {
-                    trocaPesquisa(true);
-                    filtroCampo.getItems().setAll(
-                            "ID", "Item", DATA_RETIRADA, DATA_DEVOLUCAO, "Status", "Valor total", "Valor multa");
-                    historicoAlugueis();
-                }
-                filtroCampo.getSelectionModel().clearSelection();
-            });
-
-            filtroCampo.valueProperty().addListener((obs, old, novo) -> {
-                if (novo == null) {
-                    trocaPesquisa(true);
-                    return;
-                }
-                trocaPesquisa(!Set.of(DATA_DEVOLUCAO, DATA_RETIRADA).contains(novo));
-            });
-
-            pesquisa.setOnKeyPressed(event -> {
-                if (event.getCode() == KeyCode.ENTER) {
-                    String tipo = filtroTipo.getValue();
-                    if (ITENS.equals(tipo)) {
-                        pesquisaItens();
-                    } else if (ALUGUEIS.equals(tipo)) {
-                        pesquisaContratos();
-                    }
-                }
-            });
-
-            dtPesquisa.valueProperty().addListener((obs, old, novo) -> pesquisaContratos());
-            dtPesquisa.getEditor().setStyle("-fx-background-color: transparent; -fx-padding: 8px;");
+            configurarListeners();
             this.listener = true;
         }
 
@@ -95,9 +62,59 @@ public class MenuClienteController extends MenuController {
         dtPesquisa.setValue(null);
         trocaPesquisa(true);
         filtroTipo.setValue(ITENS);
-        filtroCampo.getItems().setAll("ID", "Nome", "Categoria", "Taxa");
-        filtroCampo.getSelectionModel().clearSelection();
+        configurarCamposItens();
         listarItensDisponiveis();
+    }
+
+    private void configurarListeners() {
+        filtroTipo.valueProperty().addListener((obs, old, novo) -> aoAlterarFiltroTipo(novo));
+
+        filtroCampo.valueProperty().addListener((obs, old, novo) -> {
+            if (novo == null) {
+                trocaPesquisa(true);
+                return;
+            }
+            trocaPesquisa(!Set.of(DATA_DEVOLUCAO, DATA_RETIRADA).contains(novo));
+        });
+
+        pesquisa.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ENTER) {
+                aoPressionarEnterPesquisa();
+            }
+        });
+
+        dtPesquisa.valueProperty().addListener((obs, old, novo) -> pesquisaContratos());
+        dtPesquisa.getEditor().setStyle("-fx-background-color: transparent; -fx-padding: 8px;");
+    }
+
+    private void aoAlterarFiltroTipo(String novo) {
+        if (ITENS.equals(novo)) {
+            trocaPesquisa(true);
+            configurarCamposItens();
+            listarItensDisponiveis();
+            return;
+        }
+        if (ALUGUEIS.equals(novo)) {
+            trocaPesquisa(true);
+            filtroCampo.getItems().setAll(
+                    "ID", "Item", DATA_RETIRADA, DATA_DEVOLUCAO, "Status", "Valor total", "Valor multa");
+            filtroCampo.getSelectionModel().clearSelection();
+            historicoAlugueis();
+        }
+    }
+
+    private void aoPressionarEnterPesquisa() {
+        String tipo = filtroTipo.getValue();
+        if (ITENS.equals(tipo)) {
+            pesquisaItens();
+        } else if (ALUGUEIS.equals(tipo)) {
+            pesquisaContratos();
+        }
+    }
+
+    private void configurarCamposItens() {
+        filtroCampo.getItems().setAll("ID", "Nome", CAMPO_CATEGORIA, "Taxa");
+        filtroCampo.getSelectionModel().clearSelection();
     }
 
     private void configurarColunaMulta() {
@@ -166,7 +183,7 @@ public class MenuClienteController extends MenuController {
                     yield encontrado != null ? List.of(encontrado) : List.of();
                 }
                 case "Nome" -> sistema.filtraNome(pesquisado);
-                case "Categoria" -> sistema.filtraCategoria(pesquisado);
+                case CAMPO_CATEGORIA -> sistema.filtraCategoria(pesquisado);
                 case "Taxa" -> sistema.filtraTaxa(pesquisado);
                 default -> {
                     erro("Seleção inválida");
