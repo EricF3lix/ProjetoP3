@@ -37,7 +37,7 @@ public class Navegador {
         this.sistema = sistema;
         this.scene = new Scene(new StackPane(), 900, 600);
 
-        URL cssUrl = Navegador.class.getResource("/style.css");
+        URL cssUrl = Navegador.class.getResource("style.css");
         if (cssUrl != null) {
             this.scene.getStylesheets().add(cssUrl.toExternalForm());
         }
