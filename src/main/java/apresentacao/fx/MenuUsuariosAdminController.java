@@ -73,6 +73,11 @@ public class MenuUsuariosAdminController extends MenuController {
                     }
                 });
             }
+            filtro.valueProperty().addListener((obs, antigo, novo) -> {
+                if (novo != null) {
+                    fazPesquisa(pesquisa != null ? pesquisa.getText() : "");
+                }
+            });
             this.listener = true;
         }
         filtro.setValue(FILTRO_TODOS);
@@ -272,12 +277,12 @@ public class MenuUsuariosAdminController extends MenuController {
     private boolean correspondeFiltro(Usuario u, String criterio, String termo) {
         String statusTexto = u.isAtivo() ? "ativo" : "inativo";
         return switch (criterio) {
-            case "ID" -> String.valueOf(u.getId()).startsWith(termo);
+            case "ID" -> String.valueOf(u.getId()).contains(termo);
             case "Nome" -> u.getNome() != null && u.getNome().toLowerCase().contains(termo);
             case "E-mail" -> u.getEmail() != null && u.getEmail().toLowerCase().contains(termo);
             case "CPF" -> u.getCpf() != null && u.getCpf().toLowerCase().contains(termo);
             case "Perfil" -> u.getTipo() != null && u.getTipo().toLowerCase().contains(termo);
-            case "Status" -> statusTexto.startsWith(termo);
+            case "Status" -> statusTexto.contains(termo);
             default -> String.valueOf(u.getId()).contains(termo)
                     || (u.getNome() != null && u.getNome().toLowerCase().contains(termo))
                     || (u.getEmail() != null && u.getEmail().toLowerCase().contains(termo))
