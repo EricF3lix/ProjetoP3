@@ -239,7 +239,12 @@ public class MenuCategoriasController extends MenuController {
         colocaTabela();
 
         if (filtro.getValue() == null) {
-            filtro.getSelectionModel().selectFirst();
+            filtro.setValue("Todos");
+        }
+
+        if (pesquisado == null || pesquisado.isBlank()) {
+            listarCategorias();
+            return;
         }
 
         switch (filtro.getValue()) {
@@ -247,7 +252,7 @@ public class MenuCategoriasController extends MenuController {
             case "ID" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarCategoriaPorId(pesquisado)));
             case "Nome" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarCategoriaPorNome(pesquisado)));
             case "Descrição" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarCategoriaPorDescricao(pesquisado)));
-            default -> filtro.getSelectionModel().selectFirst();
+            default -> listarCategorias();
         }
     }
 
