@@ -113,8 +113,12 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
         if (itemRepositorio != null) {
             itemRepositorio.atualizar("status", "DISPONIVEL", contrato.getItem().getId());
         }
+
         repositorio.atualizar(CAMPO_STATUS, "FINALIZADO", contrato.getId());
-        repositorio.sincronizar(contrato);
+        repositorio.atualizar("dataDevolucaoReal", contrato.getDataDevolucaoReal(), contrato.getId());
+        repositorio.atualizar("valorMulta", contrato.getValorMulta(), contrato.getId());
+        repositorio.atualizar("multaPaga", contrato.isMultaPaga(), contrato.getId());
+        repositorio.atualizar("ativo", contrato.isAtivo(), contrato.getId());
 
         return true;
     }
@@ -152,8 +156,9 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
         if (itemRepositorio != null) {
             itemRepositorio.atualizar("status", "DISPONIVEL", contrato.getItem().getId());
         }
+
         repositorio.atualizar(CAMPO_STATUS, "CANCELADO", contrato.getId());
-        repositorio.sincronizar(contrato);
+        repositorio.atualizar("ativo", contrato.isAtivo(), contrato.getId());
 
         return true;
     }
