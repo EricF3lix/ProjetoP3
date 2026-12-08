@@ -8,6 +8,7 @@ import business.interfaces.IGerenciamentoContratos;
 import entidades.ContratoAluguel;
 import repositories.IContratoRepositorioDAO;
 import repositories.IItemRepositorioDAO;
+import repositories.IMultaRepositorioDAO;
 
 public class GerenciamentoContratos implements IGerenciamentoContratos {
 
@@ -15,14 +16,23 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
 
     private final IContratoRepositorioDAO repositorio;
     private final IItemRepositorioDAO itemRepositorio;
+    private final IMultaRepositorioDAO multaRepositorio;
 
     public GerenciamentoContratos(IContratoRepositorioDAO repositorio) {
-        this(repositorio, null);
+        this(repositorio, null, null);
     }
 
     public GerenciamentoContratos(IContratoRepositorioDAO repositorio, IItemRepositorioDAO itemRepositorio) {
+        this(repositorio, itemRepositorio, null);
+    }
+
+    public GerenciamentoContratos(
+            IContratoRepositorioDAO repositorio,
+            IItemRepositorioDAO itemRepositorio,
+            IMultaRepositorioDAO multaRepositorio) {
         this.repositorio = repositorio;
         this.itemRepositorio = itemRepositorio;
+        this.multaRepositorio = multaRepositorio;
     }
 
     @Override
@@ -62,6 +72,20 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
         return repositorio.listarTodos();
     }
 
+    private boolean contratoPossuiMultaEmAberto(ContratoAluguel contrato) {
+        if (contrato == null) {
+            return false;
+        }
+        if (contrato.getValorMulta() > 0 && !contrato.isMultaPaga()) {
+            return true;
+        }
+        if (multaRepositorio != null) {
+            return multaRepositorio.buscarPorContrato(contrato.getId()).stream()
+                    .anyMatch(multa -> multa != null && !multa.isPaga());
+        }
+        return false;
+    }
+
     @Override
     public boolean finalizarContrato(int id, String dataDevolucaoReal) {
         if (dataDevolucaoReal == null || dataDevolucaoReal.isBlank()) {
@@ -70,7 +94,7 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
 
         ContratoAluguel contrato = repositorio.buscarPorId(id);
 
-        if (contrato == null || !contrato.estaAtivo()) {
+        if (contrato == null || !contrato.estaAtivo() || contratoPossuiMultaEmAberto(contrato)) {
             return false;
         }
 
@@ -89,14 +113,16 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
         if (itemRepositorio != null) {
             itemRepositorio.atualizar(CAMPO_STATUS, "DISPONIVEL", contrato.getItem().getId());
         }
-        repositorio.atualizar("dataDevolucaoReal", dataDevolucaoReal, contrato.getId());
-        repositorio.atualizar("valorMulta", multa, contrato.getId());
-        repositorio.atualizar("multaPaga", contrato.isMultaPaga(), contrato.getId());
-        repositorio.atualizar("ativo", false, contrato.getId());
+
         repositorio.atualizar(CAMPO_STATUS, "FINALIZADO", contrato.getId());
+        repositorio.atualizar("dataDevolucaoReal", contrato.getDataDevolucaoReal(), contrato.getId());
+        repositorio.atualizar("valorMulta", contrato.getValorMulta(), contrato.getId());
+        repositorio.atualizar("multaPaga", contrato.isMultaPaga(), contrato.getId());
+        repositorio.atualizar("ativo", contrato.isAtivo(), contrato.getId());
 
         return true;
     }
+
 
     @Override
     public List<ContratoAluguel> filtrarContratos(String filtro) {
@@ -120,7 +146,7 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
     public boolean cancelarContrato(int id) {
         ContratoAluguel contrato = repositorio.buscarPorId(id);
 
-        if (contrato == null || !contrato.estaAtivo()) {
+        if (contrato == null || !contrato.estaAtivo() || contratoPossuiMultaEmAberto(contrato)) {
             return false;
         }
 
@@ -130,8 +156,9 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
         if (itemRepositorio != null) {
             itemRepositorio.atualizar(CAMPO_STATUS, "DISPONIVEL", contrato.getItem().getId());
         }
-        repositorio.atualizar("ativo", false, contrato.getId());
+
         repositorio.atualizar(CAMPO_STATUS, "CANCELADO", contrato.getId());
+        repositorio.atualizar("ativo", contrato.isAtivo(), contrato.getId());
 
         return true;
     }
@@ -158,7 +185,7 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
     @Override
     public boolean clientePossuiMultaPendente(int idCliente) {
         return repositorio.buscarPorCliente(idCliente).stream()
-                .anyMatch(contrato -> contrato.getValorMulta() > 0 && !contrato.isMultaPaga());
+                .anyMatch(this::contratoPossuiMultaEmAberto);
     }
 
     @Override

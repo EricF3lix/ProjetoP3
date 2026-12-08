@@ -21,4 +21,6 @@ public interface IContratoRepositorioDAO {
     public abstract void atualizar(String coluna, Object valor, int id);
 
     public abstract  boolean clientePossuiMulta(int idCliente);
+
+    public abstract void sincronizar(ContratoAluguel contrato);
 }

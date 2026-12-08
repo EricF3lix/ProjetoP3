@@ -48,21 +48,48 @@ public class GerenciamentoCategoria implements IGerenciamentoCategoria {
 
     @Override
     public List<Categoria> buscarPorId(String id) {
-        return repositorio.buscar("id", id);
+        if (id == null || id.isBlank()) {
+            return repositorio.listarTodos();
+        }
+        return repositorio.buscar("id", id.trim());
     }
 
     @Override
     public List<Categoria> buscarPorNome(String nome) {
-        return repositorio.buscar("nome", nome);
+        if (nome == null || nome.isBlank()) {
+            return repositorio.listarTodos();
+        }
+        String termo = nome.trim().toLowerCase();
+        return repositorio.listarTodos().stream()
+                .filter(c -> c.getNome() != null && c.getNome().toLowerCase().contains(termo))
+                .toList();
     }
 
     @Override
     public List<Categoria> buscarPorDescricao(String descricao) {
-        return repositorio.buscar("descricao", descricao);
+        if (descricao == null || descricao.isBlank()) {
+            return repositorio.listarTodos();
+        }
+        String termo = descricao.trim().toLowerCase();
+        return repositorio.listarTodos().stream()
+                .filter(c -> c.getDescricao() != null && c.getDescricao().toLowerCase().contains(termo))
+                .toList();
     }
 
     @Override
     public List<Categoria> buscarPorTodos(String texto) {
-        return repositorio.listarTodos();
+        if (texto == null || texto.isBlank()) {
+            return repositorio.listarTodos();
+        }
+        String termo = texto.trim().toLowerCase();
+        return repositorio.listarTodos().stream()
+                .filter(c -> {
+                    String statusTexto = c.isAtiva() ? "ativo" : "inativo";
+                    return String.valueOf(c.getId()).contains(termo)
+                            || (c.getNome() != null && c.getNome().toLowerCase().contains(termo))
+                            || (c.getDescricao() != null && c.getDescricao().toLowerCase().contains(termo))
+                            || statusTexto.contains(termo);
+                })
+                .toList();
     }
 }

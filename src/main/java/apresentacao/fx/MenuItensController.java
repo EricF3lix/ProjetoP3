@@ -105,6 +105,7 @@ public class MenuItensController extends MenuController {
 
     @Override
     protected void aoExibir() {
+        mostrarTabela();
         carregarTabela();
     }
 
@@ -150,7 +151,8 @@ public class MenuItensController extends MenuController {
 
     private void configurarFiltroPesquisa() {
         if (cbFiltro != null) {
-            cbFiltro.setItems(FXCollections.observableArrayList(FILTRO_TODOS, "Nome", "ID"));
+            cbFiltro.setItems(FXCollections.observableArrayList(
+                    FILTRO_TODOS, "ID", "Nome", "Categoria", "Estado", "Disponibilidade", "Status"));
             cbFiltro.setValue(FILTRO_TODOS);
             cbFiltro.valueProperty().addListener((obs, antigo, novo) ->
                     aplicarFiltro(pesquisa != null ? pesquisa.getText() : "")
@@ -162,6 +164,7 @@ public class MenuItensController extends MenuController {
         if (pesquisa != null) {
             pesquisa.setOnKeyPressed(event -> {
                 if (event.getCode() == KeyCode.ENTER) {
+                    mostrarTabela();
                     aplicarFiltro(pesquisa.getText());
                 }
             });
@@ -175,36 +178,59 @@ public class MenuItensController extends MenuController {
     }
 
     private void aplicarFiltro(String termo) {
-        if (listaFiltrada == null) return;
+        if (listaFiltrada == null) {
+            return;
+        }
 
-        listaFiltrada.setPredicate(item -> {
-            if (item == null) return false;
-            if (termo == null || termo.trim().isEmpty()) {
-                return true;
-            }
+        String termoFormatado = termo == null ? "" : termo.trim().toLowerCase();
+        String filtroSelecionado = cbFiltro != null && cbFiltro.getValue() != null
+                ? cbFiltro.getValue()
+                : FILTRO_TODOS;
 
-            String termoFormatado = termo.trim().toLowerCase();
-            String filtroSelecionado = cbFiltro != null && cbFiltro.getValue() != null ? cbFiltro.getValue() : FILTRO_TODOS;
+        listaFiltrada.setPredicate(item -> correspondeFiltro(item, filtroSelecionado, termoFormatado));
+    }
 
-            boolean bateuId = String.valueOf(item.getId()).contains(termoFormatado);
-            boolean bateuNome = item.getNome() != null && item.getNome().toLowerCase().contains(termoFormatado);
+    private boolean correspondeFiltro(Item item, String filtroSelecionado, String termoFormatado) {
+        if (item == null) {
+            return false;
+        }
+        if (termoFormatado.isEmpty()) {
+            return true;
+        }
 
-            return switch (filtroSelecionado) {
-                case "ID" -> bateuId;
-                case "Nome" -> bateuNome;
-                default -> bateuId || bateuNome;
-            };
-        });
+        boolean bateuId = String.valueOf(item.getId()).contains(termoFormatado);
+        boolean bateuNome = contemTexto(item.getNome(), termoFormatado);
+        boolean bateuCategoria = item.getCategoria() != null
+                && contemTexto(item.getCategoria().getNome(), termoFormatado);
+        boolean bateuEstado = contemTexto(item.getEstadoConservacao(), termoFormatado);
+        boolean bateuDisponibilidade = contemTexto(item.getStatus(), termoFormatado);
+        boolean bateuStatus = (item.isAtivo() ? "ativo" : "inativo").contains(termoFormatado);
+
+        return switch (filtroSelecionado) {
+            case "ID" -> bateuId;
+            case "Nome" -> bateuNome;
+            case "Categoria" -> bateuCategoria;
+            case "Estado" -> bateuEstado;
+            case "Disponibilidade" -> bateuDisponibilidade;
+            case "Status" -> bateuStatus;
+            default -> bateuId || bateuNome || bateuCategoria || bateuEstado || bateuDisponibilidade || bateuStatus;
+        };
+    }
+
+    private boolean contemTexto(String valor, String termoFormatado) {
+        return valor != null && valor.toLowerCase().contains(termoFormatado);
     }
 
     @FXML
     public void aoLimparPesquisa(ActionEvent event) {
+        mostrarTabela();
         if (pesquisa != null) {
             pesquisa.clear();
         }
         if (cbFiltro != null) {
             cbFiltro.setValue(FILTRO_TODOS);
         }
+        aplicarFiltro("");
     }
 
     @FXML
@@ -217,15 +243,21 @@ public class MenuItensController extends MenuController {
     @FXML
     private void mostrarTabela() {
         tabelaItens.setVisible(true);
+        tabelaItens.setManaged(true);
         dadosItens.setVisible(false);
+        dadosItens.setManaged(false);
         dadosItens1.setVisible(false);
+        dadosItens1.setManaged(false);
     }
 
     @FXML
     private void esconderTabela() {
         tabelaItens.setVisible(false);
+        tabelaItens.setManaged(false);
         dadosItens.setVisible(true);
+        dadosItens.setManaged(true);
         dadosItens1.setVisible(false);
+        dadosItens1.setManaged(false);
 
         preencherCombosFormulario(categoriaItem, fornecedoresItem, estadoItem);
     }
@@ -233,8 +265,11 @@ public class MenuItensController extends MenuController {
     @FXML
     private void esconderTabela1() {
         tabelaItens.setVisible(false);
+        tabelaItens.setManaged(false);
         dadosItens1.setVisible(true);
+        dadosItens1.setManaged(true);
         dadosItens.setVisible(false);
+        dadosItens.setManaged(false);
 
         preencherCombosFormulario(categoriaItem1, fornecedoresItem1, estadoItem1);
     }

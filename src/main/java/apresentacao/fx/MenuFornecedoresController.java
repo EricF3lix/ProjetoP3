@@ -19,6 +19,7 @@ public class MenuFornecedoresController extends MenuController {
 
     private static final String ID = "Digite o ID do fornecedor: ";
     private static final String NAO_ENCONTRADO = "Fornecedor não encontrado.";
+    private static final String FILTRO_TODOS = "Todos";
 
     @FXML private TableView<Fornecedor> tabela;
     @FXML private ComboBox<String> filtro;
@@ -48,35 +49,47 @@ public class MenuFornecedoresController extends MenuController {
     protected void aoExibir() {
         tabela.setPlaceholder(new Label("Nenhum fornecedor cadastrado"));
         if (!listener) {
-            if (pesquisa != null) {
-                pesquisa.setOnKeyPressed(event -> {
-                    if (event.getCode() == KeyCode.ENTER) {
-                        fazPesquisa(pesquisa.getText());
-                    }
-                });
-            }
+            configurarListenersPesquisa();
+            configurarColunaStatus();
             this.listener = true;
+        }
+        filtro.setValue(FILTRO_TODOS);
+        listarFornecedores();
+    }
 
-            colunaStatus.setCellFactory(c -> new TableCell<Fornecedor, String>() {
-                private final Label badge = new Label();
-
-                @Override
-                protected void updateItem(String status, boolean vazio) {
-                    super.updateItem(status, vazio);
-                    if (vazio || status == null) {
-                        setGraphic(null);
-                        setText(null);
-                        return;
-                    }
-                    boolean ativo = "ATIVO".equals(status);
-                    configuraBadge(badge, ativo);
-                    setGraphic(badge);
-                    setText(null);
+    private void configurarListenersPesquisa() {
+        if (pesquisa != null) {
+            pesquisa.setOnKeyPressed(event -> {
+                if (event.getCode() == KeyCode.ENTER) {
+                    fazPesquisa(pesquisa.getText());
                 }
             });
         }
-        filtro.setValue("Todos");
-        listarFornecedores();
+        filtro.valueProperty().addListener((obs, antigo, novo) -> {
+            if (novo != null) {
+                fazPesquisa(pesquisa != null ? pesquisa.getText() : "");
+            }
+        });
+    }
+
+    private void configurarColunaStatus() {
+        colunaStatus.setCellFactory(c -> new TableCell<Fornecedor, String>() {
+            private final Label badge = new Label();
+
+            @Override
+            protected void updateItem(String status, boolean vazio) {
+                super.updateItem(status, vazio);
+                if (vazio || status == null) {
+                    setGraphic(null);
+                    setText(null);
+                    return;
+                }
+                boolean ativo = "ATIVO".equals(status);
+                configuraBadge(badge, ativo);
+                setGraphic(badge);
+                setText(null);
+            }
+        });
     }
 
     private void configuraBadge(Label badge, boolean ativo) {
@@ -169,17 +182,22 @@ public class MenuFornecedoresController extends MenuController {
         colocaTabela();
 
         if (filtro.getValue() == null) {
-            filtro.getSelectionModel().selectFirst();
+            filtro.setValue(FILTRO_TODOS);
         }
 
+        if (pesquisado == null || pesquisado.isBlank()) {
+            listarFornecedores();
+            return;
+        }
+        String termo = pesquisado.trim();
         switch (filtro.getValue()) {
-            case "Todos" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(pesquisado, "todos")));
-            case "ID" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(pesquisado, "id")));
-            case "Razão Social" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(pesquisado, "razaoSocial")));
-            case "CNPJ" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(pesquisado, "cnpj")));
-            case "E-mail" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(pesquisado, "email")));
-            case "Telefone" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(pesquisado, "telefone")));
-            default -> filtro.getSelectionModel().selectFirst();
+            case FILTRO_TODOS -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(termo, FILTRO_TODOS)));
+            case "ID" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(termo, "id")));
+            case "Razão Social" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(termo, "razaoSocial")));
+            case "CNPJ" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(termo, "cnpj")));
+            case "E-mail" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(termo, "email")));
+            case "Telefone" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarPesquisa(termo, "telefone")));
+            default -> listarFornecedores();
         }
     }
 
@@ -275,6 +293,7 @@ public class MenuFornecedoresController extends MenuController {
         if (pesquisa != null) {
             pesquisa.clear();
         }
-        filtro.getSelectionModel().clearSelection();
+        filtro.setValue(FILTRO_TODOS);
+        listarFornecedores();
     }
 }

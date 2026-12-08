@@ -80,4 +80,15 @@ public class JPAContratoRepositorioDAO implements IContratoRepositorioDAO {
         }
         manipulaArquivo.atualizar(ContratoAluguel.class, coluna, valor, id);
     }
+
+    @Override
+    public void sincronizar(ContratoAluguel contrato) {
+        if (contrato == null || contrato.getId() <= 0) {
+            return;
+        }
+        manipulaArquivo.atualizar(ContratoAluguel.class, "dataDevolucaoReal", contrato.getDataDevolucaoReal(), contrato.getId());
+        manipulaArquivo.atualizar(ContratoAluguel.class, "valorMulta", contrato.getValorMulta(), contrato.getId());
+        manipulaArquivo.atualizar(ContratoAluguel.class, "multaPaga", contrato.isMultaPaga(), contrato.getId());
+        manipulaArquivo.atualizar(ContratoAluguel.class, "ativo", contrato.isAtivo(), contrato.getId());
+    }
 }

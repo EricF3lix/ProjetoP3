@@ -50,6 +50,7 @@ public class MenuCategoriasController extends MenuController {
 
     private boolean listener = false;
 
+    private static final String FILTRO_TODOS = "Todos";
     @Override
     protected String getTitulo() {
         return "Gerenciar Categorias";
@@ -64,11 +65,16 @@ public class MenuCategoriasController extends MenuController {
                     fazPesquisa(pesquisa.getText());
                 }
             });
+            filtro.valueProperty().addListener((obs, antigo, novo) -> {
+                if (novo != null) {
+                    fazPesquisa(pesquisa.getText());
+                }
+            });
             this.listener = true;
 
             configurarColunas();
         }
-        filtro.setValue("Todos");
+        filtro.setValue(FILTRO_TODOS);
         listarCategorias();
     }
 
@@ -234,22 +240,27 @@ public class MenuCategoriasController extends MenuController {
         colocaTabela();
 
         if (filtro.getValue() == null) {
-            filtro.getSelectionModel().selectFirst();
+            filtro.setValue(FILTRO_TODOS);
+        }
+
+        if (pesquisado == null || pesquisado.isBlank()) {
+            listarCategorias();
+            return;
         }
 
         switch (filtro.getValue()) {
-            case "Todos" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarCategoriaPorTodos(pesquisado)));
+            case FILTRO_TODOS -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarCategoriaPorTodos(pesquisado)));
             case "ID" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarCategoriaPorId(pesquisado)));
             case "Nome" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarCategoriaPorNome(pesquisado)));
             case "Descrição" -> tabela.setItems(FXCollections.observableArrayList(sistema.buscarCategoriaPorDescricao(pesquisado)));
-            default -> filtro.getSelectionModel().selectFirst();
+            default -> listarCategorias();
         }
     }
 
     @FXML private void aoLimparPesquisa() {
-        colocaTabela();
         pesquisa.clear();
-        filtro.getSelectionModel().clearSelection();
+        filtro.setValue(FILTRO_TODOS);
+        listarCategorias();
     }
 
     private Categoria obterCategoriaAlvo() {

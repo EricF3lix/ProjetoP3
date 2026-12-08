@@ -124,6 +124,12 @@ public class MenuUsuariosFuncionarioController extends MenuController {
         return "Gerenciar Usuários";
     }
 
+    @Override
+    protected void aoExibir() {
+        exibirPainel(painelTabela);
+        carregarTabela();
+    }
+
     @FXML
     public void initialize() {
         configurarResponsividade();
