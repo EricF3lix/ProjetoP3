@@ -12,7 +12,6 @@ public class FakeContratoRepositorio implements IContratoRepositorioDAO {
     private final List<ContratoAluguel> contratos = new ArrayList<>();
     private int proximoId = 1;
     private int chamadasAtualizar = 0;
-    private int chamadasSincronizar = 0;
 
     @Override
     public boolean adicionar(ContratoAluguel contrato) {
@@ -30,12 +29,6 @@ public class FakeContratoRepositorio implements IContratoRepositorioDAO {
     }
 
     @Override
-    public boolean clientePossuiMulta(int idCliente) {
-        return buscarPorCliente(idCliente).stream()
-                .anyMatch(contrato -> contrato.getValorMulta() > 0 && !contrato.isMultaPaga());
-    }
-
-    @Override
     public ContratoAluguel buscarPorId(int id) {
         return contratos.stream()
                 .filter(contrato -> contrato.getId() == id)
@@ -46,14 +39,17 @@ public class FakeContratoRepositorio implements IContratoRepositorioDAO {
     @Override
     public List<ContratoAluguel> buscarPorCliente(int idCliente) {
         return contratos.stream()
-                .filter(contrato -> contrato.getCliente().getId() == idCliente)
+                .filter(contrato -> contrato.getCliente() != null
+                        && contrato.getCliente().getId() == idCliente)
                 .toList();
     }
 
     @Override
     public ContratoAluguel buscarContratoAtivoPorItem(int idItem) {
         return contratos.stream()
-                .filter(contrato -> contrato.getItem().getId() == idItem && contrato.estaAtivo())
+                .filter(contrato -> contrato.getItem() != null
+                        && contrato.getItem().getId() == idItem
+                        && contrato.estaAtivo())
                 .findFirst()
                 .orElse(null);
     }
@@ -82,11 +78,15 @@ public class FakeContratoRepositorio implements IContratoRepositorioDAO {
     }
 
     @Override
+    public boolean clientePossuiMulta(int idCliente) {
+        return buscarPorCliente(idCliente).stream()
+                .anyMatch(contrato -> contrato.getValorMulta() > 0 && !contrato.isMultaPaga());
+    }
+
     public void sincronizar(ContratoAluguel contrato) {
         if (contrato == null) {
             return;
         }
-        chamadasSincronizar++;
         for (int i = 0; i < contratos.size(); i++) {
             if (contratos.get(i).getId() == contrato.getId()) {
                 contratos.set(i, contrato);
@@ -97,10 +97,6 @@ public class FakeContratoRepositorio implements IContratoRepositorioDAO {
 
     public int getChamadasAtualizar() {
         return chamadasAtualizar;
-    }
-
-    public int getChamadasSincronizar() {
-        return chamadasSincronizar;
     }
 
     public static void definirId(Object entidade, int id) {
