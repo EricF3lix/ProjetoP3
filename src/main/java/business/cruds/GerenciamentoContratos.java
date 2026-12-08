@@ -72,6 +72,20 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
         return repositorio.listarTodos();
     }
 
+    private boolean contratoPossuiMultaEmAberto(ContratoAluguel contrato) {
+        if (contrato == null) {
+            return false;
+        }
+        if (contrato.getValorMulta() > 0 && !contrato.isMultaPaga()) {
+            return true;
+        }
+        if (multaRepositorio != null) {
+            return multaRepositorio.buscarPorContrato(contrato.getId()).stream()
+                    .anyMatch(multa -> multa != null && !multa.isPaga());
+        }
+        return false;
+    }
+
     @Override
     public boolean finalizarContrato(int id, String dataDevolucaoReal) {
         if (dataDevolucaoReal == null || dataDevolucaoReal.isBlank()) {
@@ -80,7 +94,7 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
 
         ContratoAluguel contrato = repositorio.buscarPorId(id);
 
-        if (contrato == null || !contrato.estaAtivo()) {
+        if (contrato == null || !contrato.estaAtivo() || contratoPossuiMultaEmAberto(contrato)) {
             return false;
         }
 
@@ -105,6 +119,7 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
         return true;
     }
 
+
     @Override
     public List<ContratoAluguel> filtrarContratos(String filtro) {
         if (filtro == null || filtro.isBlank()) {
@@ -127,7 +142,7 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
     public boolean cancelarContrato(int id) {
         ContratoAluguel contrato = repositorio.buscarPorId(id);
 
-        if (contrato == null || !contrato.estaAtivo()) {
+        if (contrato == null || !contrato.estaAtivo() || contratoPossuiMultaEmAberto(contrato)) {
             return false;
         }
 
@@ -165,7 +180,7 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
     @Override
     public boolean clientePossuiMultaPendente(int idCliente) {
         return repositorio.buscarPorCliente(idCliente).stream()
-                .anyMatch(contrato -> contrato.getValorMulta() > 0 && !contrato.isMultaPaga());
+                .anyMatch(this::contratoPossuiMultaEmAberto);
     }
 
     @Override
