@@ -10,6 +10,7 @@ import java.util.Optional;
 import entidades.Cliente;
 import entidades.ContratoAluguel;
 import entidades.Item;
+import entidades.Multa;
 import entidades.Usuario;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -367,7 +368,7 @@ public class MenuContratosController extends MenuController {
     private void processarFinalizacao(ContratoAluguel contrato, LocalDate real) {
         try {
             if (!sistema.finalizarContrato(contrato.getId(), real.toString())) {
-                notificarPopUpErro("Erro ao finalizar contrato.");
+                notificarPopUpErro("Não é possível finalizar o contrato: verifique se ele está ativo ou se possui multa em aberto.");
                 return;
             }
 
@@ -376,6 +377,9 @@ public class MenuContratosController extends MenuController {
 
             if (diasAtraso > 0) {
                 double multa = sistema.calcularMulta(diasAtraso, contrato.getItem().getTaxaDiaria());
+                String data = LocalDate.now(FUSO_HORARIO).toString();
+                Multa multaNova = new Multa(contrato.getId(), "Atraso na devolução", "Multa gerada automaticamente", multa, data);
+                sistema.registrarMulta(multaNova);
                 notificarPopUp(String.format("Contrato finalizado com atraso de %d dia(s). Multa gerada: R$ %.2f", diasAtraso, multa));
             } else {
                 notificarPopUp("Devolução realizada dentro do prazo.");
@@ -402,7 +406,7 @@ public class MenuContratosController extends MenuController {
                 notificarPopUp("Contrato cancelado com sucesso. Item devolvido ao estoque.");
                 carregarTabela();
             } else {
-                notificarPopUpErro("Erro ao cancelar contrato.");
+                notificarPopUpErro("Não é possível cancelar o contrato: verifique se ele está ativo ou se possui multa em aberto.");
             }
         } catch (RuntimeException e) {
             notificarPopUpErro("Erro ao cancelar contrato: " + e.getMessage());
