@@ -151,7 +151,8 @@ public class MenuItensController extends MenuController {
 
     private void configurarFiltroPesquisa() {
         if (cbFiltro != null) {
-            cbFiltro.setItems(FXCollections.observableArrayList(FILTRO_TODOS, "Nome", "ID"));
+            cbFiltro.setItems(FXCollections.observableArrayList(
+                    FILTRO_TODOS, "ID", "Nome", "Categoria", "Estado", "Disponibilidade", "Status"));
             cbFiltro.setValue(FILTRO_TODOS);
             cbFiltro.valueProperty().addListener((obs, antigo, novo) ->
                     aplicarFiltro(pesquisa != null ? pesquisa.getText() : "")
@@ -163,6 +164,7 @@ public class MenuItensController extends MenuController {
         if (pesquisa != null) {
             pesquisa.setOnKeyPressed(event -> {
                 if (event.getCode() == KeyCode.ENTER) {
+                    mostrarTabela();
                     aplicarFiltro(pesquisa.getText());
                 }
             });
