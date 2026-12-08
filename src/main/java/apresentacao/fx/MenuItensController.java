@@ -105,6 +105,7 @@ public class MenuItensController extends MenuController {
 
     @Override
     protected void aoExibir() {
+        mostrarTabela();
         carregarTabela();
     }
 
