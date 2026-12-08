@@ -87,13 +87,10 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
         contrato.finalizarContrato();
 
         if (itemRepositorio != null) {
-            itemRepositorio.atualizar(CAMPO_STATUS, "DISPONIVEL", contrato.getItem().getId());
+            itemRepositorio.atualizar("status", "DISPONIVEL", contrato.getItem().getId());
         }
-        repositorio.atualizar("dataDevolucaoReal", dataDevolucaoReal, contrato.getId());
-        repositorio.atualizar("valorMulta", multa, contrato.getId());
-        repositorio.atualizar("multaPaga", contrato.isMultaPaga(), contrato.getId());
-        repositorio.atualizar("ativo", false, contrato.getId());
         repositorio.atualizar(CAMPO_STATUS, "FINALIZADO", contrato.getId());
+        repositorio.sincronizar(contrato);
 
         return true;
     }
