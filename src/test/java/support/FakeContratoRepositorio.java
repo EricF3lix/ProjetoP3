@@ -12,40 +12,27 @@ public class FakeContratoRepositorio implements IContratoRepositorioDAO {
     private final List<ContratoAluguel> contratos = new ArrayList<>();
     private int proximoId = 1;
     private int chamadasAtualizar = 0;
-    private boolean clientePossuiMulta = false;
-
-    public void setClientePossuiMulta(boolean valor) {
-        this.clientePossuiMulta = valor;
-    }
+    private int chamadasSincronizar = 0;
 
     @Override
     public boolean adicionar(ContratoAluguel contrato) {
+        if (contrato == null) {
+            return false;
+        }
         definirId(contrato, proximoId++);
         contratos.add(contrato);
         return true;
     }
 
     @Override
-    public boolean clientePossuiMulta(int idCliente) {
-        // mantém o "stub" para testes que forçam a multa via setClientePossuiMulta(true)
-        if (clientePossuiMulta) {
-            return true;
-        }
-        // agora de verdade: percorre os contratos do cliente
-        for (ContratoAluguel c : contratos) {
-            if (c.getCliente() != null
-                    && c.getCliente().getId() == idCliente
-                    && c.possuiMulta()
-                    && !c.isMultaPaga()) {
-                return true;
-            }
-        }
-        return false;
+    public List<ContratoAluguel> listarTodos() {
+        return new ArrayList<>(contratos);
     }
 
     @Override
-    public List<ContratoAluguel> listarTodos() {
-        return new ArrayList<>(contratos);
+    public boolean clientePossuiMulta(int idCliente) {
+        return buscarPorCliente(idCliente).stream()
+                .anyMatch(contrato -> contrato.getValorMulta() > 0 && !contrato.isMultaPaga());
     }
 
     @Override
@@ -94,8 +81,26 @@ public class FakeContratoRepositorio implements IContratoRepositorioDAO {
         }
     }
 
+    @Override
+    public void sincronizar(ContratoAluguel contrato) {
+        if (contrato == null) {
+            return;
+        }
+        chamadasSincronizar++;
+        for (int i = 0; i < contratos.size(); i++) {
+            if (contratos.get(i).getId() == contrato.getId()) {
+                contratos.set(i, contrato);
+                return;
+            }
+        }
+    }
+
     public int getChamadasAtualizar() {
         return chamadasAtualizar;
+    }
+
+    public int getChamadasSincronizar() {
+        return chamadasSincronizar;
     }
 
     public static void definirId(Object entidade, int id) {
