@@ -369,7 +369,11 @@ public class MenuMultasController extends MenuController {
 
         try {
             if (sistema.quitarMulta(multa.getId())) {
-                sistema.quitarMultaContrato(multa.getIdContrato());
+                boolean todasPagas = sistema.listarMultasPorContrato(multa.getIdContrato()).stream()
+                        .allMatch(Multa::isPaga);
+                if (todasPagas) {
+                    sistema.quitarMultaContrato(multa.getIdContrato());
+                }
                 notificarPopUp("Multa quitada com sucesso.");
                 listarMultas();
             } else {
