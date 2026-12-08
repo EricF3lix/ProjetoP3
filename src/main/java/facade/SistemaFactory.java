@@ -45,7 +45,7 @@ public final class SistemaFactory {
         IGerenciamentoCategoria  gerenciamentoCategoria  = new GerenciamentoCategoria(categoriaRepositorio);
         IGerenciamentoFornecedor gerenciamentoFornecedor = new GerenciamentoFornecedor(fornecedorRepositorio);
         IGerenciamentoItens      gerenciamentoItens      = new GerenciamentoItens(itemRepositorio);
-        IGerenciamentoMultas     gerenciamentoMultas     = new GerenciamentoMultas(multaRepositorio);
+        IGerenciamentoMultas gerenciamentoMultas = new GerenciamentoMultas(multaRepositorio, contratoRepositorio);
 
         IRelatorios geradorRelatorios = new GeradorRelatorios(gerenciamentoContratos, gerenciamentoUsuarios);
 

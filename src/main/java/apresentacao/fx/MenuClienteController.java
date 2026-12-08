@@ -1,6 +1,7 @@
 package apresentacao.fx;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -8,11 +9,13 @@ import entidades.Cliente;
 import entidades.ContratoAluguel;
 import entidades.Item;
 import entidades.Multa;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.input.KeyCode;
 
@@ -35,6 +38,7 @@ public class MenuClienteController extends MenuController {
 
     private Cliente cliente;
     private boolean listener = false;
+    private Map<Integer, List<Multa>> multasPorContrato = Map.of();
 
     @Override
     protected String getTitulo() {
@@ -48,6 +52,7 @@ public class MenuClienteController extends MenuController {
         }
 
         if (!listener) {
+            configurarColunaMulta();
             filtroTipo.valueProperty().addListener((obs, old, novo) -> {
                 if (ITENS.equals(novo)) {
                     trocaPesquisa(true);
@@ -93,6 +98,43 @@ public class MenuClienteController extends MenuController {
         filtroCampo.getItems().setAll("ID", "Nome", "Categoria", "Taxa");
         filtroCampo.getSelectionModel().clearSelection();
         listarItensDisponiveis();
+    }
+
+    private void configurarColunaMulta() {
+        tabelaContratos.getColumns().stream()
+                .filter(col -> "Multa".equals(col.getText()))
+                .findFirst()
+                .ifPresent(col -> {
+                    @SuppressWarnings("unchecked")
+                    TableColumn<ContratoAluguel, String> colunaMulta = (TableColumn<ContratoAluguel, String>) col;
+                    colunaMulta.setCellValueFactory(cellData -> {
+                        double valor = calcularValorMultaContrato(cellData.getValue());
+                        String formatado = "R$ " + String.format("%.2f", valor).replace('.', ',');
+                        return new SimpleStringProperty(formatado);
+                    });
+                });
+    }
+
+    private double calcularValorMultaContrato(ContratoAluguel contrato) {
+        if (contrato == null) {
+            return 0.0;
+        }
+
+        List<Multa> multas = multasPorContrato.get(contrato.getId());
+        if (multas != null && !multas.isEmpty()) {
+            double pendentes = multas.stream()
+                    .filter(m -> !m.isPaga())
+                    .mapToDouble(Multa::getValor)
+                    .sum();
+            if (pendentes > 0) {
+                return pendentes;
+            }
+            return multas.stream()
+                    .mapToDouble(Multa::getValor)
+                    .sum();
+        }
+
+        return contrato.getValorMulta();
     }
 
     public void setCliente(Cliente cliente) {
@@ -197,6 +239,10 @@ public class MenuClienteController extends MenuController {
 
     private void exibirContratos(List<ContratoAluguel> lista, String mensagemVazio) {
         mostrarTabelas(true);
+        List<Multa> todasMultas = sistema.listarMultas();
+        multasPorContrato = todasMultas != null
+                ? todasMultas.stream().collect(Collectors.groupingBy(Multa::getIdContrato))
+                : Map.of();
         tabelaContratos.setPlaceholder(new Label(mensagemVazio));
         tabelaContratos.setItems(FXCollections.observableArrayList(lista));
     }
