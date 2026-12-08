@@ -10,7 +10,6 @@ import java.util.Optional;
 import entidades.Cliente;
 import entidades.ContratoAluguel;
 import entidades.Item;
-import entidades.Multa;
 import entidades.Usuario;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -280,6 +279,11 @@ public class MenuContratosController extends MenuController {
         }
 
         Cliente cliente = listaClientes.get(posCliente);
+        if (sistema.clientePossuiMultaPendente(cliente.getId())){
+            notificarPopUpErro("O cliente possui multas");
+            return;
+        }
+
         Item item = listaItensDisponiveis.get(posItem);
         long dias = Math.max(1, ChronoUnit.DAYS.between(dataInicio, dataFinal));
         double valorTotal = dias * item.getTaxaDiaria();
@@ -372,9 +376,6 @@ public class MenuContratosController extends MenuController {
 
             if (diasAtraso > 0) {
                 double multa = sistema.calcularMulta(diasAtraso, contrato.getItem().getTaxaDiaria());
-                String data = LocalDate.now(FUSO_HORARIO).toString();
-                Multa multaNova = new Multa(contrato.getId(), "Atraso na devolução", "Multa gerada automaticamente", multa, data);
-                sistema.registrarMulta(multaNova);
                 notificarPopUp(String.format("Contrato finalizado com atraso de %d dia(s). Multa gerada: R$ %.2f", diasAtraso, multa));
             } else {
                 notificarPopUp("Devolução realizada dentro do prazo.");

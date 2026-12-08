@@ -19,7 +19,7 @@ public class GerenciamentoUsuarios implements IGerenciamentoUsuarios {
     }
 
     private boolean dadosBasicosValidos(String nome, String email, String senha) {
-        if (nome == null || nome.isBlank() || senha == null || senha.isBlank()) {
+        if (nome == null || nome.isBlank() || !nome.trim().matches("[A-Za-zÀ-ÿ ]+") || senha == null || senha.isBlank()) {
             return false;
         }
         return Usuario.emailValido(email);
@@ -39,8 +39,7 @@ public class GerenciamentoUsuarios implements IGerenciamentoUsuarios {
         if (repositorio.buscarPorEmail(usuario.getEmail()) != null) {
             return false;
         }
-        repositorio.adicionar(usuario);
-        return true;
+        return repositorio.adicionar(usuario);
     }
 
     @Override
@@ -65,7 +64,8 @@ public class GerenciamentoUsuarios implements IGerenciamentoUsuarios {
 
         return repositorio.atualizar("nome", nome, id)
                 && repositorio.atualizar("email", email, id)
-                && repositorio.atualizar("senha", senha, id);
+                && repositorio.atualizar("senha", senha, id)
+                && repositorio.atualizar("ativo", true, id);
     }
 
     @Override
@@ -75,7 +75,7 @@ public class GerenciamentoUsuarios implements IGerenciamentoUsuarios {
             return false;
         }
 
-        if (gerenciamentoContratos.clientePossuiMultaPendente(id)) {
+        if ((gerenciamentoContratos.clientePossuiMultaPendente(id))) {
             return false;
         }
 

@@ -3,6 +3,8 @@ package repositories;
 import java.util.List;
 
 import entidades.ContratoAluguel;
+import entidades.Item;
+import entidades.Multa;
 
 public class JPAContratoRepositorioDAO implements IContratoRepositorioDAO {
 
@@ -17,11 +19,8 @@ public class JPAContratoRepositorioDAO implements IContratoRepositorioDAO {
     }
 
     @Override
-    public void adicionar(ContratoAluguel contrato) {
-        if (contrato == null) {
-            return;
-        }
-        manipulaArquivo.escrever(contrato);
+    public boolean adicionar(ContratoAluguel contrato) {
+        return manipulaArquivo.escrever(contrato);
     }
 
     @Override
@@ -45,6 +44,24 @@ public class JPAContratoRepositorioDAO implements IContratoRepositorioDAO {
     }
 
     @Override
+    public boolean clientePossuiMulta(int idCliente) {
+        List<ContratoAluguel> lista = manipulaArquivo.buscaExata(ContratoAluguel.class, "cliente.id", idCliente);
+        for (ContratoAluguel c : lista) {
+            if (c.possuiMulta() && !c.isMultaPaga()) {
+                return true;
+            }
+            List<Multa> multas =
+                    manipulaArquivo.buscaExata(Multa.class, "idContrato", c.getId());
+            for (Multa m : multas) {
+                if (!m.isPaga()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    @Override
     public ContratoAluguel buscarContratoAtivoPorItem(int idItem) {
         return manipulaArquivo.buscaExata(ContratoAluguel.class, "item.id", idItem).stream()
                 .filter(ContratoAluguel::estaAtivo)
@@ -54,6 +71,13 @@ public class JPAContratoRepositorioDAO implements IContratoRepositorioDAO {
 
     @Override
     public void atualizar(String coluna, Object valor, int id) {
+        if ("item.status".equals(coluna)) {
+            ContratoAluguel c = buscarPorId(id);
+            if (c != null && c.getItem() != null) {
+                manipulaArquivo.atualizar(Item.class, "status", valor, c.getItem().getId());
+            }
+            return;
+        }
         manipulaArquivo.atualizar(ContratoAluguel.class, coluna, valor, id);
     }
 }

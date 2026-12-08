@@ -96,7 +96,7 @@ class GerenciamentoUsuariosOperacoesTest {
         assertEquals("Ana Maria", repositorio.valorAtualizado(id, "nome"));
         assertEquals("ana.maria@loja.com", repositorio.valorAtualizado(id, "email"));
         assertEquals("nova", repositorio.valorAtualizado(id, "senha"));
-        assertEquals(3, repositorio.getChamadasAtualizar(), "a alteração precisa ser gravada");
+        assertEquals(4, repositorio.getChamadasAtualizar(), "a alteração precisa ser gravada");
     }
 
     @Test

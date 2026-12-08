@@ -15,7 +15,8 @@ public class JPACategoriaRepositorioDAO implements ICategoriaRepositorioDAO {
 
     @Override
     public boolean atualizar(String coluna, String valor, int id) {
-        return manipulaArquivo.atualizar(Categoria.class, coluna, valor, id);
+        return manipulaArquivo.atualizar(Categoria.class, coluna, valor, id)
+        		&& manipulaArquivo.atualizar(Categoria.class, "ativo", true, id);
     }
 
     @Override
@@ -37,8 +38,7 @@ public class JPACategoriaRepositorioDAO implements ICategoriaRepositorioDAO {
                 if (encontrada != null) {
                     lista.add(encontrada);
                 }
-            } catch (NumberFormatException ignored) {
-                // retorna lista vazia quando o ID não é numérico
+            } catch (NumberFormatException ignored) {//deixa vazio
             }
             return lista;
         }

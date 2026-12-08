@@ -90,7 +90,7 @@ public class MenuItensController extends MenuController {
     private final ObservableList<Item> listaItens = FXCollections.observableArrayList();
     private FilteredList<Item> listaFiltrada;
     private Item itemEmEdicao;
-    private Item itemOriginal;
+  
 
     @Override
     public String getTitulo() {
@@ -280,7 +280,13 @@ public class MenuItensController extends MenuController {
         }
 
         Categoria categoria = resolverCategoria(categoriaNome);
+        if (categoria == null){
+            notificarPopUpErro(ERRO_CAMPOS_ITEM);
+            return;}
         Fornecedor fornecedor = resolverFornecedor(fornecedortxt);
+        if (fornecedor == null){
+            notificarPopUpErro(ERRO_CAMPOS_ITEM);
+            return;}
 
         Item item = new Item(nomeitem, descricaoitem, taxa, estado, valor, categoria, fornecedor);
 
@@ -288,6 +294,7 @@ public class MenuItensController extends MenuController {
             if (sistema.cadastrarItem(item)) {
                 notificarPopUp("Item cadastrado com sucesso");
                 limparFormularioCadastro();
+                listarItens(event);
             } else {
                 notificarPopUpErro(ERRO_CAMPOS_ITEM);
             }
@@ -312,15 +319,7 @@ public class MenuItensController extends MenuController {
         if (selecionado == null) return;
 
         itemEmEdicao = selecionado;
-        itemOriginal = new Item(
-                selecionado.getNome(),
-                selecionado.getDescricao(),
-                selecionado.getTaxaDiaria(),
-                selecionado.getEstadoConservacao(),
-                selecionado.getValorReposicao(),
-                selecionado.getCategoria(),
-                selecionado.getFornecedor()
-        );
+       
         esconderTabela1();
         preencherCamposAtualizacao(selecionado);
     }
@@ -365,7 +364,6 @@ public class MenuItensController extends MenuController {
         }
 
         itemEmEdicao = null;
-        itemOriginal = null;
         listarItens(event);
     }
 
@@ -378,19 +376,19 @@ public class MenuItensController extends MenuController {
         Fornecedor fornecedor = resolverFornecedor(textoLimpo(fornecedoresItem1));
 
         String catIdNovo = categoria != null ? String.valueOf(categoria.getId()) : "";
-        String catIdAntigo = itemOriginal.getCategoria() != null ? String.valueOf(itemOriginal.getCategoria().getId()) : "";
+        
 
         String fornIdNovo = fornecedor != null ? String.valueOf(fornecedor.getId()) : "";
-        String fornIdAntigo = itemOriginal.getFornecedor() != null ? String.valueOf(itemOriginal.getFornecedor().getId()) : "";
+        
 
         boolean atualizado = false;
-        atualizado |= atualizarSeDiferente("nome", nome, itemOriginal.getNome(), id);
-        atualizado |= atualizarSeDiferente("descricao", descricao, itemOriginal.getDescricao(), id);
-        atualizado |= atualizarSeDiferente("taxaDiaria", String.valueOf(taxa), String.valueOf(itemOriginal.getTaxaDiaria()), id);
-        atualizado |= atualizarSeDiferente("valorReposicao", String.valueOf(valor), String.valueOf(itemOriginal.getValorReposicao()), id);
-        atualizado |= atualizarSeDiferente("estadoConservacao", estado, itemOriginal.getEstadoConservacao(), id);
-        atualizado |= atualizarSeDiferente("categoria", catIdNovo, catIdAntigo, id);
-        atualizado |= atualizarSeDiferente("fornecedor", fornIdNovo, fornIdAntigo, id);
+        atualizado |= atualizarSeDiferente("nome", nome, id);
+        atualizado |= atualizarSeDiferente("descricao", descricao, id);
+        atualizado |= atualizarSeDiferente("taxaDiaria", String.valueOf(taxa), id);
+        atualizado |= atualizarSeDiferente("valorReposicao", String.valueOf(valor), id);
+        atualizado |= atualizarSeDiferente("estadoConservacao", estado, id);
+        atualizado |= atualizarSeDiferente("categoria", catIdNovo, id);
+        atualizado |= atualizarSeDiferente("fornecedor", fornIdNovo, id);
         return atualizado;
     }
 
@@ -430,8 +428,8 @@ public class MenuItensController extends MenuController {
         }
     }
 
-    private boolean atualizarSeDiferente(String coluna, String valorNovo, String valorOriginal, int id) {
-        if (valorNovo == null || valorNovo.equals(valorOriginal)) {
+    private boolean atualizarSeDiferente(String coluna, String valorNovo, int id) {
+        if (valorNovo == null) {
             return false;
         }
         return sistema.atualizarItem(coluna, valorNovo, id);

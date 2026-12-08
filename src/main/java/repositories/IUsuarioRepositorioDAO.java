@@ -6,8 +6,8 @@ import entidades.Usuario;
 
 public interface IUsuarioRepositorioDAO {
 
-    public abstract void adicionar(Usuario usuario);
-
+    public abstract boolean adicionar(Usuario usuario);
+    
     public abstract List<Usuario> listarTodos();
 
     public abstract Usuario buscarPorCpf(String cpf);

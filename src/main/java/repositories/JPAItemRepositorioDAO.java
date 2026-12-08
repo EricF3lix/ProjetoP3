@@ -32,8 +32,7 @@ public class JPAItemRepositorioDAO implements IItemRepositorioDAO {
                 if (encontrado != null) {
                     lista.add(encontrado);
                 }
-            } catch (NumberFormatException ignored) {
-                // retorna lista vazia quando o ID não é numérico
+            } catch (NumberFormatException ignored) {//deixa vazio
             }
             return lista;
         }
@@ -42,7 +41,8 @@ public class JPAItemRepositorioDAO implements IItemRepositorioDAO {
 
     @Override
     public boolean atualizar(String coluna, String valor, int id) {
-        return manipulaArquivo.atualizar(Item.class, coluna, valor, id);
+        return manipulaArquivo.atualizar(Item.class, coluna, valor, id) 
+        		&& manipulaArquivo.atualizar(Item.class, "ativo", true, id);
     }
 
     @Override

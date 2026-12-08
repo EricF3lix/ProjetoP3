@@ -405,15 +405,17 @@ public class MenuUsuariosFuncionarioController extends MenuController {
         String cpf = txtCadCpf.getText() != null ? txtCadCpf.getText().replaceAll("\\D", "") : "";
         String senha = txtCadSenha.getText() != null ? txtCadSenha.getText().trim() : "";
 
-        if (nome.isBlank() || senha.isBlank() || !Usuario.emailValido(email) || !cpf.matches("\\d{11}")) {
-            notificarPopUpErro("Erro ao cadastrar usuário, verifique se os campos estão preenchidos corretamente (CPF com 11 dígitos e e-mail válido).");
+        if (nome.isBlank() || !nome.matches("[A-Za-zÀ-ÿ ]+") || senha.isBlank() || !Usuario.emailValido(email) || !cpf.matches("\\d{11}")) {
+            notificarPopUpErro("Erro ao cadastrar usuário, verifique se os campos estão preenchidos corretamente (nome sem números, CPF com 11 dígitos e e-mail válido).");
             return;
         }
 
+        String cpfFormatado = cpf.replaceFirst("(\\d{3})(\\d{3})(\\d{3})(\\d{2})", "$1.$2.$3-$4");
+
         Usuario novoUsuario = switch (tipoCadastroAtual) {
-            case "Funcionário" -> new Funcionario(nome, email, cpf, senha);
-            case "Administrador" -> new Administrador(nome, email, cpf, senha);
-            default -> new Cliente(nome, email, cpf, senha);
+            case "Funcionário" -> new Funcionario(nome, email, cpfFormatado, senha);
+            case "Administrador" -> new Administrador(nome, email, cpfFormatado, senha);
+            default -> new Cliente(nome, email, cpfFormatado, senha);
         };
 
         try {
