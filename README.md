@@ -98,15 +98,7 @@ Antes de iniciar, certifique-se de ter instalado em sua máquina:
 
 1. Crie um banco de dados vazio no seu SGBD:
 
-2. Abra o arquivo `src/main/resources/META-INF/persistence.xml` (ou `src/META-INF/persistence.xml`) e ajuste as propriedades de conexão conforme o seu ambiente:
-
-   ```xml
-   <property name="jakarta.persistence.jdbc.driver" value="[com.mysql.cj.jdbc.Driver / org.postgresql.Driver]" />
-   <property name="jakarta.persistence.jdbc.url" value="[jdbc:postgresql://localhost:5432/sistema_locacao]" />
-   <property name="jakarta.persistence.jdbc.user" value="[seu_usuario]" />
-   <property name="jakarta.persistence.jdbc.password" value="[sua_senha]" />
-   <property name="hibernate.hbm2ddl.auto" value="update" />
-   ```
+2. Abra o arquivo `.env.example`, copie a variável de ambiente, crie um arquivo `.env` na raiz do projeto, cole a variável de ambiente e coloque a senha do banco de dados no arquivo `.env`
 
 > **Nota:** Com `hibernate.hbm2ddl.auto` definido como `update`, as tabelas das entidades são criadas e atualizadas automaticamente na primeira execução.
 
