@@ -1,12 +1,12 @@
 package support;
 
-import entidades.Item;
-import repositories.IItemRepositorioDAO;
-
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+
+import entidades.Item;
+import repositories.IItemRepositorioDAO;
 
 public class FakeItemRepositorio implements IItemRepositorioDAO {
 
@@ -107,6 +107,16 @@ public class FakeItemRepositorio implements IItemRepositorioDAO {
                 case "valorReposicao" -> new Item(atual.getNome(), atual.getDescricao(), atual.getTaxaDiaria(),
                         atual.getEstadoConservacao(), Double.parseDouble(valor),
                         atual.getCategoria(), atual.getFornecedor());
+                case "status" -> {
+                    if ("ALUGADO".equalsIgnoreCase(valor)) {
+                        atual.alugar();
+                    } else if ("DISPONIVEL".equalsIgnoreCase(valor)) {
+                        atual.devolver();
+                    } else if ("MANUTENCAO".equalsIgnoreCase(valor)) {
+                        atual.enviarParaManutencao();
+                    }
+                    yield atual;
+                }
                 default -> null;
             };
             if (novo == null) {
