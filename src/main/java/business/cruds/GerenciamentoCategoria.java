@@ -56,7 +56,13 @@ public class GerenciamentoCategoria implements IGerenciamentoCategoria {
 
     @Override
     public List<Categoria> buscarPorNome(String nome) {
-        return repositorio.buscar("nome", nome);
+        if (nome == null || nome.isBlank()) {
+            return repositorio.listarTodos();
+        }
+        String termo = nome.trim().toLowerCase();
+        return repositorio.listarTodos().stream()
+                .filter(c -> c.getNome() != null && c.getNome().toLowerCase().contains(termo))
+                .toList();
     }
 
     @Override
