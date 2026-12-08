@@ -257,9 +257,8 @@ public class MenuCategoriasController extends MenuController {
     }
 
     @FXML private void aoLimparPesquisa() {
-        colocaTabela();
         pesquisa.clear();
-        filtro.getSelectionModel().clearSelection();
+        filtro.setValue("Todos");
         listarCategorias();
     }
 
