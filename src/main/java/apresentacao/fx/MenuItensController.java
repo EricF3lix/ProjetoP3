@@ -214,12 +214,14 @@ public class MenuItensController extends MenuController {
 
     @FXML
     public void aoLimparPesquisa(ActionEvent event) {
+        mostrarTabela();
         if (pesquisa != null) {
             pesquisa.clear();
         }
         if (cbFiltro != null) {
             cbFiltro.setValue(FILTRO_TODOS);
         }
+        aplicarFiltro("");
     }
 
     @FXML
