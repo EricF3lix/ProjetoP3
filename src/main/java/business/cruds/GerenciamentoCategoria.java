@@ -48,7 +48,10 @@ public class GerenciamentoCategoria implements IGerenciamentoCategoria {
 
     @Override
     public List<Categoria> buscarPorId(String id) {
-        return repositorio.buscar("id", id);
+        if (id == null || id.isBlank()) {
+            return repositorio.listarTodos();
+        }
+        return repositorio.buscar("id", id.trim());
     }
 
     @Override
