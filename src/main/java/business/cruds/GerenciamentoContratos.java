@@ -111,7 +111,7 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
         contrato.finalizarContrato();
 
         if (itemRepositorio != null) {
-            itemRepositorio.atualizar("status", "DISPONIVEL", contrato.getItem().getId());
+            itemRepositorio.atualizar(CAMPO_STATUS, "DISPONIVEL", contrato.getItem().getId());
         }
 
         repositorio.atualizar(CAMPO_STATUS, "FINALIZADO", contrato.getId());
@@ -154,7 +154,7 @@ public class GerenciamentoContratos implements IGerenciamentoContratos {
         contrato.getItem().devolver();
 
         if (itemRepositorio != null) {
-            itemRepositorio.atualizar("status", "DISPONIVEL", contrato.getItem().getId());
+            itemRepositorio.atualizar(CAMPO_STATUS, "DISPONIVEL", contrato.getItem().getId());
         }
 
         repositorio.atualizar(CAMPO_STATUS, "CANCELADO", contrato.getId());
